@@ -312,3 +312,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - The standalone `EWCoreAnalysisSmokeTest` Script is a separate simple DLL/analysis integration check. It is not the first required runtime step under the detailed Parity Guide. Use it only if a DLL loading, ABI, session, or analysis invocation problem needs to be isolated, or when specifically requested; do not make the user run every redundant test by default.
 - Thus the next user request is staged: first provide Windows build/CTest and the three MetaEditor compile outcomes (with full errors if any). Only after that passes, request the Parity run log. Do not request the Strategy Tester Smoke EA report until the Parity Script has been reviewed and the next step is confirmed.
 - No build, compile, or runtime test was executed by the assistant in this documentation review.
+
+
+### 2026-12-13 — Correction: infer compile success from the user's reporting convention
+
+- User reiterated that they do not send compiler errors when compilation succeeds. Therefore, **when the user proceeds to the next-stage report without sending compile errors, treat the compile as successful**; do not ask them to separately confirm "compile succeeded".
+- If the user sends compiler errors, classify that compile attempt as failed and diagnose the exact errors supplied.
+- Do not repeatedly request a positive compile confirmation. Request only the next evidence needed for the agreed stage. The user's previously stated workflow remains: they will send reports after compilation, and send compiler errors when compilation is unsuccessful.
+- This correction supersedes the earlier wording in this work log that asked the user to explicitly provide "the three MetaEditor compile outcomes" or separately confirm success. Retain the technical requirement to inspect build/compile evidence when the user sends it, but respect the user's established communication convention.
