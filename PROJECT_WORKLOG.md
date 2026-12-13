@@ -466,3 +466,34 @@ This section consolidates the project's standing purpose, architecture, constrai
 - This is a standing collaboration rule, not an optional courtesy. Every handoff must specify: (1) the user's next action, (2) the exact file/report/information to provide, (3) required settings or execution conditions, and (4) what the assistant will do after receiving it.
 - Do not leave the user to infer the next step, ask what is needed, or repeat a question already answered in project context. If no user action or input is needed, explicitly say: "No action or file is needed from you at this stage."
 - Apply this rule to every subsequent ELLIOTT WAVE INTELLIGENCE V2 work session, together with the existing requirement to read this Worklog before work and append a truthful session record afterward.
+
+
+### 2026-12-13 — Review of refreshed-package XAUUSD M15/M5 Parity runs
+
+- Re-read this Worklog before reviewing the new reports, following the standing project procedure.
+- Retrieved both complete logs directly from the user-designated folder `EWCoreParityTest_XAUUSD_M5_M15/`. Both were UTF-16LE with BOM; decoded without editing or truncating the source reports.
+- Exact files and Git blob SHAs:
+  - M15: `EWCoreParityTest_XAUUSD_M15_20261213_205219_197612484.log`, 7,527,118 bytes, 25,694 lines, blob SHA `72838fea618845854773d10660bc7e9653fa28a2`.
+  - M5: `EWCoreParityTest_XAUUSD_M5_20261213_205205_197598000.log`, 8,023,890 bytes, 27,422 lines, blob SHA `18731026a0079abe2975a9237a45cfa7bdf1b79c`.
+- Both use XAUUSD, 1,500 bars, tolerance 0.1 points, Pivot Ledger / Targets / Trade / Text comparisons enabled, `maxSubTests=3000`, `maxDegrees=3`, `maxAnchors=48`, `maxCandidatesPerLeg=24`, `maxValidationDepth=3`, substructure validation enabled, multi-scale top search disabled. Data windows match the prior runs.
+- Exact output parity:
+  - M15: 74 preferred / 3 alternate / 3 targets / 403 pivots; compared records 74/3/3/77/3/1/1; `recordDifferences=0`.
+  - M5: 61 preferred / 5 alternate / 4 targets / 444 pivots; compared records 61/5/4/66/4/1/1; `recordDifferences=0`.
+  - Both explicitly report `EW MQL5 / C++ OUTPUT PARITY PASS`; all compared wave, alternate, target, text, Trade record, and Trade refresh outputs match. This confirms the incomplete-validation Reversal Zone mismatch (`revN source=8 cpp=0`) from the earlier reports is no longer present in these new runs.
+- Actual validation completeness remains **INCOMPLETE** on both timeframes:
+  - M15: sourceComplete=false, cppComplete=false; 2,400 Discovery starts + 155 selected-root starts + 390 hierarchy starts = 2,945 starts; 2,680 budget-stop requests; 16 top anchors remain pending (17 retry attempts, 1 recovered, 1 round); hierarchy retry reserve=117, retry attempts=5, retry budget stops=0, pending parents=0. The 55 unused starts are below the 3,000 hard cap; the Discovery phase nevertheless consumed its 2,400-start allocation.
+  - M5: sourceComplete=false, cppComplete=false; 2,400 Discovery + 168 selected-root + 432 hierarchy = exactly 3,000 starts; 3,007 budget-stop requests (denied requests, not starts above the hard cap); 20 top anchors remain pending (21 retry attempts, 1 recovered, 1 round); hierarchy retry reserve=145, retry attempts=5, retry budget stops=11, pending parents=2.
+  - Both still show `rootRefinementAttempts=1`, `rootCompletedLegs=14` (M15) / 9 (M5), `rootValidatedLegs=0`, `rootRefinementImproved=0`.
+- Comparison against the immediately preceding 2026-12-13 19:57 runs:
+  - Top-anchor retry is effectively unchanged: M15 remains 16 pending after 17 attempts/1 recovered; M5 remains 20 pending after 21 attempts/1 recovered. The 5% reserve therefore has not solved the top-anchor completion bottleneck on these real market windows.
+  - M15 hierarchy still has zero pending parents; child-hierarchy starts rose from 374 to 390 and the new retry summary shows 5 attempts, 0 retry budget stops.
+  - M5 still has 2 pending hierarchy parents. Its retry budget stops fell from 28 in the prior report to 11 in the refreshed run, but the pending-parent count did not improve.
+- Raw Pivot Merge trace parity was independently checked by comparing all `CALL`, `EVENT`, and `END` records after normalizing only the SOURCE/CPP label:
+  - M15: 12,569 source records and 12,569 C++ records; exact match.
+  - M5: 13,425 source records and 13,425 C++ records; exact match.
+  - The broader `VALIDATION_BEGIN/END` diagnostic text uses different field schemas/names between the two engines; do not mistake those instrumentation-schema differences for a market-output record mismatch.
+- One remaining diagnostic-counter discrepancy is present on M15 Discovery only: MQL5 reports 64,318 requests / 7,176 terminal accepts, while C++ reports 64,300 / 7,158. The 18 difference is paired; validation starts, cache hits, budget stops, short/range/no-candidate/candidate-unresolved counters, all later phase counters, raw pivot events, and output records match. Record for follow-up instrumentation review; not an output-record parity difference.
+- Both logs report `hierarchyRetryReservedStarts` as a reserve allocation, not as the number of validation starts consumed. The global hard limit remains respected: M15 2,945 / 3,000; M5 3,000 / 3,000.
+- No source code or package was changed during this report review. No original log was modified. Do not mark the overall analysis stage complete despite output Parity PASS.
+- Engineering conclusion / next focus: (1) investigate why only 1 of 17/21 quota-stopped top anchors can be recovered with the current 5% retry reserve, without blindly increasing the reserve (the existing 100-start synthetic fixture regressed at 15%); (2) diagnose the two M5 hierarchy parents that remain pending after consuming the retry pool; (3) inspect the M15 +18 Discovery request/terminal-accept diagnostic delta; and (4) inspect why selected-root refinement returns zero validated completed legs. Keep the 80/95/100 stage plan and 3,000 hard cap unchanged unless tests justify a documented redesign.
+- User input required now: **none**. The two new full logs are already available from the GitHub folder. Do not ask the user to upload them again or rerun Smoke Test. The next handoff must state explicitly whether the user has any action (for now, none); only request a fresh MT5 run if a new, compile-ready package is later delivered.
