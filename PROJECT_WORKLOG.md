@@ -320,3 +320,36 @@ This section consolidates the project's standing purpose, architecture, constrai
 - If the user sends compiler errors, classify that compile attempt as failed and diagnose the exact errors supplied.
 - Do not repeatedly request a positive compile confirmation. Request only the next evidence needed for the agreed stage. The user's previously stated workflow remains: they will send reports after compilation, and send compiler errors when compilation is unsuccessful.
 - This correction supersedes the earlier wording in this work log that asked the user to explicitly provide "the three MetaEditor compile outcomes" or separately confirm success. Retain the technical requirement to inspect build/compile evidence when the user sends it, but respect the user's established communication convention.
+
+
+
+### 2026-12-13 — Correction: prior Smoke Test and multi-timeframe Parity runs were already completed
+
+- User corrected the assistant for proposing Smoke Test again and for acting as though the multi-timeframe Parity evidence was still awaiting its first review.
+- Smoke Test is **already completed**. Earlier project context records a successful Bridge Stage-1 Windows/MT5 Script Smoke Test; the user has now explicitly reiterated that the Smoke Test previously discussed has been done. Do not ask the user to run that same Smoke Test again or treat it as the next pending step.
+- The seven existing multi-timeframe Parity reports are in `EWCoreParityTest_XAUUSD_MN1_W1_H4_M30_M15_M5/`. The prior inventory note that their detailed outcomes had not been verified in that cleanup pass was stale/incomplete as a statement of current project status. The assistant has now fetched and checked all seven original log files directly from GitHub. No original log was modified.
+- Shared inputs in all seven reports: symbol XAUUSD; requestedBars=1500; priceTolerancePoints=0.1; comparePivotLedger=true; compareTargets=true; compareTrade=true; compareText=true; swingMethod=1; maxDegrees=3; maxAnchors=48; maxCandidatesPerLeg=24; maxSubTests=3000; maxValidationDepth=3; validateSubstructure=true; multiScaleTopSearch=false.
+- Exact outcomes:
+
+| Timeframe | Actual bars and date range | Source output (preferred / alternate / targets / pivots) | Parity outcome |
+|---|---|---|---|
+| MN1 | 102; 2018-06-01 to 2026-11-01 | 4 / 0 / 0 / 7 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. Only 102 monthly bars were available, so this is a limited-depth sample. |
+| W1 | 444; 2018-06-03 to 2026-11-29 | 9 / 0 / 0 / 19 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. Only 444 weekly bars were available. |
+| D1 | 1500; 2021-03-16 to 2026-12-10 | 62 / 0 / 12 / 182 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| H4 | 1500; 2025-12-23 12:00 to 2026-12-11 16:00 | 38 / 0 / 3 / 374 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| M30 | 1500; 2026-10-28 03:30 to 2026-12-11 23:00 | 68 / 0 / 0 / 292 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| M15 | 1500; 2026-11-19 10:15 to 2026-12-11 23:30 | 74 / 3 / 3 / 403 | **FAIL / INCOMPLETE** — sourceComplete=false, cppComplete=false, sourceBudgetStops=1097, cppBudgetStops=1097, recordDifferences=1. The logged mismatch is `trade setup/lifecycle geometry`. |
+| M5 | 1500; 2026-12-04 13:45 to 2026-12-11 23:45 | 61 / 5 / 4 / 444 | **FAIL / INCOMPLETE** — sourceComplete=false, cppComplete=false, sourceBudgetStops=1092, cppBudgetStops=1092, recordDifferences=1. The logged mismatch is `trade setup/lifecycle geometry`. |
+
+- The five PASS outcomes are explicit in the reports as `EW MQL5 / C++ PARITY PASS`, with `analysisComplete=true`. The two incomplete reports explicitly end with `EW MQL5 / C++ PARITY FAIL`; they must not be aggregated as successful parity.
+- Original report file SHAs (Git blob SHA):
+  - D1: `423da9a8fc08944abbffb71740ea4452c4d92652`
+  - H4: `a995251fd582499ae00032aae798be4b2e9dcbc2`
+  - M15: `e5f6b3141dd344978781a1f8b3b57ea65e1da752`
+  - M30: `80d0b678f253e834885b14cee94dacfba8fc1ff7`
+  - M5: `8a553ba1fe85b9a3a5b286257fccef01f392fc17`
+  - MN1: `52b7eefab578a441a11d0ab7612ef046f3f2a88f`
+  - W1: `0dd86823d476ff1351e1c170e815a74572b484d0`
+- This correction supersedes the older "wait for the first multi-timeframe logs" wording and the stale next-step suggestions to run Smoke Test again. These seven test runs are historical evidence already completed and reviewed; do not ask the user to upload or rerun them.
+- Current diagnostic focus after these established results: inspect the M5/M15 validation-budget incompleteness and the Trade Setup/lifecycle geometry mismatch in the authoritative migration source. Preserve the five PASS results and all seven original logs. No new test, source change, or package change was performed in this review.
+- User input needed now: **none**. Do not request new logs or another Smoke Test at this point.
