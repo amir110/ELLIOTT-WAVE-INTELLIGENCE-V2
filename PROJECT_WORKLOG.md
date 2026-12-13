@@ -497,3 +497,32 @@ This section consolidates the project's standing purpose, architecture, constrai
 - No source code or package was changed during this report review. No original log was modified. Do not mark the overall analysis stage complete despite output Parity PASS.
 - Engineering conclusion / next focus: (1) investigate why only 1 of 17/21 quota-stopped top anchors can be recovered with the current 5% retry reserve, without blindly increasing the reserve (the existing 100-start synthetic fixture regressed at 15%); (2) diagnose the two M5 hierarchy parents that remain pending after consuming the retry pool; (3) inspect the M15 +18 Discovery request/terminal-accept diagnostic delta; and (4) inspect why selected-root refinement returns zero validated completed legs. Keep the 80/95/100 stage plan and 3,000 hard cap unchanged unless tests justify a documented redesign.
 - User input required now: **none**. The two new full logs are already available from the GitHub folder. Do not ask the user to upload them again or rerun Smoke Test. The next handoff must state explicitly whether the user has any action (for now, none); only request a fresh MT5 run if a new, compile-ready package is later delivered.
+
+
+### 2026-12-13 — Diagnostic Parity package for 4,500-start capacity investigation
+
+- Reviewed the latest Worklog and the newly delivered M15/M5 reports before making this diagnostic package. Preserved the prior findings: output record parity passes, but analysis completeness fails at the 3,000-start cap; M15 has 16 unresolved top anchors, M5 has 20 unresolved top anchors and 2 pending hierarchy parents; root refinement still reports zero validated legs; the M15 Discovery request/terminal-accept counters differ by 18.
+- Created a diagnostic-only package from the immediately preceding refreshed package. The package name and internal folder/file paths were preserved. Exact file inventory remains 91 files; no files were added or deleted, and the original source ZIP remains preserved separately in the Library.
+- Changes in this diagnostic package:
+  1. `mql5/Scripts/EWCoreParityTest.mq5`: added `InpMaxSubTests`, default 3000, applied to the source-engine config and mirrored to C++ through the existing config bridge. The default parity profile is unchanged. The setting allows a separate diagnostic run at 4500 without source edits.
+  2. `mql5/Include/ElliottWave/EWEngine.mqh` and `src/ew_analysis_engine.cpp`: added mirrored diagnostics for top-anchor retry reserve, actual retry validation starts, local retry quota stops, and unresolved anchor IDs/bar positions (distinguishing normal top search from correction-after-high search).
+  3. MQL5 and C++ validation summaries now report hierarchy retry validation starts, improved parent count, validated child-wave count, and unresolved parent indexes by degree. Existing pending-parent counts and hard limits are unchanged.
+  4. `include/ew_v17014/ew_analysis_engine.hpp`: extended internal diagnostics only; no public ABI record layout was changed.
+  5. `tests/ew_v17014_foundation_tests.cpp`: added regression assertions that the new retry metrics and unresolved identifiers are present in the validation summary.
+  6. `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`, `docs/VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md`, and `docs/MIGRATION_STATUS_v0.2_FA.md`: documented the new diagnostic input and output fields and clearly separated diagnostic 4500 runs from the normal 3000 profile.
+- The budget allocation policy was NOT changed in this diagnostic package: default 3000 remains; 80/95/100 cumulative stage allocation remains; the 5% top-anchor retry reserve and 20% hierarchy retry reserve remain as previously delivered. Selecting 4500 is an isolated capacity experiment, not a production-budget approval or an assertion that 4500 will complete the analysis.
+- Clean Release C++ configure/build and CTest were run in `/mnt/data/ew_work/nextdiag/build_release`. Result: **3/3 PASS** — Foundation, Analysis ABI, and Bridge Stage-1.
+- The refreshed ZIP passed `unzip -t`; 91 files. SHA-256: `ddd169ceaf6a3c8ce0a812bb441565502b320ad19c3893edbabac649cd84ab5d`.
+- Files changed inside the diagnostic package:
+  - `docs/MIGRATION_STATUS_v0.2_FA.md`
+  - `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`
+  - `docs/VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md`
+  - `include/ew_v17014/ew_analysis_engine.hpp`
+  - `mql5/Include/ElliottWave/EWEngine.mqh`
+  - `mql5/Scripts/EWCoreParityTest.mq5`
+  - `src/ew_analysis_engine.cpp`
+  - `tests/ew_v17014_foundation_tests.cpp`
+- **Not run / not claimed:** Windows x64 DLL build, MetaEditor compile of modified MQL5 files, or any MT5 runtime. The MQL5 changes require user-side MetaEditor compilation before runtime use. No Smoke Test rerun is requested.
+- Next user action: install this diagnostic package consistently (matching DLL and headers), build Windows x64 Release, and compile the three package host files in MetaEditor: `EWCoreParityTest.mq5`, `EWCoreAnalysisSmokeTest.mq5`, and `EWCoreAnalysisSmokeTestEA.mq5`. Do not run Smoke Test.
+- After compile succeeds (per the user's convention, no reported compiler errors means success), run `EWCoreParityTest` on XAUUSD M15 and M5 only, with 1,500 closed bars, tolerance 0.1, all comparison options enabled, all other defaults unchanged, and set the new input `InpMaxSubTests=4500` for both runs. Send the two complete generated logs in the existing GitHub reports folder. The assistant will compare retry reserve vs actual retry starts, retry budget stops, exact pending anchor bars, exact pending hierarchy parents, root refinement results, request/accept deltas, total starts against 4,500, and all parity records.
+- User input required now: the two future 4,500 diagnostic logs only after this package is built/compiled and executed. Do not ask for previous logs again or another Smoke Test.
