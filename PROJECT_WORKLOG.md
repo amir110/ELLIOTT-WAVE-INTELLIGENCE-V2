@@ -201,3 +201,68 @@ For repository cleanup:
 - This definitive split supersedes any wording that could imply the Indicator and Expert Advisor are alternative products with separate analytical engines, or that concurrent operation is a required feature. Do not add concurrent-consumer support unless the user changes this requirement.
 - No code, package contents, or tests were changed/run in this clarification session. The user will first provide the current compile result; if compilation fails, they will provide the compiler errors.
 - Next: use this responsibility split in the next source/code review and implementation plan. After the compile gate, verify the available C++ DLL API against the original Indicator's actual output/presentation needs and the original EA's setup/execution needs, then implement/adapt each MQL5 frontend separately while keeping the C++ engine as the sole analysis implementation.
+
+
+## 9. Persistent project context and collaboration protocol — authoritative
+
+This section consolidates the project's standing purpose, architecture, constraints, and working procedure. It is intended to be read at the beginning of every future project session. If a later explicit user decision changes any item, append a dated correction rather than silently rewriting history.
+
+### 9.1 Product objective
+
+- The project is **ELLIOTT WAVE INTELLIGENCE V2**, a comprehensive, forward-looking Elliott Wave analysis and trading-support system.
+- The system must identify and validate classical/orthodox Elliott Wave structures, maintain alternative counts/scenarios, project future price zones, and generate trade setups.
+- Profitability is the ultimate practical measure of success, but profitability must not be pursued by weakening mandatory Elliott Wave structural rules.
+- Hard Elliott Wave rules are inviolable structural constraints. Softer evidence, preferences, Fibonacci relationships, and quality measures may rank or qualify candidates but must not override a violated hard rule.
+- Keep the current analytical scope grounded in classical/orthodox Elliott Wave. Do not silently add NeoWave, Robert Miner, or other alternative schools/methodologies.
+- Intended degrees include Cycle, Primary, and Intermediate. Multi-degree/fractal analysis is a core capability; do not impose an unjustified one-to-one fixed timeframe mapping.
+- Forward projection is important: use confirmed pivots and Fibonacci retracement/extension relationships to project candidate levels forward, then validate projected zones against actual market prices within the defined tolerance. The engine is expected to produce structures, alternatives, target zones, and actionable setup information.
+
+### 9.2 Definitive implementation architecture
+
+- **C++17 DLL is the sole owner of analytical logic.** It performs market-structure processing, Pivot/Swing/Fractal analysis, Elliott pattern discovery and hard-rule validation, alternative/scenario handling, Fibonacci projections/targets, and Trade Setup generation.
+- **MQL5 Indicator is a MetaTrader frontend.** It consumes the C++ engine API and must preserve the capabilities and user-facing behaviour of the existing MQL5 indicator: chart rendering, wave labels, pivots/swings, targets, alternatives/scenarios, and related analytical presentation/interaction. It must not reimplement Elliott Wave calculations independently.
+- **MQL5 Expert Advisor is a second MetaTrader frontend.** It consumes the same C++ engine and its validated/eligible Trade Setups. The EA is responsible for MT5-side execution: order submission, position/order lifecycle, risk/execution controls, and broker interaction. It must not duplicate the engine's analysis or independently recalculate its setups.
+- The Indicator and Expert Advisor are two distinct supported consumers of one shared analytical engine. They are **not required to run simultaneously**; sequential/alternate use is sufficient. Do not add concurrent-consumer or multi-instance complexity unless the user explicitly changes this requirement.
+- The engine API must expose a consumer-neutral analysis contract sufficient for both frontends. The Indicator needs the wave/alternate/target/pivot/swing/summary data required to reproduce its current behaviour. The EA needs validated setup status and the entry/stop/target/invalidation/risk information required for execution.
+- Distinguish two completion gates: (A) port, build, and verify the analytical engine; (B) implement/adapt and validate both MQL5 frontends. A successful DLL build or a Smoke Test EA is not proof that the production Indicator and Expert Advisor are complete.
+- The authoritative original MQL5 source/reference version is **1.70.14**. The C++ migration package currently retained and delivered is **`ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`**. Preserve these exact names and artefacts unless the user explicitly directs otherwise.
+- The user's project direction is MT5/MQL5 frontends plus a C++ analytical DLL. Do not revive a standalone desktop C++ application or a C++↔MT5 bridge product architecture that the user previously dropped.
+
+### 9.3 Elliott Wave, analysis, and engineering constraints
+
+- Enforce orthodox Elliott Wave hard rules structurally, not as post-hoc score penalties.
+- Keep candidate discovery, pattern validation, alternative counts, hierarchy/fractal relationships, and setup eligibility distinguishable. An unresolved/incomplete result must not be silently presented as invalid or fully validated.
+- Pivot sources in the planned analytical context include SMC major swing structure, ATR Zigzag, and Range Fraction. BOS/CHOCH are not required in the current scope.
+- Do not silently substitute synthetic fixtures for real-market evidence. Use real market/chart data wherever practical, and clearly label synthetic/unit tests as such.
+- Parity is not PASS merely because totals or counters match. Compare completion flags, validated roots/legs, ordered Pivot Ledger identities/events, actual wave structures and alternatives, Fibonacci target levels and accepted actual-price anchors, validation traces/reasons, and Trade Setups (entry, stop, take-profit, invalidation, eligibility).
+- Preserve the original MQL5 source as the behavioural reference. If a static audit was performed against an older migration ZIP, do not assume each finding remains present in v0.2.129; recheck current source before calling it a confirmed defect.
+- Preserve user-approved names, archive layout, and paths when making fixes. Do not append suffixes or rename delivery files unless explicitly requested.
+- Keep performance, memory, deterministic output, MT5 constraints, and future analytical parallelism in view. Do not enable production analytical multithreading before the user-approved parity/integration gate; determinism must be checked across worker configurations before release.
+
+### 9.4 User-provided compile reports and logs — mandatory workflow
+
+- The user will send the current package's compile outcome. If compilation fails, the user will send the compiler error list/logs. Do not claim a compile or runtime result before receiving and inspecting that evidence.
+- The user will also send parity/runtime logs for analysis. Treat each newly supplied log as a new evidence item: identify exact filename, build/package, symbol, timeframe, date range, run inputs, status/completeness, and all meaningful counters/errors.
+- Analyze logs individually before drawing aggregate conclusions. Compare runs only when their versions, settings, and datasets are compatible.
+- Never edit or overwrite original log files. Preserve each supplied log and put interpretation, findings, and recommended next actions in this work log or a separate explicitly named analysis report.
+- Distinguish outcomes as PASS, FAIL, INCOMPLETE, or NOT RUN. Explain exactly why a run is incomplete or failed; do not describe partial parity as success.
+- After every supplied log is analyzed, record the filename, exact findings, status, unresolved issues, and next diagnostic action here.
+- Do not begin analyzing old repository logs as though they are the user's new post-compile report. Wait for the user-provided evidence when the agreed next step is a fresh compile/run.
+
+### 9.5 Mandatory session procedure
+
+1. **Before every project action**, fetch and read the current `PROJECT_WORKLOG.md` and relevant authoritative project documents. Do not rely on an old cached copy of the work log.
+2. Check saved project context and prior decisions relevant to the specific task. Avoid asking the user to repeat information already established.
+3. Identify the exact source/package/version being handled. Do not mix the original MQL5 1.70.14, older migration packages, and the current v0.2.129 package.
+4. Perform only the next justified action. Do not invent test results, assume missing files, or broaden scope without reason.
+5. After every meaningful action, source change, decision, test, log review, packaging step, or delivery, append a dated record here with exact filenames, paths, version/build identifiers, commands/inputs where relevant, and actual results.
+6. Verify the work-log update succeeded by reading the saved file again. Report the resulting commit or version reference when available.
+7. Preserve historical findings. Correct errors with a dated correction note; do not silently erase the record.
+
+### 2026-12-13 — Consolidated persistent project context and log-review agreement
+
+- User explicitly requested that the full project context and working rules be saved in the project work log so that future sessions do not lose the overall direction.
+- Consolidated the product objective, orthodox Elliott Wave constraints, C++ analytical-engine ownership, the two distinct MQL5 consumer roles, the non-simultaneous-consumer requirement, the distinction between engine migration and frontend product completion, the current authoritative versions, the parity evidence standard, and the user's forthcoming compile/runtime logs into this section.
+- User confirmed they will send compile/parity logs for review. The next compile result and any associated error logs must come from the user; no fresh compile result is available yet.
+- No source code, ZIP contents, or test data were changed in this documentation-only action. No compile, parity, or runtime test was run.
+- Future project sessions must read this section and the current work-log history before acting, and append the findings for each new log supplied by the user.
