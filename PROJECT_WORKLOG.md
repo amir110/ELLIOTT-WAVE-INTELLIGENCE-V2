@@ -450,3 +450,11 @@ This section consolidates the project's standing purpose, architecture, constrai
   - actual validation starts against the 3,000 hard cap
   - every parity record mismatch, especially Trade/Reversal fields.
 - Do not rerun Smoke Test; it was already completed. Do not mark the stage complete or declare Parity PASS unless the fresh MT5 evidence proves complete validation and matching outputs.
+
+
+### 2026-12-13 — Reconfirmed delivery links after user reported the artifact was not visible
+
+- Re-opened `PROJECT_WORKLOG.md` before responding. Confirmed the previous engineering entry (Hierarchy retry budget, incomplete-validation Reversal Zones, and package refresh) is present on `main`.
+- Re-verified the refreshed package at `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`: 469,421 bytes; SHA-256 `9eb149ed65152c0d7113a0d40fd318cf3c0101cf7ff9b935579345d546557d73`; `unzip -t` reports no archive errors.
+- Re-presented the direct sandbox download link and the canonical GitHub Worklog link because the user reported that the prior delivery was not visible.
+- No source code, package contents, test evidence, or parity logs were changed during this link-recovery step. No additional build or test was run.
