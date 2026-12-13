@@ -386,3 +386,67 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Separate completeness finding: both engines still report `analysisComplete=false`. The top-level discovery quota is fully consumed at 2,400 on both timeframes. M15 still has 16 unresolved top anchors after one retry round; M5 has 20 unresolved top anchors and 2 pending hierarchy parents. This is not a mere parity mismatch: even after the `revN` field mismatch is corrected, neither run can be accepted as a completed analysis. The reported `budgetStops` are denied validation requests including local quota stops; do not treat that raw count as the number of validation starts or as direct proof that all 3,000 global slots were consumed (M15 has 2,929 starts; M5 has 3,000).
 - No source/package files were changed, and no new build, compile, or runtime test was run during this review. The logs are preserved as-is.
 - Next engineering work: correct the C++ incomplete-validation result to retain the same wave-derived reversal-zone payload as MQL5 without restoring executable setup/latch geometry; then investigate the top-anchor retry distribution and M5 hierarchy pending-parent exhaustion. Do not label the current result PASS and do not ask the user to repeat Smoke Test. No additional user input is required to understand these two logs.
+
+
+### 2026-12-13 — Hierarchy retry budget, incomplete-validation Reversal Zones, and package refresh
+
+- Re-read the current `PROJECT_WORKLOG.md` before starting this work session, then used its latest M15/M5 diagnostics and preservation rules as the engineering baseline.
+- The authoritative Library archive `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` was preserved unchanged (466,993 bytes; SHA-256 `9709d7e9634beee057aac06012fb7e7f1f37afdb56f8efab8d7ac8a204c192f7`). All edits were made in a working copy extracted from that archive and in the previously corrected candidate; no original parity log was edited.
+- The package filename and its existing internal source/test paths were preserved. The refreshed archive contains the same 91 files as the authoritative original: no source files were added or deleted.
+
+#### Code changes
+
+1. **C++ incomplete-validation Reversal Zones parity**
+   - `include/ew_v17014/ew_trade_advisor.hpp`: declared `PopulateAnalyticalReversalZones(SEWTrade&)`.
+   - `src/ew_trade_advisor.cpp`: implemented wave-derived Reversal Zone reconstruction into the blocked result only.
+   - `src/ew_analysis_engine.cpp`: after suppressing incomplete Trade geometry and resetting advisor state, reconstructs the analytical Reversal Zone payload and synchronizes the cleared latch with the blocked record.
+   - This retains `revN`, reversal levels, and reversal text while keeping executable Entry/Stop/TP geometry and prior Trade latch state cleared. It does not turn an incomplete setup into an actionable signal.
+
+2. **Hierarchy budget scheduling mirrored in C++ and the deployable MQL5 header**
+   - `include/ew_v17014/ew_analysis_engine.hpp` and `src/ew_analysis_engine.cpp`: added a per-degree first-pass ceiling and a retry-reserve diagnostic.
+   - `mql5/Include/ElliottWave/EWEngine.mqh`: mirrored the same scheduling policy and reset behavior.
+   - Existing cumulative plan remains 80% Discovery / 95% selected-root / 100% hard total. The configured `maxSubTests` ceiling is not increased.
+   - When substructure validation is enabled and eligible parents exist, 20% of the *currently remaining budget for that hierarchy degree* is held aside during the first fair-share pass. Once every eligible parent has received its first attempt, the full degree ceiling is released; unresolved budget-stopped parents can then retry using unused first-pass capacity and the reserved pool.
+   - Added `hierarchyRetryReservedStarts` to the C++ diagnostics and exposed it in the C++ validation-phase summary, matching the MQL5 phase summary. The Foundation regression checks that the reserve is reported and total starts never exceed the configured hard limit.
+   - The top-anchor retry reserve remains 5% of each Discovery scale share. A temporary 15% experiment on the deterministic 100-start budget fixture reduced the initial-pass capacity and regressed that fixture (11 retry attempts / 8 pending versus 3 attempts / 0 pending with the 5% reserve); it was reverted. This small synthetic fixture is diagnostic evidence only and is not treated as a proxy for XAUUSD.
+
+3. **Documentation corrections**
+   - `CPP_MIGRATION_VERSION.txt`: corrected the internal package designation to 0.2.129 and the documented budget plan to 80/95/100; clarified that source-reference and deployable `EWEngine.mqh` are not byte-identical while `EWTypes.mqh` is.
+   - `docs/VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md`: corrected 75% to 80%; documented the 20% per-degree hierarchy retry reserve, unchanged hard cap, diagnostic counter, 5% top-anchor reserve decision, and blocked-trade Reversal Zone contract.
+   - `docs/MIGRATION_STATUS_v0.2_FA.md`: appended the exact current code/test status and the still-pending real MT5 verification.
+   - The deployable `mql5/Include/ElliottWave/EWEngine.mqh` remains the header used by `EWCoreParityTest.mq5`; the original `source_reference/EWEngine.mqh` was not modified.
+
+#### Verification actually performed
+
+- Clean Linux Release configure/build:
+  - `cmake -S CPP_Migration_v1.70.14 -B /mnt/data/ew_work/build_clean -DCMAKE_BUILD_TYPE=Release`
+  - `cmake --build /mnt/data/ew_work/build_clean -j2`
+  - `ctest --test-dir /mnt/data/ew_work/build_clean --output-on-failure`
+- Result: **3/3 CTest PASS** — `ew_v17014_foundation_tests`, `ew_analysis_abi_tests`, and `ew_bridge_stage1_smoke_tests`.
+- Additional 240-bar synthetic budget diagnostic with `maxSubTests=3000`: 1,194 starts / 3,000 hard cap; Discovery limit 2,400; Root limit 2,850; top-anchor retry pending=0; hierarchy parents examined=10; hierarchy retry pending=0; `complete=true`. This is a deterministic synthetic diagnostic, not real-market or MT5 parity evidence.
+- The archive passed `unzip -t`. It contains 91 files, with no added or deleted paths. Refreshed ZIP SHA-256: `9eb149ed65152c0d7113a0d40fd318cf3c0101cf7ff9b935579345d546557d73`.
+- Files changed inside the refreshed package:
+  - `CPP_MIGRATION_VERSION.txt`
+  - `docs/MIGRATION_STATUS_v0.2_FA.md`
+  - `docs/VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md`
+  - `include/ew_v17014/ew_analysis_engine.hpp`
+  - `include/ew_v17014/ew_trade_advisor.hpp`
+  - `mql5/Include/ElliottWave/EWEngine.mqh`
+  - `src/ew_analysis_engine.cpp`
+  - `src/ew_trade_advisor.cpp`
+  - `tests/ew_v17014_foundation_tests.cpp`
+- **Not run / not claimed:** Windows x64 DLL build, MetaEditor/MQL5 compilation, and fresh MT5 XAUUSD M15/M5 Parity runs. No MetaEditor or MT5 runtime is available in this environment. Therefore 3/3 native CTest PASS does not establish MQL5 compile success, parity PASS, or complete validation on the user's actual M15/M5 market data.
+- The previous real M15/M5 reports remain preserved unchanged. Their prior findings (M15: 16 top anchors pending; M5: 20 top anchors and 2 hierarchy parents pending) are historical baseline only and must not be presented as the outcome of this refreshed package.
+
+#### Next required evidence
+
+- Install the refreshed package consistently as a set (DLL and all matching `.mqh` files; do not mix with older ABI headers).
+- Build the Windows x64 Release DLL and compile the package's MQL5 scripts/EA in MetaEditor. Under the user's established reporting convention, absence of compiler errors means compilation succeeded; do not request a separate success confirmation. If compilation fails, request the complete error output.
+- Then run only `EWCoreParityTest.mq5` on **XAUUSD M15 and XAUUSD M5**, each with 1,500 closed bars, tolerance 0.1 points, Pivot Ledger / Targets / Trade / Text comparisons enabled, and `maxSubTests=3000` with the other agreed defaults unchanged. Obtain both complete generated logs and compare:
+  - `sourceComplete` and `cppComplete`
+  - `topAnchorRetryPending`
+  - `hierarchyRetryReservedStarts`
+  - `hierarchyRetryPendingParents`
+  - actual validation starts against the 3,000 hard cap
+  - every parity record mismatch, especially Trade/Reversal fields.
+- Do not rerun Smoke Test; it was already completed. Do not mark the stage complete or declare Parity PASS unless the fresh MT5 evidence proves complete validation and matching outputs.
