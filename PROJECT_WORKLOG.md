@@ -282,3 +282,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - If compile/build fails, request the complete compiler error list or the MetaEditor/build log (preferably as a file, not transcribed fragments).
 - If it succeeds, request confirmation of success and the generated build result/log (especially the Windows x64 DLL build and MetaEditor compilation of the MQL5 bridge/smoke-test/parity files). Do not ask for market parity reports until the compile gate is passed and the next test is agreed.
 - No compile, source modification, or parity test was performed during this request; waiting for user-provided compile evidence.
+
+
+### 2026-12-13 — Clarification of the purpose and order of Smoke Test versus Parity
+
+- Reviewed the current work log before responding to the user's question.
+- Inspected the current package's `README_CPP_MIGRATION_STAGE3_FA.md`, `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`, `mql5/Scripts/EWCoreAnalysisSmokeTest.mq5`, and `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`.
+- Smoke Test purpose: a narrow MT5↔C++ DLL integration check. It verifies that the terminal/tester can load the DLL, use the matching MQL5 bridge/ABI, create/configure an analysis session, pass OHLC/context data, invoke `EW_AnalysisRun`, and read the engine result without a host/DLL/API failure. It is not a test of complete Elliott Wave correctness, not a parity proof, and not a production trading test.
+- The standalone `EWCoreAnalysisSmokeTest.mq5` invokes the shared smoke helper from a normal chart Script. The `EWCoreAnalysisSmokeTestEA.mq5` invokes the same helper from a Strategy Tester EA, prints start/result messages, removes itself after completion, and has an empty `OnTick()`; it does not submit orders.
+- The authoritative Parity test is `EWCoreParityTest.mq5`. It compares the original MQL5 reference engine with the C++ DLL on the same OHLC input and is the required evidence for behavioural equivalence. Passing Smoke Test does not replace or imply passing Parity.
+- The package README presents the standalone Smoke Script followed by the tester Smoke EA as its initial host integration checks. The Parity guide separately prescribes the Parity Script run (default 1,500 closed bars, with the comparison inputs enabled) and then the Strategy Tester Smoke EA. For this collaboration, do not burden the user with extra runtime steps before the currently requested compile result is received and reviewed. After compile success, choose the minimal order consistent with the guide and the user's available test workflow; prioritize Parity evidence and use Smoke only to isolate a DLL/host integration problem or to verify the terminal/tester execution path.
+- User-facing clarification: the only item currently requested from the user remains the compile/build result. Do not ask them to run Smoke Test now unless and until the compile stage has passed and the next step is explicitly agreed.
+- No source/package files or test data were changed. No compile, Smoke Test, or Parity test was run during this documentation review.
