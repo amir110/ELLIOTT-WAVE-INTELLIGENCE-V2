@@ -1,0 +1,368 @@
+# ELLIOTT WAVE INTELLIGENCE V2 — Project Work Log
+
+> Central, append-only working record. Update this file after every meaningful action, decision, test, delivery, or repository change. Do not overwrite historical findings; append dated entries and correct mistakes with an explicit correction note.
+
+## 1. Project identity and purpose
+
+- Project: **ELLIOTT WAVE INTELLIGENCE V2**.
+- Current engineering activity: migrating the engine from the original MQL5 implementation to C++ and checking behavioral parity between the two engines.
+- Profitability remains the ultimate practical criterion, while Elliott Wave structural correctness remains mandatory.
+- The current parity work must distinguish structural equivalence from mere matching counters. A PASS must not be declared while required validation is incomplete.
+
+## 2. Authoritative versions — preserve
+
+The user's current authoritative versions are:
+
+1. **Original MQL5 project:** version **1.70.14**. This is the source/reference implementation for the C++ migration.
+2. **Last package delivered to the user:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+
+Important:
+- The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`). The archive was renamed only; its contents were not modified.
+- The original MQL5 1.70.14 source project was not found in the GitHub repository tree or in the Library inventory locations inspected during the 2026-12-13 cleanup. Its existence as the user's local MT5 project is acknowledged; do not infer that it is absent from the user's computer.
+- Do not delete, rename, rewrite, or replace either authoritative version.
+- Do not assume that a similarly named package is identical. Preserve the exact delivered package and original MQL5 1.70.14.
+
+### Historical correction
+
+An earlier version of this work log incorrectly identified a v0.2.1 ZIP as the last delivered package. The user corrected the authoritative package on 2026-12-13 to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`. On the same date, at the user's explicit request, that exact archive was renamed in the Library to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`. All current preservation and cleanup decisions must use the renamed filename above. The older v0.2.1 ZIPs are not authoritative.
+
+## 3. Preservation rules
+
+The following are **not cleanup targets** and must be retained unless the user explicitly authorizes otherwise:
+
+- Architecture, technical design, implementation-plan, Elliott Wave theory, pivot/swing, Fibonacci, and other project reference documents, including earlier revisions that may be needed for comparison or future reference.
+- Research notes and documents intentionally reserved for later review.
+- Original parity logs, diagnostic traces, test inputs, and test reports, including failed, incomplete, or superseded runs. They are evidence and must not be silently removed or edited.
+- The original MQL5 1.70.14 and the exact delivered migration ZIP.
+- Supporting bridge, specification, and audit artifacts unless explicitly classified as obsolete project-version packages.
+- Any file whose role/version cannot be established confidently. Mark it for review instead of deleting.
+
+## 4. Repository inventory — checked 2026-12-13
+
+Repository: `amir110/ELLIOTT-WAVE-INTELLIGENCE-V2`  
+Branch inspected: `main`.
+
+The recursive repository tree contained:
+- `.gitattributes`
+- 14 parity log files (7 at repository root and 7 in the multi-timeframe test folder)
+- `PROJECT_WORKLOG.md`
+
+The repository snapshot did not contain source-code packages, MQL5 source tree, ZIP archives, or project reference documents.
+
+### Root-level files
+
+| File | Treatment |
+|---|---|
+| `.gitattributes` | Preserve |
+| `EWCoreParityTest.log` | Preserve original log |
+| `EWCoreParityTest_XAUUSD_H1_20261211_153207_5600625.log` | Preserve |
+| `EWCoreParityTest_XAUUSD_H1_20261211_155449_6962625.log` | Preserve |
+| `EWCoreParityTest_XAUUSD_H1_20261211_172324_12277343.log` | Preserve |
+| `EWCoreParityTest_XAUUSD_H1_20261211_175038_13911671.log` | Preserve |
+| `EWCoreParityTest_XAUUSD_H1_20261211_193620_20253671.log` | Preserve |
+| `EWCoreParityTest_XAUUSD_H1_20261212_121943_80456312.log` | Preserve |
+
+### Multi-timeframe test folder
+
+Folder: `EWCoreParityTest_XAUUSD_MN1_W1_H4_M30_M15_M5/`
+
+All seven logs below are preserved, unchanged:
+
+| Timeframe | File |
+|---|---|
+| D1 | `EWCoreParityTest_XAUUSD_D1_20261213_125545_169017968.log` |
+| H4 | `EWCoreParityTest_XAUUSD_H4_20261213_125531_169004546.log` |
+| M15 | `EWCoreParityTest_XAUUSD_M15_20261213_125443_168956562.log` |
+| M30 | `EWCoreParityTest_XAUUSD_M30_20261213_125517_168990187.log` |
+| M5 | `EWCoreParityTest_XAUUSD_M5_20261213_125504_168977437.log` |
+| MN1 | `EWCoreParityTest_XAUUSD_MN1_20261213_125603_169036218.log` |
+| W1 | `EWCoreParityTest_XAUUSD_W1_20261213_125553_169025796.log` |
+
+The folder name mentions MN1, W1, H4, M30, M15, M5; the actual current set also includes D1. Preserve the folder and all seven files.
+
+## 5. Migration and parity status known before this log
+
+The following status was carried forward from the prior project investigation and must be treated as the latest known diagnostic baseline until newer logs are fully analyzed:
+
+- Original/reference engine: MQL5 **1.70.14**.
+- Corrected authoritative delivered migration package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+- A prior XAUUSD H1 run used 1,500 bars.
+- In that run, Pivot Ledger event count was 368 in both engines and key counters matched, but completion was false; this is **not** a final parity PASS.
+- Earlier diagnostics reported `sourceComplete=false`, `cppComplete=false`, `rootValidatedLegs=0`, and differing validation traces. These indicate incomplete validation despite some matching counters.
+- A previously identified cache-key issue involved using revision 118 instead of final revision 120. Verify the current code path and test evidence before assuming it is resolved.
+- Do not report final parity as PASS until source and C++ completion, root validation, validation trace parity, wave structures, Fibonacci targets, and trade setups have been compared successfully.
+
+## 6. Open technical work
+
+1. Investigate why `rootValidatedLegs=0` and why the run reports `complete=false`.
+2. Fix the validation completion path without weakening Elliott Wave hard rules.
+3. Compare actual Wave structures between MQL5 and C++ (not only counts).
+4. Compare Fibonacci forward-projection/target levels and their accepted actual-price anchors.
+5. Compare Trade Setup outputs, including entry, stop-loss, take-profit, and eligibility/validation conditions.
+6. Confirm cache revision/key consistency (the previously observed 118-versus-120 issue).
+7. Analyze the seven 2026-12-13 multi-timeframe logs individually and record their exact outcomes here. Their presence is confirmed; their detailed contents/outcomes have not yet been verified in this cleanup pass.
+8. Keep original logs intact. Any new analysis should be written as a separate summary, never by editing the original log.
+
+## 7. Operating procedure for future work
+
+For each meaningful work session, append an entry containing:
+
+- Date/time (local time if known).
+- Exact source/package version and commit or SHA where available.
+- Files inspected, changed, added, or deleted (with exact paths).
+- Reason for each change.
+- Commands/tests and their actual inputs.
+- Results with exact counts, statuses, and failure reasons.
+- Whether the result is PASS, FAIL, INCOMPLETE, or NOT RUN. Never use PASS for partial counter parity.
+- Remaining risks and the next concrete action.
+
+For repository cleanup:
+1. Inventory the complete recursive tree and branches first.
+2. Classify every candidate as authoritative source, delivered package, reference document, research material, test evidence, or obsolete version.
+3. Delete only items positively identified as obsolete versions and only when neither authoritative version nor a future-reference document/evidence item.
+4. Record each exact deletion path and resulting commit SHA here.
+5. If classification is uncertain, do not delete.
+
+## 8. Session history
+
+### 2026-12-13 — Initial repository inspection
+
+- Inspected the `main` branch and recursive Git tree.
+- Confirmed one branch (`main`) and no GitHub releases in the prior inspection.
+- Confirmed 14 existing parity logs and one `.gitattributes` file.
+- Confirmed seven multi-timeframe logs for D1, H4, M15, M30, M5, MN1, and W1.
+- Confirmed that the repository snapshot does not contain either the original MQL5 source tree or the delivered ZIP package.
+- No repository files were deleted or altered because all discovered files were test evidence or repository metadata, not obsolete version packages.
+- Created this central work log to make future actions and results traceable.
+
+### 2026-12-13 — Corrected package authority and Library cleanup
+
+- User explicitly confirmed the last delivered package is `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`, not the previously recorded v0.2.1 package.
+- Inspected the Library inventory. Confirmed the exact authoritative package exists at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`, size 466,993 bytes. It was retained and verified present after cleanup.
+- Moved the following eight non-authoritative migration ZIPs to Library trash:
+  1. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(1).zip`
+  2. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(2).zip`
+  3. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(20261211-171052)(1).zip`
+  4. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip`
+  5. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(1).zip`
+  6. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2)(1).zip`
+  7. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2)(2).zip`
+  8. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1).zip`
+- All eight Library delete operations returned `succeeded` (moved to trash).
+- Re-listed the Library and confirmed the only remaining file matching the migration package naming pattern is the exact authoritative package specified by the user.
+- Preserved architecture/blueprint revisions, algorithm design notes, migration specifications, audit report, bridge package, GIFs, and other project reference materials. They are not obsolete migration ZIPs and may be needed for future work.
+- The original MQL5 1.70.14 source project was not found in the repository tree or the Library items inspected; it was not deleted or modified. Its local MT5 copy remains outside the scope of this Library cleanup.
+- Repository cleanup: no files deleted. Library cleanup: 8 obsolete/duplicate migration ZIPs moved to trash; 1 authoritative migration ZIP retained.
+- Test/parity status: NOT RUN in this cleanup session. No log files or test evidence were changed.
+- Historical next-step note superseded on 2026-12-13: do not begin analyzing previously stored repository logs as though they were the user's post-compile report. The user will send the compile outcome and, if compile fails, the compiler errors. Wait for those user-provided results before conducting the next diagnostic pass. Before any further cleanup, classify files individually; do not remove reference documents or test evidence.
+
+
+### 2026-12-13 — Rename authoritative archive and confirm migration/product status
+
+- At the user's explicit request, renamed the exact authoritative Library archive from `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip` to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+- Library rename returned `succeeded`. The library file ID remains `libfile_cf06e708fa108191be4dedbfca942632`; size remains 466,993 bytes. No archive contents were edited by the rename.
+- Materialized and inspected the renamed ZIP. It contains 113 archive entries, including the C++17 engine modules, ABI/DLL API, MQL5 bridge/header set, parity script, smoke-test scripts, and build/test documentation.
+- The package contains `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`, which is a smoke-test EA, not a finished production trading Expert Advisor. No finished production Indicator or trading Expert Advisor was present in the archive file listing. The MQL5 scripts include the analysis smoke test and parity test.
+- The package documentation reports native C++ build/tests passing 3/3, while Windows x64 DLL build, MetaEditor compilation of the new MQL5 files, and a fresh MT5 parity run remain pending. The user states that they will provide the compile outcome and compiler errors (if any) after carrying out compilation. No post-compile report has been received in this session; no new parity analysis was performed.
+- Migration interpretation: the bulk of the analytical engine has been ported into C++17 and is exposed through an OHLC-based DLL API. This is implementation-level completion of the core port, not completed/verified migration as a production MT5 deliverable: Windows build, MetaEditor compile, and behavioral parity remain open. The migration notes also defer real analytical multithreading until parity is established.
+- The migration status document states that the initial architecture permits one active consumer at a time (EA or Indicator). If concurrent Indicator+EA operation is required, this constraint must be reviewed and designed explicitly.
+- Documentation consistency item found inside this archive: `README_CPP_MIGRATION_STAGE3_FA.md` describes a multi-degree budget split of 80/95/100, whereas `VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md` and `CPP_MIGRATION_VERSION.txt` state 75/95/100. Also, `CPP_MIGRATION_VERSION.txt` still calls the internal migration package 0.2.1 although the optimization document is v0.2.129; `docs/MIGRATION_STATUS_v0.2_FA.md` lists ABI `0x00020002` whereas the package version metadata and README identify ABI `0x00020004`. These internal metadata/documentation inconsistencies were recorded only; files inside the ZIP were not changed.
+- A separate static audit in the Library was based on an older v0.2.1 archive. Its package-specific findings must not automatically be treated as confirmed defects in the current v0.2.129 archive without rechecking the current source.
+- User process instruction: before starting any project work, read the current `PROJECT_WORKLOG.md`; after each meaningful action/decision/test/delivery, append exact details and results to this file.
+- Next action: wait for the user's compile result. If it compiles, proceed according to the test guide with the smoke analysis and fresh parity run; if it fails, diagnose only the exact compiler errors/logs supplied by the user. Do not start product Indicator/Expert finalization until the integration/parity gate is cleared.
+
+
+### 2026-12-13 — Review of pure MQL5 engine and clarification of its two consumers
+
+- Reviewed this work log before starting the source inspection, as requested by the user.
+- Inspected the newly attached authoritative archive `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (466,993 bytes; SHA-256 `9709d7e9634beee057aac06012fb7e7f1f37afdb56f8efab8d7ac8a204c192f7`). No files in the ZIP were changed.
+- Inspected the pure MQL5 reference files in `CPP_Migration_v1.70.14/source_reference/`, particularly `EWEngine.mqh`, `EWTypes.mqh`, and `ElliottWave_README.md`.
+- The v1.70.14 README explicitly identifies two consumers of the shared MQL5 engine:
+  1. `Indicators/ElliottWaveAnalyzer.mq5` — chart indicator.
+  2. `Experts/ElliottWaveTesterEA.mq5` — direct-engine Strategy Tester Expert Advisor.
+- The common engine class `CElliottWaveEngine` publicly exposes the shared analysis results (`waves[]`, `alt[]`, `targets[]`, `trade`, `summary`) and a common OHLC `Analyze(...)` entry point. This supports the architectural interpretation: one Elliott analysis engine/core, consumed through two distinct MQL5 frontends. The indicator presents analytical output; the EA consumes the trade/setup output and integrates it with the Expert Advisor workflow.
+- User clarified that the two consumers are not required to operate simultaneously. The prior suggestion that simultaneous Indicator+EA support must be added is withdrawn. The requirement is to retain both consumer types as supported frontends; sequential/alternate use is acceptable. Do not introduce multi-instance or concurrent-consumer complexity unless the user later requests it.
+- Important archive-scope limitation: the current migration ZIP includes the original engine/reference MQL5 headers, and its `V1.70.14_SHA256_MANIFEST.txt` lists the original indicator and EA source paths and hashes. However, the actual files `Indicators/ElliottWaveAnalyzer.mq5` and `Experts/ElliottWaveTesterEA.mq5` are not included in this archive. The only EA source included under the new migration host is `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`, which is a smoke-test harness, not the original production consumer. Therefore the shared core can be inspected directly, but exact original indicator/EA wrapper logic cannot yet be audited from this ZIP alone.
+- In the archive, eight of the nine principal MQL5 reference include files are byte-identical between `source_reference/` and `mql5/Include/ElliottWave/`; `EWEngine.mqh` is different (reference copy: 8,556 lines; host/include copy: 8,810 lines). Treat `source_reference/EWEngine.mqh` as the pure MQL5 reference baseline and do not silently assume the host/include copy is identical.
+- No compile, parity test, or runtime test was run during this source review. No post-compile report has been received; await the user's compile result as already agreed.
+- Next: use the common-engine/two-frontend model in all subsequent architecture decisions. For a full audit of original consumer-specific behaviour, obtain the two original `.mq5` frontend files or the complete original MQL5 v1.70.14 source package; do not infer their unprovided details from the migration smoke-test EA.
+
+
+### 2026-12-13 — Definitive C++ engine / MQL5 Indicator / MQL5 Expert Advisor responsibility split
+
+- Reviewed the current work log before recording this architecture clarification.
+- User explicitly confirmed the target architecture:
+  1. **C++ DLL:** implements and owns the comprehensive Elliott Wave analytical engine. Analytical calculations and generation of wave structures, scenarios, Fibonacci targets, validation state, and trade setups belong here.
+  2. **MQL5 Indicator:** runs inside MetaTrader and consumes the C++ engine API. It must preserve and deliver the functionality the existing MQL5 indicator currently provides, including its chart-facing analytical presentation/visualization. It is a presentation/interaction frontend, not a second implementation of Elliott Wave calculations.
+  3. **MQL5 Expert Advisor:** runs inside MetaTrader and consumes the same C++ engine API, especially the trade setups generated by the engine. Its role is to turn eligible setups into actual MT5 trading actions and manage the Expert Advisor's execution workflow. It must not duplicate the engine's Elliott Wave analysis or independently recreate its setup calculations.
+- These are two distinct MQL5 consumers of one shared C++ analytical engine. They are required to be available as separate ways to use the project; they are **not required to run simultaneously**. Sequential/alternate use is sufficient. The current single-active-consumer-at-a-time constraint is therefore not, by itself, a blocker, provided both frontends can independently initialize/use the engine and obtain the outputs each needs.
+- The engine-facing API must remain consumer-neutral and expose the required analysis data to both frontends. The Indicator needs the wave/alternate/target/pivot/swing/summary information required to reproduce the current indicator's behavior; the EA needs validated/eligible trade setup data and the associated entry, stop, target, and invalidation information needed for execution. The exact complete output contract must be checked against the original Indicator and EA source, not guessed from the smoke-test frontend.
+- Correct interpretation of migration completion: porting the analytical engine to C++ is the core migration task; implementing/adapting the two MQL5 frontends is the MetaTrader product-integration task. These are related but separate completion gates. A compiling DLL or successful Smoke Test EA does not mean the production Indicator and Expert Advisor are finished.
+- This definitive split supersedes any wording that could imply the Indicator and Expert Advisor are alternative products with separate analytical engines, or that concurrent operation is a required feature. Do not add concurrent-consumer support unless the user changes this requirement.
+- No code, package contents, or tests were changed/run in this clarification session. The user will first provide the current compile result; if compilation fails, they will provide the compiler errors.
+- Next: use this responsibility split in the next source/code review and implementation plan. After the compile gate, verify the available C++ DLL API against the original Indicator's actual output/presentation needs and the original EA's setup/execution needs, then implement/adapt each MQL5 frontend separately while keeping the C++ engine as the sole analysis implementation.
+
+
+## 9. Persistent project context and collaboration protocol — authoritative
+
+This section consolidates the project's standing purpose, architecture, constraints, and working procedure. It is intended to be read at the beginning of every future project session. If a later explicit user decision changes any item, append a dated correction rather than silently rewriting history.
+
+### 9.1 Product objective
+
+- The project is **ELLIOTT WAVE INTELLIGENCE V2**, a comprehensive, forward-looking Elliott Wave analysis and trading-support system.
+- The system must identify and validate classical/orthodox Elliott Wave structures, maintain alternative counts/scenarios, project future price zones, and generate trade setups.
+- Profitability is the ultimate practical measure of success, but profitability must not be pursued by weakening mandatory Elliott Wave structural rules.
+- Hard Elliott Wave rules are inviolable structural constraints. Softer evidence, preferences, Fibonacci relationships, and quality measures may rank or qualify candidates but must not override a violated hard rule.
+- Keep the current analytical scope grounded in classical/orthodox Elliott Wave. Do not silently add NeoWave, Robert Miner, or other alternative schools/methodologies.
+- Intended degrees include Cycle, Primary, and Intermediate. Multi-degree/fractal analysis is a core capability; do not impose an unjustified one-to-one fixed timeframe mapping.
+- Forward projection is important: use confirmed pivots and Fibonacci retracement/extension relationships to project candidate levels forward, then validate projected zones against actual market prices within the defined tolerance. The engine is expected to produce structures, alternatives, target zones, and actionable setup information.
+
+### 9.2 Definitive implementation architecture
+
+- **C++17 DLL is the sole owner of analytical logic.** It performs market-structure processing, Pivot/Swing/Fractal analysis, Elliott pattern discovery and hard-rule validation, alternative/scenario handling, Fibonacci projections/targets, and Trade Setup generation.
+- **MQL5 Indicator is a MetaTrader frontend.** It consumes the C++ engine API and must preserve the capabilities and user-facing behaviour of the existing MQL5 indicator: chart rendering, wave labels, pivots/swings, targets, alternatives/scenarios, and related analytical presentation/interaction. It must not reimplement Elliott Wave calculations independently.
+- **MQL5 Expert Advisor is a second MetaTrader frontend.** It consumes the same C++ engine and its validated/eligible Trade Setups. The EA is responsible for MT5-side execution: order submission, position/order lifecycle, risk/execution controls, and broker interaction. It must not duplicate the engine's analysis or independently recalculate its setups.
+- The Indicator and Expert Advisor are two distinct supported consumers of one shared analytical engine. They are **not required to run simultaneously**; sequential/alternate use is sufficient. Do not add concurrent-consumer or multi-instance complexity unless the user explicitly changes this requirement.
+- The engine API must expose a consumer-neutral analysis contract sufficient for both frontends. The Indicator needs the wave/alternate/target/pivot/swing/summary data required to reproduce its current behaviour. The EA needs validated setup status and the entry/stop/target/invalidation/risk information required for execution.
+- Distinguish two completion gates: (A) port, build, and verify the analytical engine; (B) implement/adapt and validate both MQL5 frontends. A successful DLL build or a Smoke Test EA is not proof that the production Indicator and Expert Advisor are complete.
+- The authoritative original MQL5 source/reference version is **1.70.14**. The C++ migration package currently retained and delivered is **`ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`**. Preserve these exact names and artefacts unless the user explicitly directs otherwise.
+- The user's project direction is MT5/MQL5 frontends plus a C++ analytical DLL. Do not revive a standalone desktop C++ application or a C++↔MT5 bridge product architecture that the user previously dropped.
+
+### 9.3 Elliott Wave, analysis, and engineering constraints
+
+- Enforce orthodox Elliott Wave hard rules structurally, not as post-hoc score penalties.
+- Keep candidate discovery, pattern validation, alternative counts, hierarchy/fractal relationships, and setup eligibility distinguishable. An unresolved/incomplete result must not be silently presented as invalid or fully validated.
+- Pivot sources in the planned analytical context include SMC major swing structure, ATR Zigzag, and Range Fraction. BOS/CHOCH are not required in the current scope.
+- Do not silently substitute synthetic fixtures for real-market evidence. Use real market/chart data wherever practical, and clearly label synthetic/unit tests as such.
+- Parity is not PASS merely because totals or counters match. Compare completion flags, validated roots/legs, ordered Pivot Ledger identities/events, actual wave structures and alternatives, Fibonacci target levels and accepted actual-price anchors, validation traces/reasons, and Trade Setups (entry, stop, take-profit, invalidation, eligibility).
+- Preserve the original MQL5 source as the behavioural reference. If a static audit was performed against an older migration ZIP, do not assume each finding remains present in v0.2.129; recheck current source before calling it a confirmed defect.
+- Preserve user-approved names, archive layout, and paths when making fixes. Do not append suffixes or rename delivery files unless explicitly requested.
+- Keep performance, memory, deterministic output, MT5 constraints, and future analytical parallelism in view. Do not enable production analytical multithreading before the user-approved parity/integration gate; determinism must be checked across worker configurations before release.
+
+### 9.4 User-provided compile reports and logs — mandatory workflow
+
+- The user will send the current package's compile outcome. If compilation fails, the user will send the compiler error list/logs. Do not claim a compile or runtime result before receiving and inspecting that evidence.
+- The user will also send parity/runtime logs for analysis. Treat each newly supplied log as a new evidence item: identify exact filename, build/package, symbol, timeframe, date range, run inputs, status/completeness, and all meaningful counters/errors.
+- Analyze logs individually before drawing aggregate conclusions. Compare runs only when their versions, settings, and datasets are compatible.
+- Never edit or overwrite original log files. Preserve each supplied log and put interpretation, findings, and recommended next actions in this work log or a separate explicitly named analysis report.
+- Distinguish outcomes as PASS, FAIL, INCOMPLETE, or NOT RUN. Explain exactly why a run is incomplete or failed; do not describe partial parity as success.
+- After every supplied log is analyzed, record the filename, exact findings, status, unresolved issues, and next diagnostic action here.
+- Do not begin analyzing old repository logs as though they are the user's new post-compile report. Wait for the user-provided evidence when the agreed next step is a fresh compile/run.
+
+### 9.5 Mandatory session procedure
+
+1. **Before every project action**, fetch and read the current `PROJECT_WORKLOG.md` and relevant authoritative project documents. Do not rely on an old cached copy of the work log.
+2. Check saved project context and prior decisions relevant to the specific task. Avoid asking the user to repeat information already established.
+3. Identify the exact source/package/version being handled. Do not mix the original MQL5 1.70.14, older migration packages, and the current v0.2.129 package.
+4. Perform only the next justified action. Do not invent test results, assume missing files, or broaden scope without reason.
+5. After every meaningful action, source change, decision, test, log review, packaging step, or delivery, append a dated record here with exact filenames, paths, version/build identifiers, commands/inputs where relevant, and actual results.
+6. Verify the work-log update succeeded by reading the saved file again. Report the resulting commit or version reference when available.
+7. Preserve historical findings. Correct errors with a dated correction note; do not silently erase the record.
+
+### 2026-12-13 — Consolidated persistent project context and log-review agreement
+
+- User explicitly requested that the full project context and working rules be saved in the project work log so that future sessions do not lose the overall direction.
+- Consolidated the product objective, orthodox Elliott Wave constraints, C++ analytical-engine ownership, the two distinct MQL5 consumer roles, the non-simultaneous-consumer requirement, the distinction between engine migration and frontend product completion, the current authoritative versions, the parity evidence standard, and the user's forthcoming compile/runtime logs into this section.
+- User confirmed they will send compile/parity logs for review. The next compile result and any associated error logs must come from the user; no fresh compile result is available yet.
+- No source code, ZIP contents, or test data were changed in this documentation-only action. No compile, parity, or runtime test was run.
+- Future project sessions must read this section and the current work-log history before acting, and append the findings for each new log supplied by the user.
+
+
+### User communication requirement — state required user input explicitly
+
+- At the end of every project-related response, explicitly tell the user what information, files, results, approvals, or actions are needed from them for the next step.
+- Be specific and stage requests: ask only for what is needed now; identify later evidence separately and do not request it prematurely.
+- If nothing is needed from the user at that point, explicitly say: **"فعلاً چیزی از تو لازم ندارم."**
+- Do not leave the user guessing what to send next.
+
+### 2026-12-13 — Explicit next-input request for the compile stage
+
+- User instructed that the assistant must always state clearly what is needed from the user.
+- For the current stage, request only the compile/build outcome for the authoritative package `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+- If compile/build fails, request the complete compiler error list or the MetaEditor/build log (preferably as a file, not transcribed fragments).
+- If it succeeds, request confirmation of success and the generated build result/log (especially the Windows x64 DLL build and MetaEditor compilation of the MQL5 bridge/smoke-test/parity files). Do not ask for market parity reports until the compile gate is passed and the next test is agreed.
+- No compile, source modification, or parity test was performed during this request; waiting for user-provided compile evidence.
+
+
+### 2026-12-13 — Clarification of the purpose and order of Smoke Test versus Parity
+
+- Reviewed the current work log before responding to the user's question.
+- Inspected the current package's `README_CPP_MIGRATION_STAGE3_FA.md`, `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`, `mql5/Scripts/EWCoreAnalysisSmokeTest.mq5`, and `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`.
+- Smoke Test purpose: a narrow MT5↔C++ DLL integration check. It verifies that the terminal/tester can load the DLL, use the matching MQL5 bridge/ABI, create/configure an analysis session, pass OHLC/context data, invoke `EW_AnalysisRun`, and read the engine result without a host/DLL/API failure. It is not a test of complete Elliott Wave correctness, not a parity proof, and not a production trading test.
+- The standalone `EWCoreAnalysisSmokeTest.mq5` invokes the shared smoke helper from a normal chart Script. The `EWCoreAnalysisSmokeTestEA.mq5` invokes the same helper from a Strategy Tester EA, prints start/result messages, removes itself after completion, and has an empty `OnTick()`; it does not submit orders.
+- The authoritative Parity test is `EWCoreParityTest.mq5`. It compares the original MQL5 reference engine with the C++ DLL on the same OHLC input and is the required evidence for behavioural equivalence. Passing Smoke Test does not replace or imply passing Parity.
+- The package README presents the standalone Smoke Script followed by the tester Smoke EA as its initial host integration checks. The Parity guide separately prescribes the Parity Script run (default 1,500 closed bars, with the comparison inputs enabled) and then the Strategy Tester Smoke EA. For this collaboration, do not burden the user with extra runtime steps before the currently requested compile result is received and reviewed. After compile success, choose the minimal order consistent with the guide and the user's available test workflow; prioritize Parity evidence and use Smoke only to isolate a DLL/host integration problem or to verify the terminal/tester execution path.
+- User-facing clarification: the only item currently requested from the user remains the compile/build result. Do not ask them to run Smoke Test now unless and until the compile stage has passed and the next step is explicitly agreed.
+- No source/package files or test data were changed. No compile, Smoke Test, or Parity test was run during this documentation review.
+
+
+### 2026-12-13 — Exact user execution sequence for v0.2.129 package
+
+- Reviewed the current work log before giving the user execution instructions.
+- Re-read the current package README and `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`, and checked the exact script input declarations in `mql5/Scripts/EWCoreParityTest.mq5`.
+- Windows C++ build command (Developer PowerShell for VS 2022, from the extracted package root): `./build-windows.ps1 -Configuration Release`. This builds the x64 DLL and native tests, runs CTest, and checks for `build-windows/Release/ElliottWaveCore.dll`.
+- Install the DLL, all package `.mqh` files, the updated Parity script, and the smoke-test files into the matching active MT5 Data Folder locations. Do not mix package headers/DLL with older ABI versions. Enable DLL imports.
+- MetaEditor compilation:
+  1. Required by the detailed Parity Guide: `MQL5/Scripts/EWCoreParityTest.mq5`.
+  2. Required by the detailed Parity Guide: `MQL5/Scripts/EWCoreAnalysisSmokeTest.mq5`.
+  3. Also compile `MQL5/Experts/EWCoreAnalysisSmokeTestEA.mq5` now because the package README explicitly lists the EA among files to compile and it is used in the later Strategy Tester step.
+- First runtime test after successful build/compile: run the `EWCoreParityTest` Script on `XAUUSD,H1` (or agreed symbol/timeframe with enough history), leave `InpParityBars=1500` and all other defaults unchanged. Checked source defaults: `InpPriceTolerancePoints=0.1`, `InpComparePivotLedger=true`, `InpCompareTargets=true`, `InpCompareTrade=true`, `InpCompareText=true`. These comparisons must remain enabled for the first complete Parity run.
+- Parity produces a unique detailed file under `MQL5/Files` named with prefix `EWCoreParityTest_`; user should send that file. Preserve the full Journal/Experts output if the Parity result reports differences. Do not use partial Journal excerpts as a substitute for the detailed file.
+- After the normal Parity Script completes successfully, the detailed guide's next step is to run `EWCoreAnalysisSmokeTestEA` in Strategy Tester with **Local Agent only** and DLL Imports enabled (no Remote/Cloud Agents). This confirms the DLL/API path in the Strategy Tester host; the EA only invokes the smoke helper and does not place trades.
+- The standalone `EWCoreAnalysisSmokeTest` Script is a separate simple DLL/analysis integration check. It is not the first required runtime step under the detailed Parity Guide. Use it only if a DLL loading, ABI, session, or analysis invocation problem needs to be isolated, or when specifically requested; do not make the user run every redundant test by default.
+- Thus the next user request is staged: first provide Windows build/CTest and the three MetaEditor compile outcomes (with full errors if any). Only after that passes, request the Parity run log. Do not request the Strategy Tester Smoke EA report until the Parity Script has been reviewed and the next step is confirmed.
+- No build, compile, or runtime test was executed by the assistant in this documentation review.
+
+
+### 2026-12-13 — Correction: infer compile success from the user's reporting convention
+
+- User reiterated that they do not send compiler errors when compilation succeeds. Therefore, **when the user proceeds to the next-stage report without sending compile errors, treat the compile as successful**; do not ask them to separately confirm "compile succeeded".
+- If the user sends compiler errors, classify that compile attempt as failed and diagnose the exact errors supplied.
+- Do not repeatedly request a positive compile confirmation. Request only the next evidence needed for the agreed stage. The user's previously stated workflow remains: they will send reports after compilation, and send compiler errors when compilation is unsuccessful.
+- This correction supersedes the earlier wording in this work log that asked the user to explicitly provide "the three MetaEditor compile outcomes" or separately confirm success. Retain the technical requirement to inspect build/compile evidence when the user sends it, but respect the user's established communication convention.
+
+
+
+### 2026-12-13 — Correction: prior Smoke Test and multi-timeframe Parity runs were already completed
+
+- User corrected the assistant for proposing Smoke Test again and for acting as though the multi-timeframe Parity evidence was still awaiting its first review.
+- Smoke Test is **already completed**. Earlier project context records a successful Bridge Stage-1 Windows/MT5 Script Smoke Test; the user has now explicitly reiterated that the Smoke Test previously discussed has been done. Do not ask the user to run that same Smoke Test again or treat it as the next pending step.
+- The seven existing multi-timeframe Parity reports are in `EWCoreParityTest_XAUUSD_MN1_W1_H4_M30_M15_M5/`. The prior inventory note that their detailed outcomes had not been verified in that cleanup pass was stale/incomplete as a statement of current project status. The assistant has now fetched and checked all seven original log files directly from GitHub. No original log was modified.
+- Shared inputs in all seven reports: symbol XAUUSD; requestedBars=1500; priceTolerancePoints=0.1; comparePivotLedger=true; compareTargets=true; compareTrade=true; compareText=true; swingMethod=1; maxDegrees=3; maxAnchors=48; maxCandidatesPerLeg=24; maxSubTests=3000; maxValidationDepth=3; validateSubstructure=true; multiScaleTopSearch=false.
+- Exact outcomes:
+
+| Timeframe | Actual bars and date range | Source output (preferred / alternate / targets / pivots) | Parity outcome |
+|---|---|---|---|
+| MN1 | 102; 2018-06-01 to 2026-11-01 | 4 / 0 / 0 / 7 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. Only 102 monthly bars were available, so this is a limited-depth sample. |
+| W1 | 444; 2018-06-03 to 2026-11-29 | 9 / 0 / 0 / 19 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. Only 444 weekly bars were available. |
+| D1 | 1500; 2021-03-16 to 2026-12-10 | 62 / 0 / 12 / 182 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| H4 | 1500; 2025-12-23 12:00 to 2026-12-11 16:00 | 38 / 0 / 3 / 374 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| M30 | 1500; 2026-10-28 03:30 to 2026-12-11 23:00 | 68 / 0 / 0 / 292 | **PASS** — sourceComplete=true, cppComplete=true, budgetStops=0, recordDifferences=0. |
+| M15 | 1500; 2026-11-19 10:15 to 2026-12-11 23:30 | 74 / 3 / 3 / 403 | **FAIL / INCOMPLETE** — sourceComplete=false, cppComplete=false, sourceBudgetStops=1097, cppBudgetStops=1097, recordDifferences=1. The logged mismatch is `trade setup/lifecycle geometry`. |
+| M5 | 1500; 2026-12-04 13:45 to 2026-12-11 23:45 | 61 / 5 / 4 / 444 | **FAIL / INCOMPLETE** — sourceComplete=false, cppComplete=false, sourceBudgetStops=1092, cppBudgetStops=1092, recordDifferences=1. The logged mismatch is `trade setup/lifecycle geometry`. |
+
+- The five PASS outcomes are explicit in the reports as `EW MQL5 / C++ PARITY PASS`, with `analysisComplete=true`. The two incomplete reports explicitly end with `EW MQL5 / C++ PARITY FAIL`; they must not be aggregated as successful parity.
+- Original report file SHAs (Git blob SHA):
+  - D1: `423da9a8fc08944abbffb71740ea4452c4d92652`
+  - H4: `a995251fd582499ae00032aae798be4b2e9dcbc2`
+  - M15: `e5f6b3141dd344978781a1f8b3b57ea65e1da752`
+  - M30: `80d0b678f253e834885b14cee94dacfba8fc1ff7`
+  - M5: `8a553ba1fe85b9a3a5b286257fccef01f392fc17`
+  - MN1: `52b7eefab578a441a11d0ab7612ef046f3f2a88f`
+  - W1: `0dd86823d476ff1351e1c170e815a74572b484d0`
+- This correction supersedes the older "wait for the first multi-timeframe logs" wording and the stale next-step suggestions to run Smoke Test again. These seven test runs are historical evidence already completed and reviewed; do not ask the user to upload or rerun them.
+- Current diagnostic focus after these established results: inspect the M5/M15 validation-budget incompleteness and the Trade Setup/lifecycle geometry mismatch in the authoritative migration source. Preserve the five PASS results and all seven original logs. No new test, source change, or package change was performed in this review.
+- User input needed now: **none**. Do not request new logs or another Smoke Test at this point.
+
+
+### 2026-12-13 — v0.2.129 provenance and review of the earlier M15/M5 parity failures
+
+- Retrieved the exact Library package `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` and verified SHA-256 `9709d7e9634beee057aac06012fb7e7f1f37afdb56f8efab8d7ac8a204c192f7`, matching the package hash already recorded in this work log.
+- The seven 2026-12-13 multi-timeframe reports are from the preceding validation-budget / Parity-script revision, not this exact v0.2.129 package. The M15/M5 reports record `discoveryLimit=2250` for `maxSubTests=3000` (75%). In v0.2.129, both MQL5 and C++ source code set discovery to 80% (2,400), selected-root cumulative limit to 95% (2,850), and retain the hard total of 3,000. The package's current Parity script also logs `EW PARITY TRADE QUOTE SNAPSHOT` and emits per-field source/C++ values for a trade mismatch; neither diagnostic is present in the earlier M15/M5 logs. These are independent signs that the reports predate the current package.
+- v0.2.129 includes the corresponding MQL5/C++ validation-budget changes, reserved top-anchor retry capacity, updated in-window Pivot fingerprint caching, eligible/newer parent scheduling and retry logic, and an explicit safety gate: when structural validation is incomplete, both engines clear executable Trade geometry and latch state and return the same blocked/incomplete Trade record. This prevents an incomplete analysis from exposing an actionable setup; it does not, by itself, make the analysis complete.
+- The older M15/M5 logs contain only the generic `trade setup/lifecycle geometry` mismatch and no differing field values. Therefore the exact field and cause of that pre-v0.2.129 mismatch cannot be established from those logs. Do not attribute it to v0.2.129 or claim it is fixed until a fresh run of the exact package is inspected.
+- Package documentation discrepancies found during source inspection:
+  1. `CPP_MIGRATION_VERSION.txt` and `docs/VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md` still state 75/95/100, while current MQL5 and C++ source, `README_CPP_MIGRATION_STAGE3_FA.md`, and the 2026-12-12 section of `docs/MIGRATION_STATUS_v0.2_FA.md` state 80/95/100.
+  2. `CPP_MIGRATION_VERSION.txt` claims source-reference and deployable `EWEngine.mqh` / `EWTypes.mqh` are byte-identical. Direct comparison confirms `EWTypes.mqh` is identical, but `EWEngine.mqh` is not (310 added and 56 removed lines). `EWCoreParityTest.mq5` includes `<ElliottWave/EWEngine.mqh>`, resolving to the deployable copy under `mql5/Include/ElliottWave/`, not the `source_reference/` copy. This baseline/provenance distinction should be documented accurately.
+- No source files, ZIP contents, or original logs were changed. No compile, native test, Smoke Test, or MT5 Parity run was performed during this review. The five existing PASS results and all seven historical reports remain preserved.
+- Next input required: after building/installing this exact v0.2.129 package and compiling its MQL5 files, run only `EWCoreParityTest.mq5` on XAUUSD M15 and M5 first, with the existing defaults unchanged (1,500 closed bars; pivot, target, trade, and text comparisons enabled), and send both complete generated logs. Do not rerun Smoke Test. If compilation fails, send the complete compiler errors instead; if no compiler errors are sent, treat compilation as successful under the user's established convention.
