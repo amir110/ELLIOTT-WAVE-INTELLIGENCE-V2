@@ -11,37 +11,43 @@
 
 ## 2. Authoritative versions — preserve
 
-The user explicitly designated these two versions as the only versions to retain:
+The user's current authoritative versions are:
 
 1. **Original MQL5 project:** version **1.70.14**. This is the source/reference implementation for the C++ migration.
-2. **Last package delivered to the user:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip`.
+2. **Last package delivered to the user:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`.
 
 Important:
-- The delivered ZIP is an artifact delivered to the user; it was not present in the GitHub repository inventory checked on 2026-12-13.
-- The original MQL5 source tree was also not present in the GitHub repository inventory checked on 2026-12-13.
+- The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`).
+- The original MQL5 1.70.14 source project was not found in the GitHub repository tree or in the Library inventory locations inspected during the 2026-12-13 cleanup. Its existence as the user's local MT5 project is acknowledged; do not infer that it is absent from the user's computer.
 - Do not delete, rename, rewrite, or replace either authoritative version.
 - Do not assume that a similarly named package is identical. Preserve the exact delivered package and original MQL5 1.70.14.
-- No obsolete version package/source was identified in the repository inventory on 2026-12-13; therefore no version files were deleted in that cleanup pass.
+
+### Historical correction
+
+An earlier version of this work log incorrectly identified `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip` as the last delivered package. That was incorrect. The user explicitly corrected the authoritative delivered filename on 2026-12-13 to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`. All current preservation and cleanup decisions must use the corrected filename above. The older v0.2.1 packages are not authoritative.
 
 ## 3. Preservation rules
 
 The following are **not cleanup targets** and must be retained unless the user explicitly authorizes otherwise:
 
-- Architecture, technical design, implementation-plan, Elliott Wave theory, pivot/swing, Fibonacci, and other project reference documents.
+- Architecture, technical design, implementation-plan, Elliott Wave theory, pivot/swing, Fibonacci, and other project reference documents, including earlier revisions that may be needed for comparison or future reference.
 - Research notes and documents intentionally reserved for later review.
 - Original parity logs, diagnostic traces, test inputs, and test reports, including failed, incomplete, or superseded runs. They are evidence and must not be silently removed or edited.
 - The original MQL5 1.70.14 and the exact delivered migration ZIP.
-- Any file whose role/version cannot be established confidently. Mark it for review instead of deleting it.
+- Supporting bridge, specification, and audit artifacts unless explicitly classified as obsolete project-version packages.
+- Any file whose role/version cannot be established confidently. Mark it for review instead of deleting.
 
 ## 4. Repository inventory — checked 2026-12-13
 
 Repository: `amir110/ELLIOTT-WAVE-INTELLIGENCE-V2`  
-Branch inspected: `main`  
-Branch head at inspection: `3199a222a3f4e0818478c6c3e8c9c010375d0d54`  
-Branches visible: `main` only.  
-GitHub Releases endpoint: no releases returned.
+Branch inspected: `main`.
 
-The recursive repository tree contained 15 entries: one attributes file, 14 log files, and no source-code packages, MQL5 source tree, ZIP archives, or project reference documents.
+The recursive repository tree contained:
+- `.gitattributes`
+- 14 parity log files (7 at repository root and 7 in the multi-timeframe test folder)
+- `PROJECT_WORKLOG.md`
+
+The repository snapshot did not contain source-code packages, MQL5 source tree, ZIP archives, or project reference documents.
 
 ### Root-level files
 
@@ -74,21 +80,12 @@ All seven logs below are preserved, unchanged:
 
 The folder name mentions MN1, W1, H4, M30, M15, M5; the actual current set also includes D1. Preserve the folder and all seven files.
 
-### Cleanup result
-
-- Repository-wide recursive tree inspection completed.
-- No extra version folders, MQL5 source packages, ZIP archives, or duplicate project versions were found in this repository snapshot.
-- **Deleted files: 0.**
-- **Renamed files: 0.**
-- **Modified existing logs: 0.**
-- Reason: all existing files were project test evidence or repository metadata, and the two authoritative version artifacts were not stored in this repository. Deleting logs would violate the preservation requirement.
-
 ## 5. Migration and parity status known before this log
 
 The following status was carried forward from the prior project investigation and must be treated as the latest known diagnostic baseline until newer logs are fully analyzed:
 
 - Original/reference engine: MQL5 **1.70.14**.
-- Delivered migration package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip`.
+- Corrected authoritative delivered migration package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`.
 - A prior XAUUSD H1 run used 1,500 bars.
 - In that run, Pivot Ledger event count was 368 in both engines and key counters matched, but completion was false; this is **not** a final parity PASS.
 - Earlier diagnostics reported `sourceComplete=false`, `cppComplete=false`, `rootValidatedLegs=0`, and differing validation traces. These indicate incomplete validation despite some matching counters.
@@ -128,13 +125,33 @@ For repository cleanup:
 
 ## 8. Session history
 
-### 2026-12-13 — Repository inspection and safe cleanup assessment
+### 2026-12-13 — Initial repository inspection
 
 - Inspected the `main` branch and recursive Git tree.
-- Confirmed one branch (`main`) and no GitHub releases.
-- Counted 14 existing parity logs and one `.gitattributes` file.
-- Confirmed seven new multi-timeframe logs for D1, H4, M15, M30, M5, MN1, and W1.
+- Confirmed one branch (`main`) and no GitHub releases in the prior inspection.
+- Confirmed 14 existing parity logs and one `.gitattributes` file.
+- Confirmed seven multi-timeframe logs for D1, H4, M15, M30, M5, MN1, and W1.
 - Confirmed that the repository snapshot does not contain either the original MQL5 source tree or the delivered ZIP package.
-- No files were deleted or altered because all discovered files are test evidence or repository metadata, not obsolete version packages.
+- No repository files were deleted or altered because all discovered files were test evidence or repository metadata, not obsolete version packages.
 - Created this central work log to make future actions and results traceable.
-- Next: analyze the seven multi-timeframe reports, then locate the actual storage location of project source/package versions before performing any version-file deletion outside this repository.
+
+### 2026-12-13 — Corrected package authority and Library cleanup
+
+- User explicitly confirmed the last delivered package is `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`, not the previously recorded v0.2.1 package.
+- Inspected the Library inventory. Confirmed the exact authoritative package exists at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`, size 466,993 bytes. It was retained and verified present after cleanup.
+- Moved the following eight non-authoritative migration ZIPs to Library trash:
+  1. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(1).zip`
+  2. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(2).zip`
+  3. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1(20261211-171052)(1).zip`
+  4. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip`
+  5. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(1).zip`
+  6. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2)(1).zip`
+  7. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2)(2).zip`
+  8. `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1).zip`
+- All eight Library delete operations returned `succeeded` (moved to trash).
+- Re-listed the Library and confirmed the only remaining file matching the migration package naming pattern is the exact authoritative package specified by the user.
+- Preserved architecture/blueprint revisions, algorithm design notes, migration specifications, audit report, bridge package, GIFs, and other project reference materials. They are not obsolete migration ZIPs and may be needed for future work.
+- The original MQL5 1.70.14 source project was not found in the repository tree or the Library items inspected; it was not deleted or modified. Its local MT5 copy remains outside the scope of this Library cleanup.
+- Repository cleanup: no files deleted. Library cleanup: 8 obsolete/duplicate migration ZIPs moved to trash; 1 authoritative migration ZIP retained.
+- Test/parity status: NOT RUN in this cleanup session. No log files or test evidence were changed.
+- Next: continue by reviewing the seven multi-timeframe logs and record each result here. Before any further cleanup, classify files individually; do not remove reference documents or test evidence.
