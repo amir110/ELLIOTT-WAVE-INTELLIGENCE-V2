@@ -294,3 +294,21 @@ This section consolidates the project's standing purpose, architecture, constrai
 - The package README presents the standalone Smoke Script followed by the tester Smoke EA as its initial host integration checks. The Parity guide separately prescribes the Parity Script run (default 1,500 closed bars, with the comparison inputs enabled) and then the Strategy Tester Smoke EA. For this collaboration, do not burden the user with extra runtime steps before the currently requested compile result is received and reviewed. After compile success, choose the minimal order consistent with the guide and the user's available test workflow; prioritize Parity evidence and use Smoke only to isolate a DLL/host integration problem or to verify the terminal/tester execution path.
 - User-facing clarification: the only item currently requested from the user remains the compile/build result. Do not ask them to run Smoke Test now unless and until the compile stage has passed and the next step is explicitly agreed.
 - No source/package files or test data were changed. No compile, Smoke Test, or Parity test was run during this documentation review.
+
+
+### 2026-12-13 — Exact user execution sequence for v0.2.129 package
+
+- Reviewed the current work log before giving the user execution instructions.
+- Re-read the current package README and `docs/MQL5_PARITY_TEST_GUIDE_FA_v0.2.md`, and checked the exact script input declarations in `mql5/Scripts/EWCoreParityTest.mq5`.
+- Windows C++ build command (Developer PowerShell for VS 2022, from the extracted package root): `./build-windows.ps1 -Configuration Release`. This builds the x64 DLL and native tests, runs CTest, and checks for `build-windows/Release/ElliottWaveCore.dll`.
+- Install the DLL, all package `.mqh` files, the updated Parity script, and the smoke-test files into the matching active MT5 Data Folder locations. Do not mix package headers/DLL with older ABI versions. Enable DLL imports.
+- MetaEditor compilation:
+  1. Required by the detailed Parity Guide: `MQL5/Scripts/EWCoreParityTest.mq5`.
+  2. Required by the detailed Parity Guide: `MQL5/Scripts/EWCoreAnalysisSmokeTest.mq5`.
+  3. Also compile `MQL5/Experts/EWCoreAnalysisSmokeTestEA.mq5` now because the package README explicitly lists the EA among files to compile and it is used in the later Strategy Tester step.
+- First runtime test after successful build/compile: run the `EWCoreParityTest` Script on `XAUUSD,H1` (or agreed symbol/timeframe with enough history), leave `InpParityBars=1500` and all other defaults unchanged. Checked source defaults: `InpPriceTolerancePoints=0.1`, `InpComparePivotLedger=true`, `InpCompareTargets=true`, `InpCompareTrade=true`, `InpCompareText=true`. These comparisons must remain enabled for the first complete Parity run.
+- Parity produces a unique detailed file under `MQL5/Files` named with prefix `EWCoreParityTest_`; user should send that file. Preserve the full Journal/Experts output if the Parity result reports differences. Do not use partial Journal excerpts as a substitute for the detailed file.
+- After the normal Parity Script completes successfully, the detailed guide's next step is to run `EWCoreAnalysisSmokeTestEA` in Strategy Tester with **Local Agent only** and DLL Imports enabled (no Remote/Cloud Agents). This confirms the DLL/API path in the Strategy Tester host; the EA only invokes the smoke helper and does not place trades.
+- The standalone `EWCoreAnalysisSmokeTest` Script is a separate simple DLL/analysis integration check. It is not the first required runtime step under the detailed Parity Guide. Use it only if a DLL loading, ABI, session, or analysis invocation problem needs to be isolated, or when specifically requested; do not make the user run every redundant test by default.
+- Thus the next user request is staged: first provide Windows build/CTest and the three MetaEditor compile outcomes (with full errors if any). Only after that passes, request the Parity run log. Do not request the Strategy Tester Smoke EA report until the Parity Script has been reviewed and the next step is confirmed.
+- No build, compile, or runtime test was executed by the assistant in this documentation review.
