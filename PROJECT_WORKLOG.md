@@ -458,3 +458,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Re-verified the refreshed package at `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`: 469,421 bytes; SHA-256 `9eb149ed65152c0d7113a0d40fd318cf3c0101cf7ff9b935579345d546557d73`; `unzip -t` reports no archive errors.
 - Re-presented the direct sandbox download link and the canonical GitHub Worklog link because the user reported that the prior delivery was not visible.
 - No source code, package contents, test evidence, or parity logs were changed during this link-recovery step. No additional build or test was run.
+
+
+### 2026-12-13 — Permanent user-facing handoff rule
+
+- User reiterated that at the end of every project stage the assistant must explicitly state what the user needs to do and exactly what evidence/files/information are required.
+- This is a standing collaboration rule, not an optional courtesy. Every handoff must specify: (1) the user's next action, (2) the exact file/report/information to provide, (3) required settings or execution conditions, and (4) what the assistant will do after receiving it.
+- Do not leave the user to infer the next step, ask what is needed, or repeat a question already answered in project context. If no user action or input is needed, explicitly say: "No action or file is needed from you at this stage."
+- Apply this rule to every subsequent ELLIOTT WAVE INTELLIGENCE V2 work session, together with the existing requirement to read this Worklog before work and append a truthful session record afterward.
