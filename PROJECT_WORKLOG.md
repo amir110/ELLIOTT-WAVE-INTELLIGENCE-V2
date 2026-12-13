@@ -266,3 +266,19 @@ This section consolidates the project's standing purpose, architecture, constrai
 - User confirmed they will send compile/parity logs for review. The next compile result and any associated error logs must come from the user; no fresh compile result is available yet.
 - No source code, ZIP contents, or test data were changed in this documentation-only action. No compile, parity, or runtime test was run.
 - Future project sessions must read this section and the current work-log history before acting, and append the findings for each new log supplied by the user.
+
+
+### User communication requirement — state required user input explicitly
+
+- At the end of every project-related response, explicitly tell the user what information, files, results, approvals, or actions are needed from them for the next step.
+- Be specific and stage requests: ask only for what is needed now; identify later evidence separately and do not request it prematurely.
+- If nothing is needed from the user at that point, explicitly say: **"فعلاً چیزی از تو لازم ندارم."**
+- Do not leave the user guessing what to send next.
+
+### 2026-12-13 — Explicit next-input request for the compile stage
+
+- User instructed that the assistant must always state clearly what is needed from the user.
+- For the current stage, request only the compile/build outcome for the authoritative package `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+- If compile/build fails, request the complete compiler error list or the MetaEditor/build log (preferably as a file, not transcribed fragments).
+- If it succeeds, request confirmation of success and the generated build result/log (especially the Windows x64 DLL build and MetaEditor compilation of the MQL5 bridge/smoke-test/parity files). Do not ask for market parity reports until the compile gate is passed and the next test is agreed.
+- No compile, source modification, or parity test was performed during this request; waiting for user-provided compile evidence.
