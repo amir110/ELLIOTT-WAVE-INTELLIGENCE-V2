@@ -14,17 +14,17 @@
 The user's current authoritative versions are:
 
 1. **Original MQL5 project:** version **1.70.14**. This is the source/reference implementation for the C++ migration.
-2. **Last package delivered to the user:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`.
+2. **Last package delivered to the user:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
 
 Important:
-- The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`).
+- The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`). The archive was renamed only; its contents were not modified.
 - The original MQL5 1.70.14 source project was not found in the GitHub repository tree or in the Library inventory locations inspected during the 2026-12-13 cleanup. Its existence as the user's local MT5 project is acknowledged; do not infer that it is absent from the user's computer.
 - Do not delete, rename, rewrite, or replace either authoritative version.
 - Do not assume that a similarly named package is identical. Preserve the exact delivered package and original MQL5 1.70.14.
 
 ### Historical correction
 
-An earlier version of this work log incorrectly identified `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.1.zip` as the last delivered package. That was incorrect. The user explicitly corrected the authoritative delivered filename on 2026-12-13 to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`. All current preservation and cleanup decisions must use the corrected filename above. The older v0.2.1 packages are not authoritative.
+An earlier version of this work log incorrectly identified a v0.2.1 ZIP as the last delivered package. The user corrected the authoritative package on 2026-12-13 to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`. On the same date, at the user's explicit request, that exact archive was renamed in the Library to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`. All current preservation and cleanup decisions must use the renamed filename above. The older v0.2.1 ZIPs are not authoritative.
 
 ## 3. Preservation rules
 
@@ -85,7 +85,7 @@ The folder name mentions MN1, W1, H4, M30, M15, M5; the actual current set also 
 The following status was carried forward from the prior project investigation and must be treated as the latest known diagnostic baseline until newer logs are fully analyzed:
 
 - Original/reference engine: MQL5 **1.70.14**.
-- Corrected authoritative delivered migration package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip`.
+- Corrected authoritative delivered migration package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
 - A prior XAUUSD H1 run used 1,500 bars.
 - In that run, Pivot Ledger event count was 368 in both engines and key counters matched, but completion was false; this is **not** a final parity PASS.
 - Earlier diagnostics reported `sourceComplete=false`, `cppComplete=false`, `rootValidatedLegs=0`, and differing validation traces. These indicate incomplete validation despite some matching counters.
@@ -154,4 +154,19 @@ For repository cleanup:
 - The original MQL5 1.70.14 source project was not found in the repository tree or the Library items inspected; it was not deleted or modified. Its local MT5 copy remains outside the scope of this Library cleanup.
 - Repository cleanup: no files deleted. Library cleanup: 8 obsolete/duplicate migration ZIPs moved to trash; 1 authoritative migration ZIP retained.
 - Test/parity status: NOT RUN in this cleanup session. No log files or test evidence were changed.
-- Next: continue by reviewing the seven multi-timeframe logs and record each result here. Before any further cleanup, classify files individually; do not remove reference documents or test evidence.
+- Historical next-step note superseded on 2026-12-13: do not begin analyzing previously stored repository logs as though they were the user's post-compile report. The user will send the compile outcome and, if compile fails, the compiler errors. Wait for those user-provided results before conducting the next diagnostic pass. Before any further cleanup, classify files individually; do not remove reference documents or test evidence.
+
+
+### 2026-12-13 — Rename authoritative archive and confirm migration/product status
+
+- At the user's explicit request, renamed the exact authoritative Library archive from `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(1)(2).zip` to `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`.
+- Library rename returned `succeeded`. The library file ID remains `libfile_cf06e708fa108191be4dedbfca942632`; size remains 466,993 bytes. No archive contents were edited by the rename.
+- Materialized and inspected the renamed ZIP. It contains 113 archive entries, including the C++17 engine modules, ABI/DLL API, MQL5 bridge/header set, parity script, smoke-test scripts, and build/test documentation.
+- The package contains `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`, which is a smoke-test EA, not a finished production trading Expert Advisor. No finished production Indicator or trading Expert Advisor was present in the archive file listing. The MQL5 scripts include the analysis smoke test and parity test.
+- The package documentation reports native C++ build/tests passing 3/3, while Windows x64 DLL build, MetaEditor compilation of the new MQL5 files, and a fresh MT5 parity run remain pending. The user states that they will provide the compile outcome and compiler errors (if any) after carrying out compilation. No post-compile report has been received in this session; no new parity analysis was performed.
+- Migration interpretation: the bulk of the analytical engine has been ported into C++17 and is exposed through an OHLC-based DLL API. This is implementation-level completion of the core port, not completed/verified migration as a production MT5 deliverable: Windows build, MetaEditor compile, and behavioral parity remain open. The migration notes also defer real analytical multithreading until parity is established.
+- The migration status document states that the initial architecture permits one active consumer at a time (EA or Indicator). If concurrent Indicator+EA operation is required, this constraint must be reviewed and designed explicitly.
+- Documentation consistency item found inside this archive: `README_CPP_MIGRATION_STAGE3_FA.md` describes a multi-degree budget split of 80/95/100, whereas `VALIDATION_PIPELINE_OPTIMIZATION_v0.2.129_FA.md` and `CPP_MIGRATION_VERSION.txt` state 75/95/100. Also, `CPP_MIGRATION_VERSION.txt` still calls the internal migration package 0.2.1 although the optimization document is v0.2.129. These internal metadata/documentation inconsistencies were recorded only; files inside the ZIP were not changed.
+- A separate static audit in the Library was based on an older v0.2.1 archive. Its package-specific findings must not automatically be treated as confirmed defects in the current v0.2.129 archive without rechecking the current source.
+- User process instruction: before starting any project work, read the current `PROJECT_WORKLOG.md`; after each meaningful action/decision/test/delivery, append exact details and results to this file.
+- Next action: wait for the user's compile result. If it compiles, proceed according to the test guide with the smoke analysis and fresh parity run; if it fails, diagnose only the exact compiler errors/logs supplied by the user. Do not start product Indicator/Expert finalization until the integration/parity gate is cleared.
