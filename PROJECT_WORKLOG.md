@@ -674,3 +674,17 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Correct interpretation: “Leading Diagonal request-origin family is identified” is supported; “the root cause inside DiagonalValid is proven” is not supported. The earlier 12:26 wording must be read as provisional localization, not a final root-cause diagnosis.
 - M15 historical replay findings are unchanged: the fixed-window replay completes without quota stops and does not enqueue Recovery; it does not demonstrate recovery of the nine anchors from the older run.
 - No source/package change and no new test run were made. The next step remains a bounded multiset comparison at the MQL5/C++ candidate-entry boundary before changing algorithm behavior.
+
+## 2026-12-15 — Diagnostic-only tracing for DiagonalValid candidate-entry parity
+
+- Follow-up to the agreed investigation: record the exact candidate multiset at the actual Offer() -> DiagonalValid() boundary in both MQL5 and C++.
+- Added a separate, diagnostic-only DIAGONAL_ENTRY stream, independent of the existing Pivot Merge trace's 85-call sampling condition. The stream records phases 0–2 and includes matching fields in both engines: phase, depth, diagonalMode, kind, diag, sub5, state, points, direction, degree, parentWaveIndex, bar range and ordered pivotBars.
+- Added separate trace retrieval in the C++ DLL text API and matching source/C++ log emission in EWCoreParityTest.mq5. Each engine has an 8,192-record cap and reports captured/dropped counts. A comparison is valid only when dropped=0 for both engines.
+- No Elliott rule, search gate, candidate scoring/ranking, budget, cache, or validation decision was changed. The new callback/recording path is inert unless the parity harness enables Pivot Merge Trace.
+- Added docs/DIAGONAL_ENTRY_DIAGNOSTIC_v1_FA.md with build instructions and the exact fixed windows from the 2026-12-15 12:26 evidence:
+  - M5: 2026.12.07 23:50–2026.12.15 10:50, 1,500 bars, prior fingerprint 2112115676.
+  - M15: 2026.11.20 01:45–2026.12.14 15:00, 1,500 bars, prior fingerprint 1696696032.
+- Changed files: include/ew_v17014/abi/ew_analysis_abi.h, include/ew_v17014/ew_analysis_engine.hpp, include/ew_v17014/ew_count_offer.hpp, src/ew_analysis_dll_api.cpp, src/ew_analysis_engine.cpp, src/ew_count_offer.cpp, mql5/Include/ElliottWave/EWCoreAnalysisBridge.mqh, mql5/Include/ElliottWave/EWEngine.mqh, mql5/Scripts/EWCoreParityTest.mq5; plus the new diagnostic guide. The archived source_reference/EWEngine.mqh and original MQL5 v1.70.14 reference were not modified.
+- Verification: clean Linux C++17 Release compilation of ew_v17014_domain and ElliottWaveCore passed. ZIP integrity passed (114 files). No runtime tests, CTest, Smoke Test, MetaEditor compile, or Windows x64 DLL build were run in this environment. MetaEditor and Windows DLL build remain user-side checks.
+- Package overwritten in place (no duplicate/suffix): ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip, Library Version 9, 503,374 bytes, SHA-256 d6b425dcfa8a7f9d33467c9e697a8d986ed32271a6c5f742625c231717fd12cf.
+- User action: build only ElliottWaveCore on Windows with the documented CMake commands (do not run CTest/Smoke Test), copy the resulting DLL into MQL5/Libraries, compile EWCoreParityTest.mq5, then run M5 and M15 with the exact fixed windows in the guide. Do not repeat Smoke Test. Send only the two complete Parity logs. Confirm fingerprints and dropped=0 for both engines before treating candidate comparison as complete.
