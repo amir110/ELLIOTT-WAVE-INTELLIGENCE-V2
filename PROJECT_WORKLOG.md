@@ -643,3 +643,21 @@ This section consolidates the project's standing purpose, architecture, constrai
 2. Keep Root structural validation separate from search completeness.
 3. No new code package or user test is justified by this report alone. User action required now: **none**; do not ask for another upload or rerun.
 4. The tested package remains `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (Library Version 8, 500,270 bytes). No source/package change was made during this report review.
+
+
+## 2026-12-15 12:42 — Source inspection of the M5 Leading Diagonal request-origin delta
+
+- Re-opened the exact delivered package from Library Version 8 (500,270 bytes) and inspected the active MQL5 and C++ source paths. No source or package file was modified during this review.
+- Compared CElliottWaveEngine::Offer / CEWCountOfferer::Offer and CElliottWaveEngine::DiagonalValid / CEWPatternValidator::DiagonalValid.
+  - Both paths enter diagonal validation only for an impulse candidate with diag=true.
+  - Both reject diagonal mode 3, distinguish partial candidates (npts < 6) from complete six-pivot candidates, apply the same visible slope / wave-4-end checks for complete candidates, and use the same Leading-Diagonal child-label/leg positions.
+  - In Leading mode, the complete-candidate path tries the same two internal candidate kinds (1 and 3) and requests the corresponding child subdivisions. The code review did not expose a single obvious branch or loop-order discrepancy inside DiagonalValid itself.
+- Request-origin counter placement was checked:
+  - MQL5 increments m_phaseRequestOrigins inside SubResolves, after SubResolvesByPosition has applied the eligibility policy and masks, and before the cache lookup.
+  - C++ increments validationPhaseRequestOrigins in ResolveSubValidationRequest, after the corresponding EWPolicyBuild / mask gates and before cache lookup.
+  - Therefore the observed +690 is a delta in policy-allowed Leading-Diagonal child-request calls. The run reports 683 additional cache hits and only 7 additional validation starts; it must not be interpreted as 690 additional expensive validations.
+- The remaining cause is not yet proven. The next diagnostic must compare the multiset of parent-candidate entries at the exact Offer -> DiagonalValid boundary, keyed by validation phase, validation depth, diagonal mode, point count, candidate state, direction, and ordered swing-bar sequence. This will distinguish different candidate populations / call multiplicity from a difference in the internal per-leg loop.
+- Root structural validation remains separate from search completeness: M5 Root is 0/12 validated; the fixed-window M15 Root is 0/16 validated even though both current searches complete.
+- The M15 historical 2026-12-14 16:52 budget-truncation case does not reproduce in the fixed-window replay: no quota stops or Recovery queue are created. Do not claim that the prior nine Recovery anchors were individually retried or recovered.
+- No speculative algorithm change, new package, MetaEditor compile, or new MT5 run was made or is requested at this point. The delivered package remains Version 8 and unchanged.
+- User action required now: **none**. Continue with the bounded candidate-entry multiset diagnostic before changing production behavior.
