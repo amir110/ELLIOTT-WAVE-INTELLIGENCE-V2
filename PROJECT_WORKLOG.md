@@ -606,3 +606,40 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Created and integrity-checked the new package `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(7).zip`. It retains the existing package-root layout and all **113 ZIP entries**; `unzip -t` passed. Size: **478,940 bytes**. SHA-256: `eabf450cb2d3b2cc93e513f2841dc694b4dbe564f9025e29f131031eb3a14cc6`. Uploaded to the Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129(7).zip`. The prior `(6)` package and its recorded SHA remain preserved.
 - No source code was committed to this GitHub repository during this package delivery; the new ZIP is in the Library and this Worklog records its exact identity.
 - User action now: install the matching DLL and all `.mqh` files from this package, run `.\build-windows.ps1 -Configuration Release` on Windows x64, and compile exactly these three files in MetaEditor: `mql5/Scripts/EWCoreParityTest.mq5`, `mql5/Scripts/EWCoreAnalysisSmokeTest.mq5`, and `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5`. **Do not run or repeat Smoke Test.** Once compilation succeeds (per the user's established convention, no reported compiler errors means success), run `EWCoreParityTest` on XAUUSD M15 and M5 only with 1500 closed bars, tolerance 0.1, `InpMaxSubTests=4500`, all comparison options enabled, all other inputs unchanged. Put the two complete logs in `EWCoreParityTest_XAUUSD_M5_M15/`. The next review will check actual recovery consumption/pending contexts against the 4500 cap, Root reason histograms, phase-specific terminal signatures for +18, output parity, completeness, and Trade suppression.
+
+
+## 2026-12-15 12:26 — M5 Leading Diagonal request delta and M15 historical fixed-window replay
+
+- Evidence archive: `EWCoreParityTest_XAUUSD_M5_M15_20261215_122625.zip`, SHA-256 `74f7eb238529c4e78ad8b20501643d9da956aa64e57b505761772527497b8a0a`, 287,513 bytes. UTF-16LE logs:
+  - M5 `EWCoreParityTest_XAUUSD_M5_20261215_122625_340058203.log`, SHA-256 `14ef9738c6bc76346f6925ebdb659cd62a0c63442c285c06c076685f059dd396`.
+  - M15 `EWCoreParityTest_XAUUSD_M15_20261215_122656_340089171.log`, SHA-256 `16bc2143b3eccf25653ac216bf1abc3e604c7f154c3c44a6abcb8ce04bd30e99`.
+- Both use XAUUSD, 1,500 bars, `maxSubTests=4500`, `maxValidationDepth=3`, `maxAnchors=48`, `maxCandidatesPerLeg=24`, `validateSubstructure=true`, and `multiScaleTopSearch=false`.
+
+### M5 — final output PASS; internal Discovery divergence localized to Leading Diagonal child validation
+
+- Rolling closed-bars window; fingerprint `timeHighLowCloseHash=2112115676`.
+- Final MQL5/C++ output: 101 preferred waves, 5 alternates, 6 targets, 453 pivots; record differences=0; both complete; zero budget stops.
+- Top-Level Discovery: MQL5 requests=40,423 / validationStarted=1,780 / cacheHits=30,897 / terminalAccepts=7,746 / candidateUnresolved=720. C++ requests=41,113 / validationStarted=1,787 / cacheHits=31,580 / terminalAccepts=7,746 / candidateUnresolved=728. Short=476, Range=125 and NoCandidate=206 match exactly.
+- C++ adds 690 requests, consisting of 683 additional cache hits and 7 additional validation starts; unresolved is 8 higher. Provisional cache hits=1,207 in both, stores=830 MQL5 vs 838 C++.
+- `SELECTED_ROOT_VERIFICATION` and `CHILD_HIERARCHY` phase summaries match exactly.
+- All `requestOrigins` differences are confined to phase 0, parentPattern=2. Enum value 2 is `EW_PAT_LEADING_DIAGONAL`. C++ has +138 for each of child roles 1/1, 2/2, 3/3, 4/4 and 5/5, totaling 690. No other parent-pattern / child-role origin differs.
+- This identifies the call-path family as Leading Diagonal substructure validation (`DiagonalValid`) or the number of Leading Diagonal candidates entering it. It does not yet identify the caller/gate causing 138 additional parent contexts. Since origin counts are taken before cache lookup, the extra 690 calls are not 690 expensive validations.
+- Root: 12 completed legs, 0 validated; 10 candidate-unresolved, 3 no-candidate, 5 short (reason flags are not assumed mutually exclusive).
+
+### M15 — fixed historical window now completes; Recovery not invoked
+
+- Fixed date window: `2026.11.20 01:45` through `2026.12.14 15:00`; expected/actual 1,500 bars. New fingerprint `timeHighLowCloseHash=1696696032`.
+- Final MQL5/C++ output: 86 preferred waves, 0 alternates, 10 targets, 419 pivots; differences=0. All validation phase summaries and request-origin summaries match. Both engines complete; budget stops=0.
+- Discovery: requests=48,020, validationStarted=2,173, cacheHits=39,175, terminalAccepts=6,672, candidateUnresolved=966. Root Verification: 2,756 requests, 66 starts, 66 unresolved. Child Hierarchy: 2,499 requests, 275 starts, 243 accepts, 40 unresolved. Provisional cache: 1,447 hits / 1,072 stores.
+- Root refinement: 16 completed legs, 0 validated; reasons: 10 candidate-unresolved, 1 containing-pattern-in-progress, 3 no-candidate, 2 short, 0 budget.
+- The previous 2026-12-14 16:52 report had the same requested window and bar count. Its SOURCE `ROOT_TOP` pivot signature matches the new replay: 38 swings, firstBar=2, lastBar=1489, signature=288020994. Both runs produce 86 preferred waves, 10 targets and 419 pivots. The old report predates the full OHLC fingerprint field, so full raw OHLC hash equality cannot be asserted.
+- Old 16:52 run exhausted Discovery (usedAfterTopSearch=3,600; usedAfterRootRefinement=3,752), had 176 top-scale and 1,676 top-anchor quota stops, queued 9 Recovery anchors, attempted 9, recovered 0, and left 9 pending after 345 Recovery starts and 747 Recovery budget stops.
+- New replay uses 2,173 starts after Top Search and 2,239 after Root Refinement; all quota/budget stops are zero and no top-anchor retry or Discovery Recovery queue is created. The old incomplete-search condition therefore does not reproduce. Do **not** call this 9/9 anchors recovered: Recovery was not invoked because no deferred queue was generated.
+- Root structural validation remains 0/16 despite `sourceComplete=true` / `cppComplete=true`.
+
+### Next engineering action
+
+1. Trace the parent-candidate multiset entering `DiagonalValid` in MQL5 and C++ (phase, validation depth, diagonal mode, point count/state, direction and pivot-bar sequence). Compare candidate-entry identities before changing algorithm behavior.
+2. Keep Root structural validation separate from search completeness.
+3. No new code package or user test is justified by this report alone. User action required now: **none**; do not ask for another upload or rerun.
+4. The tested package remains `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (Library Version 8, 500,270 bytes). No source/package change was made during this report review.
