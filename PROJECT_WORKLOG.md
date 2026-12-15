@@ -661,3 +661,16 @@ This section consolidates the project's standing purpose, architecture, constrai
 - The M15 historical 2026-12-14 16:52 budget-truncation case does not reproduce in the fixed-window replay: no quota stops or Recovery queue are created. Do not claim that the prior nine Recovery anchors were individually retried or recovered.
 - No speculative algorithm change, new package, MetaEditor compile, or new MT5 run was made or is requested at this point. The delivered package remains Version 8 and unchanged.
 - User action required now: **none**. Continue with the bounded candidate-entry multiset diagnostic before changing production behavior.
+
+
+## 2026-12-15 13:05 — Clarification of the two conclusions about the 12:26 evidence archive
+
+- The 12:26 M5/M15 evidence archive is one dataset, not two different test runs. Its identity remains:
+  - Archive: EWCoreParityTest_XAUUSD_M5_M15_20261215_122625.zip
+  - M5 log: EWCoreParityTest_XAUUSD_M5_20261215_122625_340058203.log
+  - M15 log: EWCoreParityTest_XAUUSD_M15_20261215_122656_340089171.log
+- The 12:26 finding is a report-level localization: all 690 additional C++ M5 Discovery requests are attributed by requestOrigins to phase 0 / parentPattern=2 (EW_PAT_LEADING_DIAGONAL), with +138 for each of the five child roles. The extra calls comprise 683 cache hits and 7 validation starts; terminal accepts remain equal.
+- The 12:42 source review is a later refinement, not a contradictory test result: it found no obvious mismatch inside the compared Offer/DiagonalValid branch bodies. The request-origin delta therefore localizes the *family of calls* to Leading Diagonal child validation, but does not yet prove whether the cause is a different parent-candidate multiset entering that path, call multiplicity/context, or a gate before the internal per-leg logic.
+- Correct interpretation: “Leading Diagonal request-origin family is identified” is supported; “the root cause inside DiagonalValid is proven” is not supported. The earlier 12:26 wording must be read as provisional localization, not a final root-cause diagnosis.
+- M15 historical replay findings are unchanged: the fixed-window replay completes without quota stops and does not enqueue Recovery; it does not demonstrate recovery of the nine anchors from the older run.
+- No source/package change and no new test run were made. The next step remains a bounded multiset comparison at the MQL5/C++ candidate-entry boundary before changing algorithm behavior.
