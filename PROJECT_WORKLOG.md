@@ -747,3 +747,28 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Library update: attempted another in-place overwrite of the existing canonical object (`library_file_id=libfile_cf06e708fa108191be4dedbfca942632`, expected version 9), but Library again returned `rate_limit_exceeded`. No mutation occurred. Canonical Library therefore remains Version 9; Version 11 is the verified local/sandbox package only. Do not claim Version 11 is in Library.
 - User action: use Version 11 package, install its Release DLL and matching MQL5 host files into the active terminal, compile `mql5/Scripts/EWCoreParityTest.mq5`, and rerun the same fixed-window M5/M15 profile from the 18:31 report. M5: 2026.12.07 23:50–2026.12.15 10:50, fingerprint 2112115676; M15: 2026.11.20 01:45–2026.12.14 15:00, fingerprint 1696696032; 1,500 bars, maxSubTests=4500, 0.1-point tolerance, all comparisons on. Either `build-windows.ps1 -Configuration Release` or direct CMake build is acceptable; DLL output is equivalent. No separate Smoke Test run is requested. Send only the two complete Parity logs and verify `dropped=0` for SOURCE and CPP.
 - Next analysis: compare `originCaller*`, `originCachePivotFingerprint`, `originCacheLedgerRevision`, `originCacheModeKey`, parent interval, and search/scale context for both M5 candidates. Determine whether the raw-control statuses differ, whether interval fingerprints/mode keys differ, or whether the same cache key is repeatedly missed. No production fix until the first divergent condition is proven.
+
+## 2026-12-16 — Strategic focus shift: C++ engine becomes the sole analytical source of truth
+
+- User direction: move away from dependence on the original MQL5 analytical engine as quickly as practical and focus engineering effort on the C++ engine. The goal is not to keep reproducing legacy MQL5 behavior; the goal is a correct, complete, performant Elliott Wave analysis engine, integrated with an MQL5 Indicator for visualization/interaction and an MQL5 EA for trade execution.
+- Decision:
+  1. Stop treating MQL5↔C++ Parity as a continuing acceptance gate. The pending M5 COMBINATION_X_MOTIVE_CONTROL multiplicity investigation is parked; no further source changes or user tests will be spent solely to make C++ request counts match MQL5.
+  2. C++ is the sole owner of analytical logic, search, validation, Fibonacci projection, MDF, caching, persistence/state and analysis completeness.
+  3. MQL5 is retained only as the MT5 integration layer: data handoff, chart rendering/user interaction, and EA execution. No wave-detection or Elliott validation logic should be duplicated in MQL5.
+  4. Keep the original MQL5 v1.70.14 source as an immutable historical/reference artifact only. Do not delete it, modify it, or use its behavior as a design constraint.
+  5. Keep existing Indicator/EA functionality as integration requirements, but progressively remove any analytical responsibilities from those components.
+- Baseline verification performed against the extracted Version 11 C++ package on 2026-12-16:
+  - CMake Release configure/build succeeded with GNU C++ 14.2.0 in the Linux environment.
+  - ew_v17014_domain, ElliottWaveCore, ew_v17014_foundation_tests, ew_analysis_abi_tests, and ew_bridge_stage1_smoke_tests built successfully.
+  - CTest: 3/3 PASS (ew_v17014_foundation_tests, ew_analysis_abi_tests, ew_bridge_stage1_smoke_tests).
+  - This is a Linux C++ baseline only; it does not establish Windows x64 DLL or MetaEditor compatibility.
+- New engineering acceptance priorities, in order:
+  1. C++ correctness against explicit classical/orthodox Elliott hard rules and structural-pattern specifications.
+  2. Search completeness with explicit COMPLETE / budget-truncated / unresolved / cancelled states; never equate search completion with structural validation.
+  3. Correct forward Fibonacci projections, pivot confirmation/no-lookahead, and Multi Degree Fractal consistency.
+  4. Native C++ tests on real historical OHLCV fixtures, including regression, property/metamorphic and edge-case tests.
+  5. Performance and resource profiling of the C++ engine; optimize only measured bottlenecks.
+  6. Live MT5 integration through a thin MQL5 Indicator and EA, then verify chart behavior and execution contracts.
+  7. Trading performance through out-of-sample and walk-forward evaluation.
+- The latest M5/M15 parity reports remain historical migration evidence only. They are not a blocker to C++-only analytical development. Root structural validation being 0/N in those reports remains a known C++ analytical-quality issue to investigate independently; it must not be hidden by analysisComplete.
+- Current user action required: none. Continue with C++ source review and define/fix the highest-priority C++ analytical correctness issue. Do not ask the user to repeat Smoke Test or legacy Parity solely for parity closure.
