@@ -1185,3 +1185,34 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Patch از نظر عدم تغییر خروجی در شش جفت آزمون، نامزد آزمایشی موفق است؛ اما هنوز به GitHub/main، بستهٔ canonical یا Library ادغام نشده است. ATR در M5/ALL گلوگاه مستقلی باقی است و باید با Profiling جداگانه بررسی شود. هیچ Elliott rule، سقف جست‌وجو، Wave eligibility یا Trade permission تغییر نکرد.
 - هیچ Parity، Smoke Test، DLL build، MetaEditor compile یا اجرای MT5 انجام نشد. `source_reference/` و سورس رسمی دست‌نخورده‌اند. Library Worklog snapshot در این نشست به دلیل محدودیت Upload سرویس به‌روزرسانی نشد؛ نسخهٔ محلی snapshot جداگانه ذخیره می‌شود.
 - گام فنی بعدی: Profiling محدود و مرحله‌ایِ ATR/M5 و مسیرهای triangle/hierarchy؛ سپس بازبینی مستقل Patch و تصمیم دربارهٔ ادغام در بستهٔ canonical، مشروط به عدم تغییر خروجی و حفظ گزارش کامل Root Refinement.
+
+
+## 2026-12-18 — Pivot Ledger Time/Side Index candidate؛ خروجی یکسان در چهار مقایسهٔ واقعی بروکر
+
+- پیش از کار، Worklog کامل از GitHub/main خوانده شد: Blob `1584cef1634ffef7ae1d098a5a11f10c47611f56`، 1 خط. کد رسمی و بستهٔ canonical دست‌نخورده نگه داشته شدند؛ تمام تغییرات این مرحله فقط در scratch copy محلی انجام شد.
+- پروفایل پایه با gprof روی XAUUSD/M5/ATR/7d (1,380 کندل واقعی بروکر) تکمیل شد: 350 Pivot، 43 Wave، 42 completed، 0 validated، 43 provisional، 1 in-progress، Target=0، Trade=0، `searchComplete=1`. زمان Instrumented=16.21s.
+  - قبل از اصلاح، `CEWPivotLedger::FindIndex` سهم 17.78% و 6,271,344 calls؛ `FindIndexTimeSide` سهم 3.87% و 6,271,342 calls داشت.
+  - سایر Hotspots: `LegsConsistent`=8.25% (1,897,341 calls)، `ResolveCachePivotFingerprint`=6.70% (6,732,594 calls)، `CEWCountEvaluator::V`=6.44%، `EWBuildSwingsATR`=5.67%.
+- نامزد Pivot Ledger Index فقط در سه فایل scratch پیاده شد: `include/ew_v17014/ew_pivot_ledger.hpp`, `src/ew_pivot_ledger.cpp`, `tests/ew_v17014_foundation_tests.cpp`.
+  - یک `unordered_map` خصوصی با کلید `(extremeTime,isHigh)` و مقدار vector index اضافه شد؛ جست‌وجوی زوج زمان/نوع از اسکن خطی به lookup شاخص‌شده تبدیل شد.
+  - کنترل قیمت/epsilon در `FindIndex` حفظ شد. `MergeConfirmed`، `Reset` و `PruneBefore` شاخص را به‌روزرسانی/بازسازی می‌کنند؛ ترتیب و اندیس‌های vector پس از prune بازسازی می‌شوند.
+  - آزمون Foundation برای high/low هم‌زمان در یک زمان، provisional price update، 256 Pivot و integrity بعد از prune اضافه شد.
+- Patch candidate: `pivot_ledger_time_side_index_candidate.patch`، SHA-256=`6985a07798d1f8fa9772bfae308db218d8306798e302b9c30c1016ea0d25b2ed`.
+- Patch روی extraction پاک بستهٔ canonical اعمال شد؛ سه فایل تغییرکرده byte-for-byte با scratch candidate برابر شدند. Clean Release Build برای `ew_target_coverage_probe`, `ew_legacy_real_market_tests` و `ew_v17014_foundation_tests` موفق؛ CTest=1/1 PASS و Foundation test پیام PASS داد.
+- چهار مقایسهٔ مستقل روی CSV واقعی MT5 broker، همه با خروجی دقیقاً یکسان و صفر اختلاف diff:
+  1. M5/ATR/7d: official=13.13s، indexed=11.95s (حدود 9.0% سریع‌تر)، 1,380 bars/350 Pivot/43 Wave.
+  2. M5/LEGACY/30d: official=29.10s، indexed=14.96s (حدود 48.6% سریع‌تر)، 5,988 bars/2,638 Pivot/176 Wave؛ 15 validated، 161 provisional؛ Root refinement=9 complete/7 valid.
+  3. M5/RANGE_FRACTION/30d: official=0.38s، indexed=0.32s (حدود 15.8% سریع‌تر)، 1,987 Pivot/173 Wave؛ Root refinement=12 complete/7 valid.
+  4. M15/ALL/30d، هر پنج روش: official=80.30s، indexed=75.35s (حدود 6.2% سریع‌تر). indexed run با `PROBE_COMPLETE methods=5 success=5 searchComplete=5 incomplete=0` پایان یافت. LEGACY=920 Pivot/99 Wave؛ RANGE_FRACTION=724/107؛ ATR=461/19؛ SMC=25/8؛ MDF=472/106. خروجی پنج Snapshot و Wave records با baseline برابر بود. Target/Trade=0 فقط در همین پنجره و Snapshotها؛ تعمیم به کل تاریخچه ممنوع.
+- پروفایل gprof پس از Index روی M5/ATR/7d:
+  - `FindIndex` به 0.70% و `FindIndexTimeSide` به 1.41% کاهش یافتند (جمع حدود 2.11% در برابر حدود 21.65% پیشین).
+  - Hotspots نسبی بعدی: `LegsConsistent`=13.03%، `ResolveCachePivotFingerprint`=9.51%، `CEWCountEvaluator::V`=9.51%، `ResolveSubRequest`=6.69%.
+  - زمان Instrumented=15.90s؛ درصدهای gprof سهم نمونه‌های همان Run هستند و با زمان کل مقایسهٔ مستقیم نیستند.
+- محدودیت M5/ATR/30d پابرجاست: حتی با Index، اجرای 5,988-bar M5 روی پنجرهٔ 30 روز تا 359.71s بدون Snapshot و بدون `PROBE_COMPLETE` ادامه یافت و متوقف شد. وضعیت INCOMPLETE است؛ Index این گلوگاه بزرگ ATR را حل نمی‌کند.
+- دو آزمایش بعدی برای ادغام رد شدند:
+  1. Cache کردن `LegsConsistent` بر اساس زوج مرتب Swing indices، خروجی را برابر نگه داشت اما کندتر شد: M5/ATR/7d حدود 10% و M5/LEGACY/30d حدود 2.8% بدتر. در Patch نهایی Index وارد نشد.
+  2. انتقال Fingerprint از Cache Key به محاسبهٔ از قبل موجود در `ResolveSubRequest`، با محاسبهٔ جدید پس از Resolve برای Cache insertion، سه خروجی را برابر نگه داشت اما زمان مختلط/نزدیک نویز بود: M5/ATR/7d کندتر، M5/LEGACY/30d حدود 2.6% سریع‌تر، M15/ALL/30d در یک اجرا حدود 7.3% سریع‌تر. به علت نبود سود تکرارپذیر از Patch Index جدا و رد شد.
+- گزارش فارسی: `PIVOT_LEDGER_INDEX_BENCHMARK_FA_20261218.md`، SHA-256=`a6a2cf04a93ef725f776a8442e98efd686fc8446a062aa0f438b6c8f0ac7378b`. بستهٔ Evidence: `EW_PivotLedger_Index_Candidate_Evidence_20261218.zip`، SHA-256=`1080f94a9e81a9400e2e0a00b51905c42e044831f27f96f24fcd0a142068404b`. Patch به تنهایی در مسیر گزارش‌شده نگهداری می‌شود.
+- تصمیم: Pivot Ledger Index یک نامزد محلی با حفظ دقیق خروجی در چهار مقایسهٔ تکمیل‌شده و سود زمان مشاهده‌شده است؛ هنوز به GitHub/main یا ZIP canonical یا Library ادغام نشده است. هیچ Elliott rule، validation criterion، search cap، root eligibility یا Trade permission تغییر نکرد. `source_reference/` و فایل‌های رسمی دست‌نخورده‌اند.
+- هیچ Parity، Smoke Test، DLL تولیدی، MetaEditor compile یا اجرای MT5 انجام نشد. آزمون‌های داخلی CTest/Foundation و مقایسه‌های CSV واقعی فقط در ابزار diagnostic بودند.
+- گام بعدی: بررسی معنای دقیق `LegsConsistent` و هزینهٔ اسکن بازه‌های OHLC، سپس طراحی شاخص Range Max/Min مشترک در سطح Engine (نه ساخت مجدد برای هر Evaluator). هر candidate باید قبل/بعد exact-output tests را پاس کند؛ اگر سود زمان قطعی نداشت، کنار گذاشته شود.
