@@ -1093,3 +1093,16 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اتصال GitHub در این محیط، هنگام `fetch_file` و `fetch` محتوای 132-byte LFS pointer را برمی‌گرداند، نه LFS binary. مسیرهای raw GitHub نیز همین pointer را تحویل می‌دهند؛ GitHub fetch به `media.githubusercontent.com` دسترسی نمی‌دهد و runtime محلی نیز DNS/network برای دانلود مستقیم ندارد. بنابراین هنوز OHLC CSVها parse نشده و C++ Target-Coverage Probe روی این دو فایل اجرا نشده است؛ هیچ نتیجهٔ Target/Projection/Trade از این داده‌ها ادعا نمی‌شود.
 - Metadataها معتبر و خروجی‌گیر با وضعیت PASS تأیید شده‌اند؛ نیاز به اجرای دوبارهٔ MT5 Script، Compile مجدد یا Parity/Smoke وجود ندارد. برای ادامه فقط بایت‌های واقعی دو CSV لازم است؛ راه مستقیمِ پشتیبانی‌شده در این نشست، پیوست‌کردن خود دو CSV به همین گفتگو است. Metadata دوباره لازم نیست.
 
+
+
+## 2026-12-18 — بازبینی مجدد فایل‌های TargetCoverage پس از حذف قاعدهٔ CSV از Git LFS
+
+- بنا بر اعلام کاربر، دسترسی/ردیابی Git LFS برای CSVها حذف شده است. پیش از هر اقدام، Worklog جاری از شاخهٔ `main` کامل خوانده شد: 1096 خط، Blob SHA پیش از این ثبت `8b1a54e6f7a573e73ec6402cec8f13b18c0c9d0a`. Parity Gate سه‌پروفایلی بسته است؛ هیچ Parity، Smoke Test یا build تولیدی اجرا نشد.
+- وضعیت فعلی مخزن بررسی شد: `.gitattributes` اکنون فقط `*.mp4 filter=lfs diff=lfs merge=lfs -text` دارد و هیچ قاعدهٔ LFS برای CSV ندارد؛ بنابراین حذف قاعدهٔ track برای CSV تأیید شد.
+- اما دو ورودی CSV در درخت فعلی GitHub/main هنوز فایل دادهٔ واقعی نیستند؛ هرکدام دقیقاً 132 بایت و یک LFS pointer هستند:
+  - `EWTargetCoverage/XAUUSD_M5_BROKER_20250101.csv`: Git blob `6e4413b22011a804f33d0e04187eb5ca410297b1`، LFS OID `c8319e87be9c458c637ea2ca27c531632216ed55911875c492593c47f434cfe4`، اندازهٔ دادهٔ مورد انتظار 7,773,533 bytes.
+  - `EWTargetCoverage/XAUUSD_M15_BROKER_20250101.csv`: Git blob `b702db945004029e1fb7388f82bab5ce88bfd00b`، LFS OID `c1c31224f6b66c88d8e56ca8a70eceec9610d7dfeec4d1298b80f490fc9fe579`، اندازهٔ دادهٔ مورد انتظار 2,615,030 bytes.
+- Metadataها همچنان عیناً موجود و PASS هستند: M5=139,357 rows و M15=46,504 rows؛ source=MT5_CURRENT_BROKER، XAUUSD BID، Point=0.01، Digits=2، timestamps خام سرور، کندل باز جاری حذف‌شده. این metadata صحت ادعای Export را نشان می‌دهد، اما جایگزین بایت‌های OHLC CSV نیست.
+- دریافت مجدد هر دو فایل با GitHub `fetch_file` هنوز فقط pointer را برگرداند و `git_lfs_pointer=true` گزارش شد. listing پوشه نیز برای هر دو CSV اندازهٔ 132 bytes نشان می‌دهد. مسیر `media.githubusercontent.com` نیز در ابزار وب در دسترس نبود. هیچ CSV واقعی در مسیرهای محلی runtime موجود نبود؛ بنابراین C++ Target-Coverage Probe هنوز روی دادهٔ بروکر اجرا نشده است و هیچ نتیجهٔ Target/Projection/Trade ادعا نمی‌شود.
+- تشخیص: حذف الگوی LFS از `.gitattributes` به‌تنهایی pointerهای ثبت‌شده در commit قبلی را به CSV واقعی تبدیل نمی‌کند. دو فایل باید با محتوای CSV واقعی جایگزین و به‌صورت blob معمولی Git دوباره commit/push شوند. پس از آن باید GitHub directory listing اندازه‌های تقریباً 7.77 MB و 2.62 MB را نشان دهد و `fetch_file` دیگر `git_lfs_pointer=true` ندهد.
+- گام بعدی کاربر: دو CSV واقعی را از پوشهٔ خروجی MT5 یعنی `MQL5/Files/EWTargetCoverage` به همان دو مسیر `EWTargetCoverage/` در working copy مخزن کپی، commit و push کند؛ metadataها نیازی به ارسال مجدد ندارند. پس از push فقط لینک پوشه را بدهد. سپس Probe مستقل روی M5/M15 اجرا می‌شود. هیچ Compile مجدد، اجرای MT5، Parity یا Smoke Test لازم نیست.
