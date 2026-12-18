@@ -1064,3 +1064,19 @@ This section consolidates the project's standing purpose, architecture, constrai
 - وضعیت دادهٔ Intraday: به دلیل نبود M5/M15 دوساله در runtime دستیار، اسکن داخلی واقعی آن تایم‌فریم‌ها هنوز اجرا نشده است. منبع لازم برای پذیرش، تاریخچهٔ خود بروکر کاربر در MT5 است؛ Dukascopy فقط برای تشخیص داخلی باقی می‌ماند. پس از دریافت چهار فایل CSV/metadata، C++ Probe روی آن‌ها اجرا خواهد شد. Suite Parity بسته‌شده تکرار نمی‌شود.
 - اقدام لازم کاربر پس از تحویل بسته: فقط Script جدید را در MetaEditor Compile کند؛ در Tools > Options > Charts مقدار Max bars in chart را حداقل 200000 بگذارد؛ روی نمودار نماد XAUUSD بروکر خود Script را فقط یک بار اجرا کند. فقط پس از `TARGET_COVERAGE_EXPORT_COMPLETE` دو CSV و دو metadata پوشهٔ `MQL5/Files/EWTargetCoverage` را ارسال کند. اگر `EXPORT_FAIL` ظاهر شد، فقط متن خطا را بفرستد و CSV ناقص را معتبر تلقی نکند. هیچ DLL build، Parity Suite، Smoke Test یا اجرای EA لازم نیست.
 
+## 2026-12-18 — اصلاح نبود metadata در خروجی Target-Coverage Exporter (نسخهٔ Script 1.11)
+
+- گزارش کاربر: خروجی Script قبلی فقط دو CSV داشت و هیچ فایل metadata تولید نشده بود. کاربر به‌درستی آن را به‌عنوان نقص تحویل گزارش کرد؛ اجرای مجدد Script قدیمی تا زمان اصلاح متوقف شد.
+- سورس دقیق Library Version 22 از بستهٔ canonical بازیابی و بررسی شد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`، SHA-256=`21ea7d65e66ac5f8ab8a4c75b6225f65fa1452ee42544993c292ea970b967e2a`.
+- علت کدی قطعی:
+  1. Exporter نسخهٔ 1.10 فایل CSV را می‌نوشت و می‌بست، سپس حداقل تعداد کندل/شروع تاریخچه/ماه خالی/تازگی تاریخچه را بررسی می‌کرد؛ فایل metadata فقط پس از عبور از تمام این کنترل‌ها ساخته می‌شد. بنابراین هر fail پس از CSV می‌توانست دو CSV بدون companion metadata باقی بگذارد.
+  2. شرط حداقل ماهانهٔ 4000 کندل M5 و 1300 کندل M15 روی ماه جاری ناقص نیز اعمال می‌شد. در اجرای 2026-12-18 این شرط می‌توانست تعداد طبیعی کندل‌های ماه جاری را کمتر از کف ماه کامل بداند و پیش از فراخوانی WriteMeta خروج زودهنگام ایجاد کند.
+- اصلاح Script به نسخهٔ 1.11:
+  1. فایل metadata متناظر هر TF پیش از بازکردن/نوشتن CSV ایجاد می‌شود؛ وضعیت‌ها `IN_PROGRESS`, `CSV_WRITTEN`, `PASS`, `FAIL` و فیلد `error_reason` را ثبت می‌کند. مسیرهای CopyRates، OHLC/Spread نامعتبر، CSV write، حد کل، شروع تاریخچه، ماه خالی و دادهٔ stale هم metadata با وضعیت FAIL می‌گذارند.
+  2. حداقل ردیف ماهانه فقط به ماه تقویمی کامل اعمال می‌شود. ماه شروع ناقص و ماه جاری ناقص از کف یک ماه کامل معاف‌اند؛ حد کل تاریخچه، کنترل نبود ماه کاملاً خالی و بقیهٔ checks همچنان برقرارند.
+  3. CSV/metadata filename contract و مسیر `MQL5/Files/EWTargetCoverage` ثابت است. C++ Probe نیاز به تغییر ندارد.
+- مستندات `docs/TARGET_COVERAGE_PROBE_FA_v1.0.md`، README و `CPP_MIGRATION_VERSION.txt` برای Script 1.11 به‌روز شدند.
+- اعتبارسنجی: MQL5 delimiter/static checks PASS؛ تأیید شد sentinel metadata پیش از FileOpen مربوط به CSV اجرا می‌شود، چهار وضعیت نوشته می‌شوند و فقط ماه کامل مشمول floor ماهانه است. در این محیط MetaEditor نصب نیست؛ MQL5 compile/runtime ادعا نمی‌شود. هیچ فایل `include/`, `src/`, `bridge_stage1/`, production Indicator, EA یا source_reference تغییر نکرد. C++ engine، DLL ABI، CMake target و C++ Probe تغییر نکرده‌اند؛ کامپایل C++ و Build DLL برای این اصلاح لازم نیست.
+- بستهٔ canonical با همان نام و ریشهٔ داخلی ثابت `CPP_Migration_v1.70.14/` بازسازی شد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`; ZIP integrity PASS؛ 137 entries؛ 637,876 bytes؛ SHA-256=`824ba99567549aab41d7f4fb4fb4c9540102e514102b9380c98e4416565bf3ee`.
+- گام کاربر: فقط فایل جدید `mql5/Scripts/EWTargetCoverageExport.mq5` را از بستهٔ رسمی جایگزین و در MetaEditor دوباره Compile کند؛ سپس همین Script اصلاح‌شده را یک بار اجرا کند. وجود دو فایل `.meta.txt` با `export_status=PASS` و پیام `TARGET_COVERAGE_EXPORT_COMPLETE` ملاک خروجی کامل است. در صورت FAIL، CSV ناقص ارسال نشود؛ فایل metadata با `error_reason` و خط مربوطهٔ Experts ارسال شود. هیچ C++ build/DLL compile، Parity، Smoke Test یا اجرای EA لازم نیست.
+
