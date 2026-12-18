@@ -1155,3 +1155,33 @@ This section consolidates the project's standing purpose, architecture, constrai
 - فایل گزارش تفصیلی محلی: `EWTargetCoverage_Probe_Report_XAUUSD_20261218.md`; بسته logs/provenance: `EWTargetCoverage_Probe_Package_20261218.zip`. گزارش تصریح می‌کند که پوشش کامل دوساله و تمام پنج روش هنوز INCOMPLETE است؛ از Snapshotهای محاسبه‌شدهٔ فعلی فقط صفر Target/Trade مشاهده شده و نمی‌توان نبود Target در کل دوساله را نتیجه گرفت.
 - هیچ تغییری در `include/`, `src/`, `bridge_stage1/`, Indicator/EA یا `source_reference/` داده نشد. Parity Suite، Smoke Test، DLL build، MetaEditor compile و اجرای MT5 تکرار/انجام نشدند. هیچ اقدام تازه‌ای از کاربر برای Export، Compile، Parity یا Smoke لازم نیست.
 - گام مهندسی بعدی: بهینه‌سازی هزینهٔ `CHILD_HIERARCHY` و صدها هزار/میلیون‌ها درخواست بررسی بدون ایجاد اختلاف Pivot/Validation؛ سپس روشن‌کردن قرارداد Root Refinement در کنار `searchComplete`. تا زمانی که همهٔ Snapshotها و همهٔ روش‌ها با `PROBE_COMPLETE` تمام نشده‌اند، Sweep کامل پذیرفته‌شده اعلام نشود.
+
+
+## 2026-12-18 — نامزد Terminal Fast Path؛ شش مقایسهٔ Broker برابر، M5/ALL هنوز INCOMPLETE
+
+- پیش از کار، Worklog کامل از GitHub/main دوباره خوانده شد: Blob `3f7f94a39e9c3d43851ab3bf38d9d300c5c048a3`، 1158 خط. هدف، کاهش هزینهٔ درخواست‌های terminal در `CHILD_HIERARCHY` بدون تغییر Pivot/Wave/Validation/Trade outputs بود.
+- تحلیل baseline پیشین M5/LEGACY نشان داده بود در `CHILD_HIERARCHY` تعداد 5,552,570 درخواست ثبت می‌شود، از جمله 5,249,895 `terminalAccept`، در برابر 244,236 `validationStarted`. این نسبت، مسیر terminal با عمق ثابت را نامزد مسیر سریع می‌کند.
+- Patch آزمایشی فقط در کپی محلی `terminal_fastpath_trial/src/ew_analysis_engine.cpp` انجام شد؛ فایل رسمی/مخزن اصلی تغییر نکرد:
+  - در `CEWElliottAnalysisEngine::ResolveSubRequest()`، پس از Policy و شمارنده‌های Phase، وقتی `validationDepth + 1 >= ValidationDepthLimit(config_)` برقرار است، نتیجهٔ terminal مستقیماً برگردانده می‌شود.
+  - وضعیت Policy Review، شمارندهٔ `subResolveRequests`، شمارندهٔ terminal همان Phase، histogram مربوط به `TerminalAcceptSignatureKey` و overflow آن حفظ می‌شوند.
+  - مسیر از Pivot Fingerprint، ساخت کلید متنی Cache و دو Map lookup صرف‌نظر می‌کند.
+  - terminal وابسته به درجهٔ MDF عمداً fast-path نشده است؛ `fractalDegreeContext` در کلید Cache فعلی نیست و تغییر ترتیب Cache در این مسیر ریسک تغییر رفتار دارد.
+- شش مقایسهٔ کامل baseline/Patch روی CSV واقعی MT5 بروکر XAUUSD انجام شد؛ تمام stdoutها بایت‌به‌بایت برابر بودند و `diff -u` در هر شش مورد صفر خط اختلاف داشت:
+  1. M5/LEGACY/120d: 129.84s → 110.53s (14.9% کاهش زمان).
+  2. M15/LEGACY/120d: 15.13s → 12.95s (14.4%).
+  3. M15/RANGE_FRACTION/120d: 0.17s → 0.12s (29.4%).
+  4. M15/ALL/30d، هر پنج روش: 86.04s → 59.15s (31.3%).
+  5. M5/LEGACY/30d: 31.30s → 24.65s (21.2%).
+  6. M5/RANGE_FRACTION/30d: 0.40s → 0.32s (20.0%).
+- M15/ALL/30d در هر دو نسخه با `PROBE_COMPLETE` تمام شد: methods=5، success=5، searchComplete=5، incomplete=0. شمارنده‌های Pivot/Wave/Validation هر پنج روش یکسان بودند: LEGACY=920/99، RANGE_FRACTION=724/107، ATR=461/19، SMC=25/8، MDF=472/106. Targets و tradeAvailable در همین Snapshotها صفر بودند؛ این نتیجه به این پنجره محدود است.
+- M5/دو روش مستقل/30d:
+  - LEGACY: 2,638 Pivot، 176 Wave، 15 validated، 161 provisional؛ Root Refinement attempts=1، completed legs=9، validated legs=7.
+  - RANGE_FRACTION: 1,987 Pivot، 173 Wave، 7 validated، 166 provisional؛ Root Refinement attempts=1، completed legs=12، validated legs=7.
+  - برای هر دو، baseline و Patch byte-identical و `PROBE_COMPLETE` کامل بود.
+- M5/ALL/30d روی پنجرهٔ 5,988 کندلی به‌صورت جداگانه در baseline و Patch تا سقف پنج دقیقه اجرا شد. هر دو اجرا فقط دو Snapshot اول LEGACY و RANGE_FRACTION را منتشر کردند؛ ATR به اولین Snapshot نرسید و هیچ‌کدام `PROBE_COMPLETE` نداشتند. Logهای ناقص دو اجرا byte-identical بودند. این مسیر `INCOMPLETE` است و هیچ Pass پنج‌روشی M5 اعلام نمی‌شود؛ Fast Path این گلوگاه ATR را در سقف زمانی آزموده‌شده رفع نکرد.
+- یک کپی تازه از بستهٔ canonical v23 ساخته و Patch با `patch -p1` از نو اعمال شد. سورس حاصل دقیقاً با سورس نامزد آزمایشی برابر SHA-256 شد: `47bc2285718ba19b684f1848cbefb20b4ff444a6aa82af0113cac445713270bc`. سورس canonical اصلی hash متفاوت و دست‌نخورده داشت: `4409c5efb72fd383c6b39f5190ab3e79df338665f6f874fcccafc0e3e282a70a`.
+- Clean Release Build برای `ew_target_coverage_probe` و `ew_legacy_real_market_tests` موفق شد؛ CTest برابر 1/1 PASS. این CTest fixture داخلی است؛ Broker CSVهای MT5 برای مقایسهٔ رفتاری جداگانه استفاده شدند.
+- گزارش فارسی: `TERMINAL_FASTPATH_BENCHMARK_FA_20261218.md`. Patch قابل‌اعمال: `terminal_depth_fastpath_candidate.patch`، SHA-256=`3a167f3821cf7d2d96e39d883b86bfbdd9c9080e7b4ad15e572cd3d092e646f0`. بستهٔ Evidence: `EW_Target_FastPath_Candidate_Evidence_20261218.zip`، SHA-256=`6bdea0ec0895dd7dcee16cf17f428d08c3655581502ff852221c9f1ea70d6f35`.
+- تصمیم: Patch از نظر عدم تغییر خروجی در شش جفت آزمون، نامزد آزمایشی موفق است؛ اما هنوز به GitHub/main، بستهٔ canonical یا Library ادغام نشده است. ATR در M5/ALL گلوگاه مستقلی باقی است و باید با Profiling جداگانه بررسی شود. هیچ Elliott rule، سقف جست‌وجو، Wave eligibility یا Trade permission تغییر نکرد.
+- هیچ Parity، Smoke Test، DLL build، MetaEditor compile یا اجرای MT5 انجام نشد. `source_reference/` و سورس رسمی دست‌نخورده‌اند. Library Worklog snapshot در این نشست به دلیل محدودیت Upload سرویس به‌روزرسانی نشد؛ نسخهٔ محلی snapshot جداگانه ذخیره می‌شود.
+- گام فنی بعدی: Profiling محدود و مرحله‌ایِ ATR/M5 و مسیرهای triangle/hierarchy؛ سپس بازبینی مستقل Patch و تصمیم دربارهٔ ادغام در بستهٔ canonical، مشروط به عدم تغییر خروجی و حفظ گزارش کامل Root Refinement.
