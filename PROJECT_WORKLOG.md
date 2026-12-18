@@ -1024,3 +1024,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - گزارش تفصیلی در TARGET_BASIS_D1_DIAGNOSTIC_20261218_FA.md ثبت شد.
 - گام بعدی: دریافت دادهٔ واقعی XAUUSD BID در M5 و M15 از Dukascopy-node برای بازهٔ 2025-01-01 تا 2026-12-17. اسکریپت PowerShell، README فارسی و Probe مستقل C++ در بستهٔ تحویل محلی آماده شده‌اند. کاربر فقط باید اسکریپت را روی Windows اجرا و دو CSV به‌همراه SHA256SUMS.txt را ارسال کند؛ فعلاً اجرای MT5، Parity، Smoke EA یا کامپایل DLL لازم نیست.
 - اجرای M5/M15 هنوز انجام نشده است؛ تا دریافت دادهٔ خام واقعی هیچ نتیجه‌ای برای آن تایم‌فریم‌ها ادعا نمی‌شود.
+
+## 2026-12-18 — اصلاح مسیر تحویل Target Probe: فقط دادهٔ بروکر MT5 برای پذیرش
+
+- اصلاح صریح تصمیم قبلی: درخواست از کاربر برای دانلود M5/M15 از Dukascopy پس گرفته شد؛ با قرار پروژه سازگار نبود. Dukascopy فقط برای تحقیق داخلی دستیار استفاده می‌شود و هرگز جای feed بروکر کاربر یا معیار پذیرش را نمی‌گیرد.
+- Parity/Acceptance روی همان حساب و سرور بروکر در MT5 اجرا می‌شود. برای تشخیص مستقل Target Coverage، ابزار جدید `tools/Export-Broker-XAUUSD-M5-M15.mq5` از `_Symbol` نمودار فعلی و `CopyRates` تاریخچهٔ همان MT5 را استخراج می‌کند؛ نام دقیق نماد، Digits، Point، تعداد کندل و مبنای ساعت سرور در metadata درج می‌شود.
+- Exporter فقط کندل‌های بسته را می‌نویسد؛ timestamp خام `MqlRates.time` در ساعت سرور بروکر حفظ می‌شود و تبدیل UTC انجام نمی‌دهد. هیچ کندل مصنوعی، پرکردن gap، interpolation یا دانلود بیرونی انجام نمی‌شود.
+- C++ Probe برای CSV خروجی MT5 اصلاح شد: symbol/point/digits از آرگومان‌های واقعی بروکر دریافت می‌شود و timestamp را به‌عنوان زمان خام سرور حفظ می‌کند. Build مستقل Probe با GNU C++ موفق شد.
+- README فارسی بازنویسی و اسکریپت `Create-Broker-SHA256.ps1` برای ساخت checksum چهار فایل export اضافه شد. اسکریپت قدیمی `Fetch-XAUUSD-M5-M15.ps1` که Dukascopy را دانلود می‌کرد از بستهٔ کاربر حذف شد.
+- بستهٔ اصلاح‌شده `EWI_Target_Basis_Probe_20261218.zip` ساخته شد؛ ZIP integrity PASS. SHA-256=`f0f951795bf8a291fd1d4a4937cb24ac890bc63e2dd121ff2b6437f67fff008e`.
+- گزارش GitHub `TARGET_BASIS_D1_DIAGNOSTIC_20261218_FA.md` اصلاح شد تا نتایج Dukascopy به‌عنوان تشخیص داخلی و نه پذیرش نهایی برچسب بخورد.
+- محدودیت اعتبارسنجی: MQL5 exporter در این محیط Linux/بدون MetaEditor کامپایل نشده است؛ سورس آمادهٔ Compile در MetaEditor است. هیچ ادعایی مبنی بر اجرای آن روی ترمینال بروکر کاربر ثبت نمی‌شود.
+- اقدام لازم از کاربر: فقط Compile و اجرای exporter روی نمودار نماد طلای همان بروکر؛ سپس دو CSV و دو metadata را ارسال کند. اجرای دوبارهٔ دانلود Dukascopy، Smoke EA یا Parity suite تکراری درخواست نمی‌شود مگر پس از تحلیل دادهٔ بروکر، دلیل مشخصی لازم شود.
