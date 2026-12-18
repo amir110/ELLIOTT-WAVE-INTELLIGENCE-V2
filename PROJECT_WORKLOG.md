@@ -1010,3 +1010,17 @@ This section consolidates the project's standing purpose, architecture, constrai
 - هیچ کد تولیدی در این بازبینی تغییر نکرد؛ نیازی به Build ویندوز، نصب DLL/Header یا اجرای مجدد Suite از طرف کاربر نیست.
 - Parity Gate سه Profile فعلی بسته شد. مرحلهٔ بعد باید Target-Coverage Probe روی تاریخچهٔ واقعی طولانی‌تر XAUUSD آماده شود تا پنجره‌ای با projection basis معتبر پیدا و Target/Trade geometry آزمایش شود. پیش از آماده شدن Probe، از کاربر اجرای تکراری درخواست نمی‌شود.
 - گزارش فارسی محلی: `PARITY_SUITE_185524_AND_TARGET_COVERAGE_REVIEW_20261218_FA.md` در Library ذخیره شده است.
+
+
+## 2026-12-18 — ممیزی Target Basis روی D1 دوساله و آماده‌سازی Probe واقعی M5/M15
+
+- بستهٔ canonical موجود در Library با نام ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip و SHA-256 برابر 572a51e1724da19261bb1ee5f4796d0f2b4a905c5944b57c9eabd8bb7f182783 بازیابی شد. Clean Linux Release Build انجام شد؛ CTest پذیرش واقعی Dukascopy برابر 1/1 PASS بود.
+- دادهٔ واقعی XAUUSD D1 با منشأ فید عمومی Dukascopy، بدون کندل مصنوعی/درون‌یابی، از 2025-01-01 تا 2026-12-04 و در مجموع 601 کندل بررسی شد.
+- Walk-forward روی 482 پیشوند متوالی: success=477، complete=482، maxValidated=1، basisEligibleSnapshots=0، basisEligibleWaves=0، targetSnapshots=0 و totalTargets=0.
+- Validation Trace شامل 4,585 خط بود؛ 282 Pivot، 61 Wave و صفر Target ثبت شد و budget stop نداشت. زنجیرهٔ ریشهٔ W-X-Y-X2-Z فقط جزء W در bar 4..335 را معتبر کرد؛ اجزای X، Y، X2 و Z در بازه‌های بعدی تأیید ساختاری نشدند.
+- Sweep تشخیصی minParentBars روی 3، 6، 9، 12 و 18 در همهٔ حالت‌ها یک Wave معتبر و صفر Target نشان داد. این تغییر صرفاً SHORT/NO_CANDIDATE را جابه‌جا کرد؛ مقدار تولیدی 12 حفظ شد.
+- ممیزی سورس نشان داد legStructureValidated به WaveOutput منتقل می‌شود. در حال حاضر شواهدی از گم‌شدن پرچم اعتبار در این مرحله به دست نیامده است. شرط HasValidatedProjectionBasis و جلوگیری از Target/Trade برای ساختارهای Provisional دست‌نخورده باقی ماند.
+- هیچ کد تولیدی، ABI، Indicator، EA یا تنظیمات پذیرش تغییر نکرد. ابزارهای Trace و Floor Sweep خارج از سورس تولیدی هستند.
+- گزارش تفصیلی در TARGET_BASIS_D1_DIAGNOSTIC_20261218_FA.md ثبت شد.
+- گام بعدی: دریافت دادهٔ واقعی XAUUSD BID در M5 و M15 از Dukascopy-node برای بازهٔ 2025-01-01 تا 2026-12-17. اسکریپت PowerShell، README فارسی و Probe مستقل C++ در بستهٔ تحویل محلی آماده شده‌اند. کاربر فقط باید اسکریپت را روی Windows اجرا و دو CSV به‌همراه SHA256SUMS.txt را ارسال کند؛ فعلاً اجرای MT5، Parity، Smoke EA یا کامپایل DLL لازم نیست.
+- اجرای M5/M15 هنوز انجام نشده است؛ تا دریافت دادهٔ خام واقعی هیچ نتیجه‌ای برای آن تایم‌فریم‌ها ادعا نمی‌شود.
