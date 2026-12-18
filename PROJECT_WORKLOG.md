@@ -972,3 +972,41 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Validation status for this audit: source inspection and ZIP integrity only. No new C++ build, CTest, Windows DLL build, MetaEditor compile or MT5 execution was run. Existing real-market acceptance remains the previously recorded Dukascopy XAUUSD D1 fixture (82 bars; 255 checks; CTest 1/1 PASS); this is not fresh MT5 parity evidence for every non-LEGACY ResolveSub path.
 - Remaining verification: add/retain explicit regression coverage that non-LEGACY ResolveSub performs one scale pass while still dispatching each configured method, and verify resolver paths on real market bars. Do not claim overall MT5/Parity completion solely from this static audit.
 - User-facing conclusion: selecting any of the four non-LEGACY methods does not cause a method-selection or missing-detector issue due to this optimization; each continues to use its own configured detector. Full system parity and trading-quality validation remain separate acceptance gates.
+
+
+## 2026-12-18 — بازیابی Chunked GitHub و PASS کامل Suite سه‌پروفایلی 2026-12-17 18:55:24
+
+### بازیابی گزارش‌ها
+- هر چهار فایل پوشه `EWCoreParityTest_SUITE_XAUUSD_20261217_185524` از مخزن عمومی دریافت شدند. لاگ‌های سه Profile به UTF-16LE ذخیره شده بودند؛ محتوای کامل به‌صورت Base64 بازیابی و decode شد. محدودیت قبلی، سقف نمایش یک‌جای فایل‌های بزرگ بود، نه دسترسی مخزن.
+- فایل‌های ورودی: Suite Summary، M5 Rolling، M15 Rolling و M15 Replay؛ هر چهار مورد کامل بررسی شدند.
+
+### نتیجهٔ Parity
+| Profile | Waves MQL5/C++ | Pivot Ledger | Targets | Budget Events MQL5/C++ | Differences |
+|---|---:|---:|---:|---:|---:|
+| M5 Rolling | 83 / 83 | 481 / 481 | 0 / 0 | 0 / 0 | 0 |
+| M15 Rolling | 95 / 95 | 476 / 476 | 0 / 0 | 0 / 0 | 0 |
+| M15 Replay | 98 / 98 | 460 / 460 | 0 / 0 | 20 / 20 | 0 |
+
+- هر سه Profile دارای `sourceComplete=true` و `cppComplete=true` بودند؛ DLL در هر سه `success=1, complete=1, status=0` برگرداند.
+- `preferredChecked` و `waveTextsChecked` به‌ترتیب 83، 95 و 98 رکورد بودند؛ در هر اجرا `tradeRecordsChecked=1`، `tradeRefreshChecked=1` و `differences=0` ثبت شد.
+- هر سه Pivot Ledger بر اساس زمان Extreme، زمان Confirmation، قیمت، سمت و Confirmed کاملاً برابر شدند؛ SourceOnly=0، CppOnly=0، orderDifferences=0 و idDifferences=0.
+- M15 Replay در هر دو موتور 20 budget events داشت و هر دو تحلیل کامل شدند؛ رخدادها در این گزارش diagnostic/recoverable محسوب شدند.
+- در هر سه Profile `alternateChecked=0` بود؛ این Suite برابری Alternateها را نسنجد.
+
+### کنترل Traceها
+- Five-Leg/Y: هر موتور در هر Profile تعداد 64 BEGIN و 64 END ثبت کرد. پس از تطبیق توصیف‌های نرمال‌شدهٔ component bars/price/direction، هیچ رکورد نامتناظر یا اختلاف result/delta وجود نداشت؛ تعداد کلیدهای یکتای متناظر M5=52، M15 Rolling=38 و Replay=29.
+- SUB_BUILD_REQUEST: در هر موتور 512 درخواست ذخیره شد؛ فیلدهای مشترک تحلیلی تمام 512 درخواست برابر بود. dropped count در هر دو موتور برابر بود: M5=685، M15 Rolling=1152، Replay=1494.
+- DIAGONAL_ENTRY: تعداد رکوردهای هر موتور M5=482، M15 Rolling=384، Replay=404؛ multiset فیلدهای ساختاری مشترک در هر سه Profile برابر شد.
+
+### محدودیت Target Coverage
+- هر سه Profile مقدار `NO_TARGETS_BOTH` داشتند؛ `targetsChecked=0` و `targetTextsChecked=0`. در نتیجه Forward Projection، target geometry و projected/actual price در این Suite آزمایش نشدند.
+- Score summaryها: M5 = D1/W2 in progress؛ M15 Rolling = D1/W1 in progress؛ M15 Replay = D1/W1 و D2/W5 (Leading diagonal) in progress.
+- ممیزی سورس نشان داد `HasValidatedProjectionBasis` در C++ و MQL5 همسان است: تنها موج in-progress و non-alternate با اجزای پیشین completed و `structureValidated` می‌تواند Target بگیرد. نبود Target با پنجره‌های منتخب سازگار است و به‌تنهایی نشانهٔ خرابی Target Builder نیست.
+- Harness تشخیصی روی تنها Fixture واقعی بسته (82 کندل XAUUSD D1 از Dukascopy، 2026-09-01 تا 2026-12-04) نتیجه داد: success=1، complete=1، 14 Wave، 33 Pivot، targets=0 و tradeAvailable=0؛ سه موج قبلی D1 از نظر ساختاری تأیید نشده بودند و موج 4 در حال تشکیل بود.
+
+### Build مستقل و تصمیم
+- بستهٔ Library نسخهٔ 21، SHA-256=`572a51e1724da19261bb1ee5f4796d0f2b4a905c5944b57c9eabd8bb7f182783`، از نو Clean Linux Release شد؛ `ElliottWaveCore` و real-market test build شدند؛ CTest=1/1 PASS.
+- Dukascopy real-market output: `checks=263 bars=82 from=2026-09-01 to=2026-12-04 firstPivot=2026-09-02 firstConfirmation=2026-09-03 LEGACY=6 RANGE_FRACTION=15 ATR=19 SMC=18 MDF=18 expandingWindows=80 observedAmbiguousOutsideEvents=0 engineWaves=14 enginePivots=33`.
+- هیچ کد تولیدی در این بازبینی تغییر نکرد؛ نیازی به Build ویندوز، نصب DLL/Header یا اجرای مجدد Suite از طرف کاربر نیست.
+- Parity Gate سه Profile فعلی بسته شد. مرحلهٔ بعد باید Target-Coverage Probe روی تاریخچهٔ واقعی طولانی‌تر XAUUSD آماده شود تا پنجره‌ای با projection basis معتبر پیدا و Target/Trade geometry آزمایش شود. پیش از آماده شدن Probe، از کاربر اجرای تکراری درخواست نمی‌شود.
+- گزارش فارسی محلی: `PARITY_SUITE_185524_AND_TARGET_COVERAGE_REVIEW_20261218_FA.md` در Library ذخیره شده است.
