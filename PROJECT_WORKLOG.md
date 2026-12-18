@@ -1312,3 +1312,42 @@ This section consolidates the project's standing purpose, architecture, constrai
   - Evidence ZIP: Root_Status_Observability_Evidence_20261218.zip, SHA-256=8c3db02ee96f420805bd05bd41e8cf11f0e41465ca57ca5c0e1cc6c6c2956c94.
 - تصمیم: Patch تشخیصی ایمن به‌صورت candidate محلی آماده است، اما هنوز به GitHub/main یا canonical ZIP یا Library ادغام نشده است. هیچ فایل source_reference/، production engine rule، ABI، Indicator، EA یا trade policy تغییر نکرده است. Parity، Smoke Test، MT5 run، MetaEditor compile و DLL تولیدی اجرا/ساخته نشدند. Full-history sweep همچنان جداگانه INCOMPLETE باقی می‌ماند.
 - گام بعد: بازبینی Patch تشخیصی به‌عنوان تغییر مستقل و تصمیم دربارهٔ ادغام آن در بستهٔ canonical؛ تنها پس از آن باید مستندات و نمایش وضعیت Root در صورت نیاز توسعه یابد.
+
+
+## 2026-12-18 — بازبینی مستقل Root Status V2؛ Patch و بستهٔ canonical نامزد آماده، Library rate-limited
+
+- پیش از کار، Worklog کامل از GitHub/main خوانده شد: Blob 96552c98f69b22076172540e4f0d5cd0bb44ac43، 1315 خط. کاربر ادامهٔ همین مسیر و گام «بازبینی مستقل Patch و تصمیم دربارهٔ ادغام» را تأیید کرد.
+- بازبینی مستقل Patch نسخهٔ 1 روی استخراج تازهٔ ZIP رسمی انجام شد. Patch چهار فایل را بدون conflict تغییر می‌داد؛ Release build سه هدف Probe، Real Market tests و Foundation tests موفق شد؛ CTest=1/1، Foundation tests و C ABI tests PASS شدند.
+- در بازبینی یک نقص مشاهده‌پذیری کشف شد: Early Returnهای Analyze از جمله INVALID_INPUT و FLAT_MARKET پیش از ساخت SRunStats، مقدار rootVerificationStatus را خالی می‌گذاشتند و Probe آن را UNSET چاپ می‌کرد. این حالت در فهرست statusها و تست‌ها پوشش داده نشده بود.
+- Patch به نسخهٔ 2 اصلاح شد:
+  - پیش‌فرض SEWEngineDiagnostics::rootVerificationStatus برابر ANALYSIS_NOT_RUN است.
+  - مسیر best.found=false وضعیت NO_VALID_SELECTED_COUNT ثبت می‌کند.
+  - fallback متن Summary به ANALYSIS_NOT_RUN تغییر کرد.
+  - Foundation test برای ورودی نامعتبر assert می‌کند که status برابر ANALYSIS_NOT_RUN باشد.
+  - شرط trigger رسمی Root Refinement بدون تغییر حفظ شده است؛ هر selected, completed, non-alternative pattern با structureValidated=false همچنان می‌تواند Refinement را فعال کند. Root-degree counters فقط observational هستند.
+- Patch V2 دوباره از روی فایل‌های canonical تولید شد: چهار فایل تغییرکرده، با SHA-256 Patch=be697d95bc482c21ca9dc73177cd573e990f6eda0c7a7baf60301e988964dbe7.
+- Patch V2 روی استخراج تازهٔ بستهٔ canonical با patch --dry-run و patch -p1 بدون conflict اعمال شد؛ چهار فایل پس از اعمال byte-for-byte با درخت Buildشدهٔ V2 برابر شدند.
+- Clean/incremental Release target Build:
+  - ew_target_coverage_probe: PASS.
+  - ew_legacy_real_market_tests: PASS.
+  - ew_v17014_foundation_tests: PASS.
+  - ew_analysis_abi_tests و وابستگی محلی ElliottWaveCore shared library: PASS. shared library فقط برای ABI test در پوشهٔ build محلی ساخته شد؛ DLL تولیدی/تحویلی نیست.
+  - CTest=1/1 PASS؛ Foundation tests PASS؛ C ABI tests با پیام All C ABI analysis tests passed.
+- چهار مقایسهٔ مجدد با دادهٔ واقعی MT5 Broker XAUUSD و همان ورودی‌های 30روزه انجام شد؛ تمام DATA، SNAPSHOT core، WAVE، TARGET، TRADE و PROBE_COMPLETE با نسخهٔ رسمی byte-for-byte برابر بودند:
+  1. M5/LEGACY: 33.42s، exact output.
+  2. M15/LEGACY: 0.78s، exact output.
+  3. M15/RANGE_FRACTION: 0.16s، exact output.
+  4. M5/RANGE_FRACTION: 0.43s، exact output.
+  هر چهار اجرا success=1، validationComplete=1، searchComplete=1 و incomplete=0 داشتند. این چهار Snapshot هدف/Trade صفر داشتند؛ این نتیجه فقط به همین پنجره/روش‌ها محدود است و Full-history را تکمیل نمی‌کند.
+- ZIP نامزد canonical با نام ثابت ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip ساخته شد؛ SHA-256=9dbee630e2c6b62995963b368d3c118725acf200fa3277d830f736a297dba41d، 639,099 bytes، ZIP integrity PASS، 111 فایل. مقایسهٔ محتوای استخراج‌شده با نسخهٔ رسمی فعلی نشان داد فقط همین چهار فایل تغییر کرده‌اند:
+  include/ew_v17014/ew_analysis_engine.hpp
+  src/ew_analysis_engine.cpp
+  tests/ew_v17014_foundation_tests.cpp
+  tools/ew_target_coverage_probe.cpp
+  تمام source_reference/ و سایر فایل‌های ZIP byte-for-byte دست‌نخورده‌اند.
+- گزارش V2: ROOT_STATUS_COMPLETION_DIAGNOSTIC_FA_20261218_v2.md، SHA-256=6cc565a21e3d1454378afbc38cc5627c455697fd8426d7835e4cb5df3262dfa7.
+- Evidence V2: Root_Status_Observability_Evidence_20261218_v2.zip، SHA-256=0e0a21993c9d9b423a6d941929cb7789c45baea57ee3b15cc8bdad2d9170b444.
+- تصمیم فنی: نسخهٔ V2 پس از رفع Early Return gap و چهار مقایسهٔ exact-output، از نظر تغییر تشخیصی و حفظ رفتار در محدودهٔ آزموده‌شده پذیرفته و برای ادغام در بستهٔ canonical مناسب است. هیچ Elliott rule، validation criterion، search cap، Trade eligibility، ABI، Indicator یا EA تغییر نکرده است.
+- تلاش برای جایگزینی Library canonical file ID libfile_cf06e708fa108191be4dedbfca942632 در Version 23 با همان نام، از طریق Files upload با خطای rate_limit_exceeded رد شد. بنابراین Library رسمی همچنان Version 23 قبلی است و ZIP V2 فقط در مسیر محلی نامزد نگهداری می‌شود؛ ادغام Library انجام‌شده ادعا نمی‌شود.
+- وضعیت GitHub repo: فقط Worklog تغییر کرده است؛ مخزن source tree ندارد که Patch به آن وارد شود. هیچ Parity Suite، Smoke Test، MetaEditor compile، MT5 run یا Build DLL تولیدی انجام نشد.
+- گام بعد: پس از آزادشدن امکان Upload، همین ZIP نامزد با همان نام باید جایگزین Library version 23 شود و Version جدید دوباره از Files list تأیید شود. تا آن زمان فایل canonical Library قبلی authoritative باقی می‌ماند و کاربر نیازی به اجرای تست جدید ندارد.
