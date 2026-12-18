@@ -1,34 +1,24 @@
-# گزارش تشخیصی مبنای Projection و پوشش Target — ۱۸ دسامبر ۲۰۲۶
+# گزارش داخلی تشخیصی Target Basis — ۱۸ دسامبر ۲۰۲۶
 
-## نتیجه
+## دامنه و جایگاه نتیجه
 
-در این بررسی هیچ تغییر تولیدی در C++ یا MQL5 اعمال نشد. بستهٔ canonical نسخهٔ v0.2.129 با SHA-256 ثبت‌شده در Library، از نو Clean Release Build شد و آزمون پذیرش واقعی CTest با نتیجهٔ ۱/۱ PASS اجرا شد.
+این گزارش بر دادهٔ واقعی XAUUSD D1 با منشأ فید عمومی Dukascopy (۶۰۱ کندل از ۲۰۲۵-۰۱-۰۱ تا ۲۰۲۶-۱۲-۰۴) تهیه شده است. این داده فقط برای تحقیق و تشخیص داخلی استفاده شده است؛ **این نتایج آزمون پذیرش نهایی پروژه نیستند و جای دادهٔ بروکر MT5 کاربر را نمی‌گیرند.**
 
-## داده و روش
+## یافته‌های D1 داخلی
 
-- دادهٔ واقعی XAUUSD روزانه با منشأ فید عمومی Dukascopy، بدون کندل مصنوعی یا درون‌یابی: ۶۰۱ کندل از ۲۰۲۵-۰۱-۰۱ تا ۲۰۲۶-۱۲-۰۴.
-- پروفایل اصلی: LEGACY، topSens=0.18، subSens=0.12، minParentBars=12، maxDegrees=3، maxValidationDepth=3؛ سقف‌های جست‌وجو در حالت production/unlimited.
-- Walk-forward با گام یک کندل: ۴۸۲ پیشوند.
+- Walk-forward روی ۴۸۲ پیشوند متوالی: success=477، complete=482، maxValidated=1، basisEligibleSnapshots=0، basisEligibleWaves=0، targetSnapshots=0 و totalTargets=0.
+- Validation Trace شامل ۴٬۵۸۵ خط بود؛ ۲۸۲ Pivot، ۶۱ Wave و صفر Target ثبت شد و budget stop نداشت.
+- زنجیرهٔ ریشهٔ منتخب W-X-Y-X2-Z بود. W در بازهٔ bar 4..335 تأیید شد؛ X، Y، X2 و Z در بازه‌های بعدی تأیید ساختاری نشدند.
+- Sweep تشخیصی minParentBars در مقادیر ۳، ۶، ۹، ۱۲ و ۱۸، در همهٔ حالت‌ها یک Wave معتبر و صفر Target نشان داد. مقدار production برابر ۱۲ حفظ شد.
+- ممیزی سورس نشان داد legStructureValidated به WaveOutput منتقل می‌شود. شواهد فعلی از گم‌شدن این پرچم در خروجی Wave حمایت نمی‌کند.
+- شرط HasValidatedProjectionBasis و جلوگیری از Target/Trade برای ساختارهای Provisional دست‌نخورده باقی ماند.
 
-## یافته‌ها
+## تصمیم فنی
 
-- Walk-forward: success=477/482، complete=482/482، حداکثر تعداد Waveهای structureValidated در هر snapshot برابر ۱؛ basisEligibleSnapshots=0، basisEligibleWaves=0، targetSnapshots=0 و totalTargets=0.
-- Trace کامل: ۴٬۵۸۵ خط، ۲۸۲ Pivot، ۶۱ Wave و صفر Target؛ هیچ budget stop ثبت نشد.
-- زنجیرهٔ ریشهٔ منتخب W-X-Y-X2-Z بود. W در بازهٔ bar 4..335 تأیید شد، اما X در 335..381، Y در 381..402، X2 در 402..465 و Z در 465..513 تأیید ساختاری نشدند.
-- Sweep تشخیصی minParentBars در مقادیر ۳، ۶، ۹، ۱۲ و ۱۸ انجام شد. در تمام حالت‌ها فقط یک Wave معتبر و صفر Target وجود داشت؛ تغییر این حد فقط تعداد SHORT و NO_CANDIDATE را جابه‌جا کرد.
-- ممیزی سورس، انتقال legStructureValidated از شمارش به WaveOutput را تأیید کرد. شواهد فعلی از گم‌شدن این پرچم در خروجی Wave حمایت نمی‌کند.
-- نبود مبنای معتبر، Target Builder را پیش از محاسبهٔ Target متوقف می‌کند. این رفتار با قاعدهٔ ایمنی پروژه سازگار است؛ موج Provisional/Unvalidated نباید Target یا مجوز معامله بگیرد.
+در این تاریخچهٔ D1، مسئله صرفاً کمبود budget یا minParentBars نیست. باید وضوح M5/M15 و دادهٔ واقعی بروکر را برای حل اجزای فرعی بررسی کرد. هیچ قاعدهٔ Elliott یا شرط اعتبار ساختاری برای تولید Target بیشتر تضعیف نمی‌شود.
 
-## تصمیم و گام بعدی
+## گام بعدی بر اساس قرار پروژه
 
-در این تاریخچهٔ D1، مسئله کمبود بودجه یا صرفاً minParentBars نیست. وضوح روزانه برای حل اجزای فرعیِ ساختار انتخاب‌شده کافی نبوده است. بنابراین شرط اعتبار ساختاری و تنظیم production تغییر داده نشد.
+گام بعدی، استخراج کندل‌های M5 و M15 از همان حساب/سرور بروکر در MT5 است. فایل `tools/Export-Broker-XAUUSD-M5-M15.mq5` تاریخچهٔ محلی ترمینال را با CopyRates می‌خواند، کندل در حال تشکیل را حذف می‌کند و CSV به‌همراه metadata (نماد، Point، Digits، ساعت سرور) می‌سازد. دانلود Dukascopy از طرف کاربر لازم نیست.
 
-برای ادامه، دادهٔ واقعی BID و UTC در M5 و M15 از ۲۰۲۵-۰۱-۰۱ تا ۲۰۲۶-۱۲-۱۷ لازم است. اسکریپت PowerShell و Probe مستقل C++ آماده شده‌اند. پس از دریافت CSVها، هر پنج روش Pivot به‌صورت مستقل اجرا می‌شوند؛ فقط در صورت تشکیل مبنای ساختاری معتبر، هندسهٔ Target و Trade Permission بررسی خواهد شد.
-
-## منابع و محدودیت
-
-- Dukascopy-node ابزار متن‌باز مستقل برای دریافت دادهٔ فید عمومی Dukascopy است، نه محصول رسمی یا مورد تأیید Dukascopy.
-- قیمت OTC ممکن است با فید بروکر MT5 کاربر متفاوت باشد.
-- اجرای M5/M15 هنوز انجام نشده است؛ برای آن به CSVهای واقعی نیاز است.
-
-منابع: https://www.dukascopy-node.app/instrument/xauusd ، https://www.dukascopy-node.app/output-formats ، https://www.dukascopy-node.app/config/cli
+پس از دریافت CSVهای بروکر، Probe مستقل C++ روی همان قیمت‌ها اجرا می‌شود. Parity و پذیرش نهایی نیز همچنان با دادهٔ بروکر در MT5 سنجیده می‌شود.
