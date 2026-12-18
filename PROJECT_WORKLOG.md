@@ -1080,3 +1080,16 @@ This section consolidates the project's standing purpose, architecture, constrai
 - بستهٔ canonical با همان نام و ریشهٔ داخلی ثابت `CPP_Migration_v1.70.14/` بازسازی شد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`; ZIP integrity PASS؛ 137 entries؛ 637,876 bytes؛ SHA-256=`824ba99567549aab41d7f4fb4fb4c9540102e514102b9380c98e4416565bf3ee`.
 - گام کاربر: فقط فایل جدید `mql5/Scripts/EWTargetCoverageExport.mq5` را از بستهٔ رسمی جایگزین و در MetaEditor دوباره Compile کند؛ سپس همین Script اصلاح‌شده را یک بار اجرا کند. وجود دو فایل `.meta.txt` با `export_status=PASS` و پیام `TARGET_COVERAGE_EXPORT_COMPLETE` ملاک خروجی کامل است. در صورت FAIL، CSV ناقص ارسال نشود؛ فایل metadata با `error_reason` و خط مربوطهٔ Experts ارسال شود. هیچ C++ build/DLL compile، Parity، Smoke Test یا اجرای EA لازم نیست.
 
+## 2026-12-18 — بررسی خروجی TargetCoverage بروکر؛ Metadata PASS و CSVها در Git LFS
+
+- پیش از بررسی، Worklog جاری از GitHub خوانده شد؛ Blob فعلی `5cd051b86c8e7d206092a707e9e29a3121d13b5a`. Parity Suite و Smoke Test اجرا یا تکرار نشدند.
+- پوشهٔ معرفی‌شدهٔ کاربر `EWTargetCoverage/` مستقیماً از GitHub فهرست شد. هر چهار فایل مورد انتظار وجود دارند: دو CSV و دو Metadata.
+- Metadata هر دو تایم‌فریم با موفقیت خوانده شد و `export_status=PASS` و `error_reason=` خالی داشت:
+  - M5: `rows=139357`، اولین کندل `2025.01.02 01:00`، آخرین کندل بسته `2026.12.18 13:30`، کندل جاریِ بازشونده در `13:35` حذف شده؛ Bid، Point=0.01، Digits=2، Spread در points ثبت‌شده و Tick/Real Volume موجود است.
+  - M15: `rows=46504`، اولین کندل `2025.01.02 01:00`، آخرین کندل بسته `2026.12.18 13:15`، کندل جاری در `13:30` حذف شده؛ همان نماد، قیمت و Spread metadata.
+- تعداد فایل‌های CSV و pointerهای GitHub:
+  - `XAUUSD_M5_BROKER_20250101.csv`: Git LFS pointer، OID SHA-256=`c8319e87be9c458c637ea2ca27c531632216ed55911875c492593c47f434cfe4`، اندازهٔ object=`7,773,533` bytes.
+  - `XAUUSD_M15_BROKER_20250101.csv`: Git LFS pointer، OID SHA-256=`c1c31224f6b66c88d8e56ca8a70eceec9610d7dfeec4d1298b80f490fc9fe579`، اندازهٔ object=`2,615,030` bytes.
+- اتصال GitHub در این محیط، هنگام `fetch_file` و `fetch` محتوای 132-byte LFS pointer را برمی‌گرداند، نه LFS binary. مسیرهای raw GitHub نیز همین pointer را تحویل می‌دهند؛ GitHub fetch به `media.githubusercontent.com` دسترسی نمی‌دهد و runtime محلی نیز DNS/network برای دانلود مستقیم ندارد. بنابراین هنوز OHLC CSVها parse نشده و C++ Target-Coverage Probe روی این دو فایل اجرا نشده است؛ هیچ نتیجهٔ Target/Projection/Trade از این داده‌ها ادعا نمی‌شود.
+- Metadataها معتبر و خروجی‌گیر با وضعیت PASS تأیید شده‌اند؛ نیاز به اجرای دوبارهٔ MT5 Script، Compile مجدد یا Parity/Smoke وجود ندارد. برای ادامه فقط بایت‌های واقعی دو CSV لازم است؛ راه مستقیمِ پشتیبانی‌شده در این نشست، پیوست‌کردن خود دو CSV به همین گفتگو است. Metadata دوباره لازم نیست.
+
