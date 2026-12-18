@@ -1233,3 +1233,18 @@ This section consolidates the project's standing purpose, architecture, constrai
 - نتیجه: سرعت از حدود 5% کندتر تا 9.3% سریع‌تر نوسان داشت؛ M15/ALL gain فقط 1.2% و M5/ATR gain حدود 2.5% بود. بنابراین هیچ سود تکرارپذیر و قابل اتکایی ثابت نشد. Range Segment Tree رد شد و وارد Patch Pivot Index یا کد رسمی نمی‌شود.
 - Batch آزمایشی با نام `range_index_trial` فقط در scratch باقی مانده و در Evidence پذیرفته‌شدهٔ Pivot Ledger Index ادغام نمی‌شود.
 - گام بعد: ارزیابی بهینه‌سازی `CEWCountEvaluator::V`؛ پروفایل پس از Pivot Index آن را 9.51% و 68,852,855 calls در M5/ATR/7d نشان داده بود. بررسی می‌شود آیا precompute کردن جهت‌دار `Ln(swing.price)` به‌ازای هر Evaluator، سود واقعی می‌دهد یا هزینهٔ ساخت vector آن را خنثی می‌کند.
+
+
+## 2026-12-18 — دو نامزد بهینه‌سازی جدید رد شدند؛ گزارش V() precompute و اصلاح شمار خطوط Worklog
+
+- Worklog کامل پیش از این دور از main خوانده شد: Blob `416898f5152b1dd794c703c5cb553dcf0fdc9b3e`، 1 lines.
+- آزمایش Range Segment Tree برای `LegsConsistent` در بخش قبلی ثبت شده و رد شده بود. این بخش تأیید می‌کند که مسیر در کد تولیدی تغییر نمی‌کند.
+- آزمایش Precompute مقدار `EWLn(swing.price,useLog)` داخل هر `CEWCountEvaluator` انجام شد؛ `V(index)` فقط مقدار آماده و جهت را برمی‌گرداند. مبنا، همان Pivot Ledger Index candidate بود.
+- Build Release، Foundation tests و CTest=1/1 PASS شدند.
+- سه مقایسهٔ Broker، همگی exact-output (diff=0):
+  1. M5/ATR/7d: Pivot Index=11.95s، V cache=11.92s (تفاوت 0.3% و در حد نویز).
+  2. M5/LEGACY/30d: Pivot Index=16.35s، V cache=16.00s (حدود 2.1% سریع‌تر در یک جفت).
+  3. M15/ALL/30d: Pivot Index=74.48s، V cache=83.75s (حدود 12.4% کندتر)؛ هر دو `PROBE_COMPLETE methods=5 success=5 searchComplete=5 incomplete=0`.
+- نتیجه: هزینهٔ ساخت/رزرو/پرکردن vector برای Evaluatorهای کوتاه‌عمر، سود حذف فراخوانی‌های مکرر `std::log` را خنثی کرد و در بار چندروشی M15 سرعت را پایین آورد. Candidate `swingLogValues_` رد شد و وارد Patch Pivot Index یا کد رسمی نمی‌شود.
+- اصلاح شمار خطوط: در دو ورودی Worklog قبلی، helper شمارش در زمان الحاق به‌دلیل استفاده از جداکنندهٔ رشته‌ای اشتباه مقدار `1 lines` درج کرد؛ متن کامل حذف نشده بود. بازخوانی مستقیم GitHub نشان داد Worklog پیش از این ورودی 1236 خط داشته است. این خطای متادیتای ثبت‌شده با این Correction اصلاح می‌شود و صحت محتوا/Blob به‌صورت مستقل از GitHub خوانده شده است.
+- گام بعد: بررسی اینکه آیا log-price قابل استفاده می‌تواند در خود `SEWSwing` یا در lifetime مشترک Swing vector نگهداری شود، بدون تخصیص برای هر Evaluator و بدون stale شدن در زمان Pivot merge/price update؛ ابتدا تمام محل‌های ایجاد و تغییر `SEWSwing::price` inventory می‌شوند. تا تکمیل این inventory هیچ تغییر دیگری اعمال نمی‌شود.
