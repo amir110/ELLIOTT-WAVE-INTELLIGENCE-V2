@@ -1121,3 +1121,37 @@ This section consolidates the project's standing purpose, architecture, constrai
 - محدودیت باقیمانده فقط انتقال به محیط اجرای native است: GitHub connector محتوای متنی کامل CSVها را ارائه می‌کند، اما این خروجی را به فایل محلی تبدیل نمی‌کند. ابزار `container.download` به علت نیاز به URLی که از طریق مرورگر قابل مشاهده باشد رد شد؛ `web.open` نیز GitHub raw/blob CSV را باز نکرد؛ runtime محلی نیز outbound network/DNS ندارد. در نتیجه فایل‌ها از سمت GitHub قابل خواندن و از نظر ساختار اولیه سالم‌اند، اما هنوز به مسیر فایل محلی C++ Probe منتقل نشده‌اند و خود C++ Probe هنوز اجرا نشده است.
 - هیچ نتیجه‌ای برای Target، Projection، actual-price matching یا Trade geometry ثبت نمی‌شود تا Probe native واقعاً روی همین broker CSVها اجرا شود. هیچ Parity، Smoke Test، MT5 اجرا یا build تولیدی انجام نشد.
 - برای ادامه بدون دست‌کاری دائمی مخزن دو راه وجود دارد: (الف) کاربر خود دو CSV را به همین گفتگو پیوست کند؛ یا (ب) با اجازهٔ صریح کاربر یک GitHub Actions workflow موقت فقط برای pack/upload همین دو CSV به‌عنوان Artifact اضافه و پس از دریافت Artifact حذف شود. راه دوم دو commit موقت روی مخزن می‌سازد و تا زمان موافقت کاربر اجرا نمی‌شود.
+
+
+## 2026-12-18 — اجرای واقعی Target-Coverage Probe روی CSVهای بروکر؛ انتقال موقت موفق، پوشش کامل هنوز INCOMPLETE
+
+- پیش از کار، Worklog کامل از GitHub/main خوانده شد: Blob مبنا `5ad2e31b4d75fb468090ca07f395ff486fb040c6`، 1124 خط. کاربر صریحاً راه دوم را مجاز کرد: Workflow موقت GitHub Actions برای انتقال Artifact و سپس حذف آن.
+- انتقال با Workflow موقت `.github/workflows/target-coverage-transfer.yml` انجام شد:
+  - Commit افزودن: `f187bcd2cd94ee09f2e27860f7603d42f4fabaf4`.
+  - GitHub Actions run `50291059693`، وضعیت `completed/success`.
+  - Artifact `target-coverage-broker-csvs`، ID=`17223962457`، حجم ZIP برابر 3,074,931 bytes، digest SHA-256=`98e0099b4287a7e40a2bf4c03bb69cb75ae9a0fb0047b06ed19fc6a7c4634037`، مهلت نگهداری یک روز.
+  - Artifact دقیقاً چهار فایل دو CSV و دو metadata را داشت. اندازه‌های CSV با blobهای معمولی GitHub برابر بودند. Artifact به مسیر محلی runtime منتقل و استخراج شد.
+  - پس از دریافت موفق، Workflow موقت از main حذف شد؛ Commit حذف: `5b761d39d7c42b308472e42a300dbe6d28c01e97`. هیچ Workflow دائمی یا Secret/credential اضافه نشد.
+- فایل‌های واقعی CSV محلی پس از انتقال:
+  - M5: 139,357 rows، 7,634,175 bytes، SHA-256=`bc1d58d10d9d3391333c662b6b6c56005af42494be94cef28c3111f9ff62a8eb`.
+  - M15: 46,504 rows، 2,568,525 bytes، SHA-256=`5d8bf040ef12c0f030dffc223515816293f645a3dafa4b85447a6e1ab481e499`.
+  - هر دو metadata با `export_status=PASS` و تعداد ردیف منطبق بودند. داده‌ها BID، Spread points، Tick/Real Volume و raw broker-server `MqlRates.time` هستند. هیچ کندل مصنوعی، aggregation، resampling یا gap-fill انجام نشد.
+- سورس Probe از ZIP canonical رسمی Library version 23 بازیابی شد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`. Release target بومی `ew_target_coverage_probe` با موفقیت Build شد؛ پیام نهایی `100% Built target ew_target_coverage_probe`، executable size=739,560 bytes. فقط diagnostic target ساخته شد؛ DLL تولیدی Build نشد.
+- پنجرهٔ اخیر 120روزه از ردیف‌های اصلی CSV با فیلتر زمان ساخته شد؛ داده بازنمونه‌گیری یا پرنشده است:
+  - M5: 23,609 rows، 2026-08-20 13:30 تا 2026-12-18 13:30، 86 extended gaps، بزرگ‌ترین gap برابر 189,000 ثانیه.
+  - M15: 7,877 rows، 2026-08-20 13:15 تا 2026-12-18 13:15، 86 extended gaps، بزرگ‌ترین gap برابر 189,000 ثانیه.
+- نتایج رسمی C++ Probe روی آخرین 120 روز:
+  - M5 / LEGACY / final-only: یک Snapshot؛ `success=1`, `searchComplete=1`, `PROBE_COMPLETE` با `incomplete=0`. 9,257 pivots؛ 109 waves؛ 108 completed؛ 24 validated؛ 85 provisional؛ 1 in-progress؛ targets=0؛ tradeAvailable=0. پیام عدم Setup: `No trade: W1 of a new sequence (prior legs at this degree exist; wait for W2)`.
+  - M15 / LEGACY / final-only در فرمان ALL: 3,424 pivots؛ 104 waves؛ 103 completed؛ 10 validated؛ 94 provisional؛ 1 in-progress؛ targets=0؛ tradeAvailable=0. خود فرمان ALL بعد از خروجی این روش متوقف شد و `PROBE_COMPLETE` کلی ندارد.
+  - M15 / RANGE_FRACTION / همان پنجره: 1,720 pivots؛ 93 waves؛ 92 completed؛ 5 validated؛ 88 provisional؛ 1 in-progress؛ targets=0؛ tradeAvailable=0. Root Refinement پنج leg کامل، چهار مورد validated و یک `CANDIDATE_UNRESOLVED` در `G1:Y@801-940` ثبت کرد.
+  - M15 / MDF: قبل از اولین Snapshot خروجی نداد؛ اجرای آن با SIGTERM متوقف شد و INCOMPLETE ماند. ATR و SMC نیز در اجرای ALL به Snapshot نرسیدند.
+  - برای M5/LEGACY و M15/LEGACY، گزارش root از `SELECTED_OUTPUT_FALLBACK` استفاده کرد و `rootRefinementAttempts=0`, `rootCompletedLegs=0`, `rootValidatedLegs=0` داشت، هرچند اجزای W-X-Y-X-Z در selected output با `v1` چاپ شده‌اند. این‌ها به‌عنوان مستقل Root-Refined قبول نشده‌اند.
+- اجرای Full-history با cadence سی‌روزه و warm-up صدوبیست‌روزه:
+  - M5/ALL: فقط یک Snapshot LEGACY در 2025-05-02 تکمیل و چاپ شد؛ 23,370 bars، 9,060 pivots، 102 waves (23 validated، 79 provisional، 2 in-progress)، target=0 و trade=0؛ سپس Batch پیش از اتمام روش‌ها/Snapshotها متوقف شد.
+  - M15/ALL: دو Snapshot LEGACY چاپ شد: 2025-05-02 (7,802 bars، 3,420 pivots، 96 waves؛ 14 validated، 82 provisional، 2 in-progress) و 2025-05-31 (9,724 bars، 2,557 pivots، 101 waves؛ 7 validated، 94 provisional، 3 in-progress). هر دو target=0/trade=0. Snapshot دوم پنج root leg کامل، چهار validated و یک unresolved داشت. Batch کامل نشد.
+  - M15/ALL final-only و M15/LEGACY full-history final-only نیز پیش از تولید Snapshot متوقف شدند.
+  - همهٔ Batchهای متوقف‌شده فاقد `PROBE_COMPLETE` هستند و نتیجهٔ full-history یا ALL methods PASS اعلام نمی‌شوند.
+- آزمایش سرعت Incremental در harness محلی موقت رد شد: WAVE lines دو Snapshot M15 یکی بودند اما Pivot count در Snapshot دوم 4,142 در برابر 2,557 در اجرای رسمی fresh-engine بود و Validation diagnostics نیز اختلاف داشت. این harness در گزارش پذیرفته‌شده استفاده نشده و هیچ تغییر آن به سورس production یا مخزن منتقل نشد.
+- فایل گزارش تفصیلی محلی: `EWTargetCoverage_Probe_Report_XAUUSD_20261218.md`; بسته logs/provenance: `EWTargetCoverage_Probe_Package_20261218.zip`. گزارش تصریح می‌کند که پوشش کامل دوساله و تمام پنج روش هنوز INCOMPLETE است؛ از Snapshotهای محاسبه‌شدهٔ فعلی فقط صفر Target/Trade مشاهده شده و نمی‌توان نبود Target در کل دوساله را نتیجه گرفت.
+- هیچ تغییری در `include/`, `src/`, `bridge_stage1/`, Indicator/EA یا `source_reference/` داده نشد. Parity Suite، Smoke Test، DLL build، MetaEditor compile و اجرای MT5 تکرار/انجام نشدند. هیچ اقدام تازه‌ای از کاربر برای Export، Compile، Parity یا Smoke لازم نیست.
+- گام مهندسی بعدی: بهینه‌سازی هزینهٔ `CHILD_HIERARCHY` و صدها هزار/میلیون‌ها درخواست بررسی بدون ایجاد اختلاف Pivot/Validation؛ سپس روشن‌کردن قرارداد Root Refinement در کنار `searchComplete`. تا زمانی که همهٔ Snapshotها و همهٔ روش‌ها با `PROBE_COMPLETE` تمام نشده‌اند، Sweep کامل پذیرفته‌شده اعلام نشود.
