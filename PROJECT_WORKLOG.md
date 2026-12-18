@@ -1248,3 +1248,23 @@ This section consolidates the project's standing purpose, architecture, constrai
 - نتیجه: هزینهٔ ساخت/رزرو/پرکردن vector برای Evaluatorهای کوتاه‌عمر، سود حذف فراخوانی‌های مکرر `std::log` را خنثی کرد و در بار چندروشی M15 سرعت را پایین آورد. Candidate `swingLogValues_` رد شد و وارد Patch Pivot Index یا کد رسمی نمی‌شود.
 - اصلاح شمار خطوط: در دو ورودی Worklog قبلی، helper شمارش در زمان الحاق به‌دلیل استفاده از جداکنندهٔ رشته‌ای اشتباه مقدار `1 lines` درج کرد؛ متن کامل حذف نشده بود. بازخوانی مستقیم GitHub نشان داد Worklog پیش از این ورودی 1236 خط داشته است. این خطای متادیتای ثبت‌شده با این Correction اصلاح می‌شود و صحت محتوا/Blob به‌صورت مستقل از GitHub خوانده شده است.
 - گام بعد: بررسی اینکه آیا log-price قابل استفاده می‌تواند در خود `SEWSwing` یا در lifetime مشترک Swing vector نگهداری شود، بدون تخصیص برای هر Evaluator و بدون stale شدن در زمان Pivot merge/price update؛ ابتدا تمام محل‌های ایجاد و تغییر `SEWSwing::price` inventory می‌شوند. تا تکمیل این inventory هیچ تغییر دیگری اعمال نمی‌شود.
+
+
+## 2026-12-18 — تکمیل بررسی Swing Log Cache؛ inventory تغییرات قیمت و رد Inline Cache
+
+- Worklog کامل پیش از این بررسی از main خوانده شد: Blob `52dfc7e513a12f0282ce1176966afd82e15d385c`، 1 lines.
+- inventory تمام محل‌های نوشتن مستقیم `SEWSwing::price` در سورس/تست انجام شد. نقاط مهم:
+  - ساخت Swing در `ew_swing_builders.cpp` و `ew_swing_stream.cpp`.
+  - تغییر مکرر قیمت Pivot موقت در ZigZag/ATR و `AppendAlternating` در `ew_swing_stream.cpp`.
+  - ساخت Swing از Fractal در `ew_multi_degree_fractal.cpp`.
+  - ساخت/تثبیت/اجبار endpoint در `ew_sub_resolver.cpp`.
+  - تست‌ها نیز Swingها را با انتساب مستقیم `.price` می‌سازند؛ aggregate construction در فایل‌های جست‌وجوشده یافت نشد.
+- بنابراین افزودن log-price cached به خود `SEWSwing` بدون تبدیل و کنترل همهٔ این مسیرهای write می‌توانست مقدار stale ایجاد کند؛ این طرح پیش از پیاده‌سازی کنار گذاشته شد.
+- نسخهٔ دوم precompute برای `CEWCountEvaluator::V` از `std::array<double,64>` inline استفاده کرد و فقط برای swing countهای بزرگ‌تر vector overflow می‌ساخت؛ هدف حذف Heap allocation برای Evaluatorهای کوتاه‌عمر بود.
+- Release Build ابزار، Foundation tests و CTest=1/1 PASS شدند.
+- دو مقایسهٔ واقعی XAUUSD broker CSV، خروجی دقیقاً یکسان (diff=0):
+  1. M5/ATR/7d: Pivot Index=13.26s، inline cache=13.08s (حدود 1.4% سریع‌تر).
+  2. M5/LEGACY/30d: Pivot Index=15.85s، inline cache=16.76s (حدود 5.7% کندتر).
+- تصمیم: Inline `V()` cache نیز فاقد سود پایدار است و رد می‌شود؛ هیچ تغییر `SEWSwing`، `CEWCountEvaluator` یا سورس تولیدی از این آزمایش‌ها به Patch پذیرفته‌شده اضافه نخواهد شد.
+- جمع‌بندی فعلی performance scratch: تنها نامزد با سود تکرارپذیر و خروجی دقیقاً برابر در چند روش/TF، Pivot Ledger Time/Side Index است؛ آن هم تا این لحظه فقط candidate محلی است و هنوز در GitHub/main یا canonical ZIP ادغام نشده.
+- گام بعد: بازگشت از micro-optimizationهای کم‌اثر به تحلیل صحت/وضعیت Root Refinement و قرارداد completion؛ به‌ویژه تمایز `searchComplete` از تأیید کامل همهٔ Root components و جلوگیری از اینکه `CANDIDATE_UNRESOLVED` در تفسیر خروجی به‌صورت completion نهایی فهمیده شود.
