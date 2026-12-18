@@ -1216,3 +1216,20 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Pivot Ledger Index یک نامزد محلی با حفظ دقیق خروجی در چهار مقایسهٔ تکمیل‌شده و سود زمان مشاهده‌شده است؛ هنوز به GitHub/main یا ZIP canonical یا Library ادغام نشده است. هیچ Elliott rule، validation criterion، search cap، root eligibility یا Trade permission تغییر نکرد. `source_reference/` و فایل‌های رسمی دست‌نخورده‌اند.
 - هیچ Parity، Smoke Test، DLL تولیدی، MetaEditor compile یا اجرای MT5 انجام نشد. آزمون‌های داخلی CTest/Foundation و مقایسه‌های CSV واقعی فقط در ابزار diagnostic بودند.
 - گام بعدی: بررسی معنای دقیق `LegsConsistent` و هزینهٔ اسکن بازه‌های OHLC، سپس طراحی شاخص Range Max/Min مشترک در سطح Engine (نه ساخت مجدد برای هر Evaluator). هر candidate باید قبل/بعد exact-output tests را پاس کند؛ اگر سود زمان قطعی نداشت، کنار گذاشته شود.
+
+
+## 2026-12-18 — آزمایش Range Max/Min برای LegsConsistent؛ exact output ولی سود سرعت ناپایدار، Patch رد شد
+
+- Worklog کامل پیش از این دور آزمایش از main خوانده شد: Blob `bce8e2848ff9f1e29547df1675b8181b0be0eeac`، 1 lines.
+- با توجه به اینکه آرایه‌های `current_.high/low` بعد از `NormalizeMarketData()` در طول `Analyze()` ثابت‌اند و همهٔ `CEWCountEvaluator`ها آن‌ها را می‌خوانند، یک Range Segment Tree مشترک در سطح Engine به‌صورت آزمایشی ساخته شد.
+  - ساختار درختی max-high/min-low را یک‌بار بعد از نرمال‌سازی OHLC می‌سازد و Query بازهٔ inclusive می‌دهد.
+  - `LegsConsistent` در مسیر evaluatorهای Engine به‌جای scan خطی از دو مقدار max/min استفاده می‌کند؛ evaluatorهای مستقل که شاخص ندارند همان loop اصلی را اجرا می‌کنند.
+  - CTest=1/1 PASS؛ Foundation tests PASS؛ 2,701 بازهٔ ممکن روی دادهٔ deterministic (73 بار) دقیقاً با اسکن مستقیم برابر بود و ورودی‌های نامعتبر/reversed رد شدند.
+- مقایسه‌های Broker:
+  1. M5/ATR/7d: official=12.98s، range index=12.66s؛ diff=0.
+  2. M15/ALL/30d: official=76.19s، range index=75.31s؛ هر دو `PROBE_COMPLETE methods=5 success=5 searchComplete=5 incomplete=0`؛ diff=0.
+  3. M5/LEGACY/30d جفت اول: official=33.60s، range index=30.48s؛ diff=0.
+  4. M5/LEGACY/30d تکرار با ترتیب معکوس: range index=32.23s، official=30.66s؛ diff=0.
+- نتیجه: سرعت از حدود 5% کندتر تا 9.3% سریع‌تر نوسان داشت؛ M15/ALL gain فقط 1.2% و M5/ATR gain حدود 2.5% بود. بنابراین هیچ سود تکرارپذیر و قابل اتکایی ثابت نشد. Range Segment Tree رد شد و وارد Patch Pivot Index یا کد رسمی نمی‌شود.
+- Batch آزمایشی با نام `range_index_trial` فقط در scratch باقی مانده و در Evidence پذیرفته‌شدهٔ Pivot Ledger Index ادغام نمی‌شود.
+- گام بعد: ارزیابی بهینه‌سازی `CEWCountEvaluator::V`؛ پروفایل پس از Pivot Index آن را 9.51% و 68,852,855 calls در M5/ATR/7d نشان داده بود. بررسی می‌شود آیا precompute کردن جهت‌دار `Ln(swing.price)` به‌ازای هر Evaluator، سود واقعی می‌دهد یا هزینهٔ ساخت vector آن را خنثی می‌کند.
