@@ -1268,3 +1268,47 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Inline `V()` cache نیز فاقد سود پایدار است و رد می‌شود؛ هیچ تغییر `SEWSwing`، `CEWCountEvaluator` یا سورس تولیدی از این آزمایش‌ها به Patch پذیرفته‌شده اضافه نخواهد شد.
 - جمع‌بندی فعلی performance scratch: تنها نامزد با سود تکرارپذیر و خروجی دقیقاً برابر در چند روش/TF، Pivot Ledger Time/Side Index است؛ آن هم تا این لحظه فقط candidate محلی است و هنوز در GitHub/main یا canonical ZIP ادغام نشده.
 - گام بعد: بازگشت از micro-optimizationهای کم‌اثر به تحلیل صحت/وضعیت Root Refinement و قرارداد completion؛ به‌ویژه تمایز `searchComplete` از تأیید کامل همهٔ Root components و جلوگیری از اینکه `CANDIDATE_UNRESOLVED` در تفسیر خروجی به‌صورت completion نهایی فهمیده شود.
+
+
+## 2026-12-18 — تشخیص Root Status و Completion؛ نسخهٔ ایمن با حفظ trigger اصلی Refinement
+
+- قبل از ادامه، Worklog کامل از GitHub/main خوانده شد: Blob d2c0ed5c312dddeb3d818289e1a278376d28e2df، 1271 خط. ادامه از همان نقطهٔ ثبت‌شده دربارهٔ تمایز searchComplete، validation completion و وضعیت Root انجام شد.
+- نتیجهٔ قرارداد Completion:
+  - در ABI v2 از قبل search_complete، validation_pass_complete و structural_validation_state فیلدهای مجزا هستند. complete قدیمی alias سازگار با validation_pass_complete است.
+  - search_complete فقط وقتی 1 است که anchor/candidate search exhaustive باشد، top-window truncation رخ نداده باشد و validation pass کامل باشد.
+  - validation_pass_complete فقط پایان validation/recovery برنامه‌ریزی‌شده در محدودهٔ تنظیم‌شده را می‌رساند؛ FULL structural coverage را تضمین نمی‌کند.
+  - Structural counts در ABI همهٔ موج‌های تکمیل‌شدهٔ غیر-alternative را در تمام درجات می‌شمارد؛ Root diagnostics جدید فقط degree==0 را می‌شمارد. از همین رو M15/LEGACY می‌تواند 5/5 Root validated باشد ولی پوشش کل ساختار 5/98 و PARTIAL بماند.
+  - Indicator موجود همین حالا Search status و Structural validation ratio/state را جدا نمایش می‌دهد؛ هیچ تغییر ABI، DLL interface یا Indicator لازم نیست.
+- یک نسخهٔ Root diagnostics آزمایشی ساخته شد. در بازبینی مشخص شد اولین draft شرط اجرای Root Refinement را به degree==0 محدود کرده بود؛ این یک تغییر رفتار بالقوه بود، پس آن draft کنار گذاشته شد. نسخهٔ نهایی امن، trigger رسمی را عیناً حفظ می‌کند: هر selected، completed، non-alternative pattern که هنوز structureValidated=false دارد می‌تواند Refinement را فعال کند. Root-degree counters صرفاً observational هستند و در trigger دخالت ندارند.
+- Patch نهایی دقیقاً چهار فایل را تغییر می‌دهد:
+  1. include/ew_v17014/ew_analysis_engine.hpp: افزودن rootVerificationStatus و تعداد Root منتخب completed/validated/unvalidated.
+  2. src/ew_analysis_engine.cpp: ثبت علت عدم اجرا/اجرای Refinement و تمایز attempt output از selected output؛ trigger اصلی دست‌نخورده.
+  3. tools/ew_target_coverage_probe.cpp: خروجی جداگانهٔ validationComplete، searchComplete و rootVerificationStatus.
+  4. tests/ew_v17014_foundation_tests.cpp: assertion برای status و سازگاری شمارش‌های Root.
+- Root verification statusهای گزارش‌شده: VALIDATION_DISABLED, NO_COMPLETED_ROOT_WAVES, ALL_COMPLETED_ROOT_LEGS_VALIDATED, INSUFFICIENT_SWINGS, SELECTED_ANCHOR_NOT_FOUND, ATTEMPT_RETURNED_NO_RESULT, ATTEMPT_RESULT_NOT_SELECTED, ATTEMPT_RESULT_SELECTED. شمارش‌های rootRefinement* مربوط به attempt و selectedRoot* مربوط به Root منتخب نهایی هستند.
+- چهار Snapshot واقعی MT5 XAUUSD در پنجرهٔ 30 روزه اجرا شد؛ همه success=1, validationComplete=1, searchComplete=1 و PROBE_COMPLETE با incomplete=0 داشتند:
+  - M5/LEGACY: 5,988 bars، 2,638 pivots، 176 waves؛ 175 completed / 15 globally validated؛ Root=9 completed / 7 validated / 2 unvalidated؛ status=ATTEMPT_RESULT_NOT_SELECTED؛ attempt=1, improved=0.
+  - M15/LEGACY: 1,999 bars، 920 pivots، 99 waves؛ 98 completed / 5 globally validated؛ Root=5/5 validated / 0 unvalidated؛ status=ALL_COMPLETED_ROOT_LEGS_VALIDATED؛ attempt=0.
+  - M15/RANGE_FRACTION: 1,999 bars، 724 pivots، 107 waves؛ 104 completed / 4 globally validated؛ Root=6 completed / 3 validated / 3 unvalidated؛ status=ATTEMPT_RESULT_NOT_SELECTED؛ attempt=1, improved=0.
+  - M5/RANGE_FRACTION: 5,988 bars، 1,987 pivots، 173 waves؛ 172 completed / 7 globally validated؛ Root=12 completed / 7 validated / 5 unvalidated؛ از 5 مورد، 3 CANDIDATE_UNRESOLVED و 2 CONTAINING_PATTERN_IN_PROGRESS؛ status=ATTEMPT_RESULT_NOT_SELECTED؛ attempt=1, improved=0.
+  - در هر چهار مورد Target=0 و Trade Available=0؛ این فقط وضعیت همان چهار Snapshot/روش است و به کل تاریخچه یا روش‌های دیگر تعمیم داده نمی‌شود.
+- CANDIDATE_UNRESOLVED در این پیاده‌سازی معنی «کاندید معتبر قطعاً پیدا شده» ندارد: ممکن است نتیجهٔ child structure تأییدنشده، policy REVIEW، یا درخواست/دادهٔ نامعتبر باشد. این وضعیت نه تأیید ساختار است و نه BUDGET/NO_CANDIDATE. CONTAINING_PATTERN_IN_PROGRESS یک علت مستقل برای ناتمام بودن ساختار والد است.
+- چهار جفت baseline رسمی و نسخهٔ تشخیصی ایمن، با ورودی/فرمان یکسان مقایسه شد. در هر چهار جفت DATA، تمام WAVE lines، تمام فیلدهای core در SNAPSHOT (با کنارگذاشتن فقط فیلدهای diagnostics جدید و validationSummary افزوده‌شده) و PROBE_COMPLETE کاملاً یکسان بودند (diff=0):
+  - M5/LEGACY: 32.61s رسمی، 31.92s ایمن، 16 WAVE lines.
+  - M15/LEGACY: 0.78s و 0.81s، 6 WAVE lines.
+  - M15/RANGE_FRACTION: 0.16s و 0.15s، 7 WAVE lines.
+  - M5/RANGE_FRACTION: 0.46s و 0.38s، 8 WAVE lines.
+  - اختلاف زمان‌ها به‌عنوان بهبود عملکرد گزارش نمی‌شود؛ هدف این Patch مشاهده‌پذیری و حفظ دقیق خروجی است.
+- Validation:
+  - Release build targets ew_target_coverage_probe, ew_legacy_real_market_tests, ew_v17014_foundation_tests موفق.
+  - CTest=1/1 PASS؛ Foundation tests PASS؛ ew_analysis_abi_tests با پیام All C ABI analysis tests passed.
+  - برای ABI tests یک shared library محلی در build test ساخته شد؛ این DLL تولیدی نیست، در مخزن/بسته منتشر نشد و هیچ interface تغییر نکرد.
+  - Patch روی کپی تازهٔ بستهٔ canonical با patch -p1 clean apply شد و چهار فایل حاصل byte-for-byte با کپی safe trial برابر بودند.
+- Trade eligibility موجود نیز بررسی شد؛ تغییری نکرد: ABI برای trade_eligible علاوه بر validation pass به valid/available بودن Trade و in-progress بودن موج non-alternative نیاز دارد. Trade Advisor برای W2-W5 و corrective/combination prior legs را در همان group/degree می‌خواهد validated باشند؛ W1 دنبالهٔ تازه بدون مثلث setup نمی‌گیرد و W1 پس از Triangle نیازمند validation اجزای A-E است. این منطق خارج از Patch است.
+- یک M15/ALL exploration از draft اولیهٔ تغییر trigger، چون incomplete بود و بر اساس نسخه‌ای با trigger تغییریافته اجرا شده بود، به‌عنوان evidence پذیرفته نشد؛ در این Worklog یا گزارش از آن برای تأیید پنج‌روش استفاده نمی‌شود. گزارش حاضر فقط چهار اجرای تک‌روشی کامل را مستند می‌کند.
+- خروجی‌ها:
+  - گزارش: ROOT_STATUS_COMPLETION_DIAGNOSTIC_FA_20261218.md, SHA-256=3fe21e09fc3aa3220b1204c0e34ff291368e7875ef2392f7aa22fb0622ef68c1.
+  - Patch قابل‌اعمال: root_status_observability_safe.patch, SHA-256=2c2b34ee4563a1de851c6fb4404a42f2846134a5797a5300143aa648b7d18fe2.
+  - Evidence ZIP: Root_Status_Observability_Evidence_20261218.zip, SHA-256=8c3db02ee96f420805bd05bd41e8cf11f0e41465ca57ca5c0e1cc6c6c2956c94.
+- تصمیم: Patch تشخیصی ایمن به‌صورت candidate محلی آماده است، اما هنوز به GitHub/main یا canonical ZIP یا Library ادغام نشده است. هیچ فایل source_reference/، production engine rule، ABI، Indicator، EA یا trade policy تغییر نکرده است. Parity، Smoke Test، MT5 run، MetaEditor compile و DLL تولیدی اجرا/ساخته نشدند. Full-history sweep همچنان جداگانه INCOMPLETE باقی می‌ماند.
+- گام بعد: بازبینی Patch تشخیصی به‌عنوان تغییر مستقل و تصمیم دربارهٔ ادغام آن در بستهٔ canonical؛ تنها پس از آن باید مستندات و نمایش وضعیت Root در صورت نیاز توسعه یابد.
