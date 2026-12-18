@@ -1,0 +1,29 @@
+name: Temporary Target Coverage CSV Transfer
+
+on:
+  push:
+    paths:
+      - ".github/workflows/target-coverage-transfer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload broker CSVs and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-coverage-broker-csvs
+          path: |
+            EWTargetCoverage/XAUUSD_M5_BROKER_20250101.csv
+            EWTargetCoverage/XAUUSD_M15_BROKER_20250101.csv
+            EWTargetCoverage/XAUUSD_M5_BROKER_20250101.meta.txt
+            EWTargetCoverage/XAUUSD_M15_BROKER_20250101.meta.txt
+          if-no-files-found: error
+          retention-days: 1
