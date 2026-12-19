@@ -1822,3 +1822,19 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Rootهای LEGACY در 120 روز آخر هر دو TF پنج جزء کاملاً validated داشتند، اما چون موج جاری W1 از توالی جدید است، Trade Advisor درست عمل کرد و ستاپی نساخت. این نتیجه با شرط کاربر مبنی بر عدم صدور ستاپ از ساختار provisional سازگار است.
 - گزارش فارسی و Evidence ZIP در محیط کاری تولید شدند؛ SHA-256 Evidence=`8643714b67815d02c396e8e14e22775448ae1e6f0ce46391d3c6bc95b8fc8418`. بارگذاری Library به‌دلیل محدودیت روزانهٔ upload رد شد؛ فایل‌ها در مسیرهای محلی `/mnt/data/full_history_report_20261220/REPORT_FA.md` و `/mnt/data/Full_History_XAUUSD_Analysis_Evidence_20261220.zip` باقی هستند.
 - این بخش اصلاح صریح نتیجهٔ نادرست قبلی دربارهٔ نبود Full-History است. از این پس CSVهای full-history مخزن، ورودی مرجع هستند؛ sliceهای 7/14d فقط برای benchmarkهای کوتاه استفاده می‌شوند.
+
+
+### gprof اختصاصی LEGACY و گلوگاه بعدی — 2026-12-20
+
+- gprof روی M5/LEGACY/14d (2,759 کندل واقعی MT5 Broker) با Build `-O2 -g -pg` تکمیل شد؛ زمان instrumented=0.85s.
+- Flat profile:
+  - `CEWImpulseSearch::ImpulseFromW1`: 16.22% self، 101,473 calls.
+  - `CEWCountEvaluator::LegsConsistent`: 13.51%، 232,816 calls.
+  - `ResolveCachePivotFingerprint`: 10.81%، 199,996 calls.
+  - `EWFib_Pick`: 8.11%، 1,212,401 calls.
+  - `ResolveCacheKey`: 8.11%، 113,693 calls.
+  - `EWBuildSwings`: 8.11%، 43,099 calls.
+  - `CEWCountEvaluator::V`: 5.41%، 9,511,553 calls (با V-cache).
+- تلاش gprof روی M5/LEGACY/120d به‌علت سربار instrumentation از 300s عبور کرد؛ این زمان instrumented و incomplete است و برای benchmark استفاده نمی‌شود. Release همان 120d را در 11.17s تکمیل می‌کند.
+- اولویت بعدی: بررسی memoization دقیق `ResolveCachePivotFingerprint(fromTime,toTime,ledgerRevision)`. Revision در هر تغییر Pivot افزایش می‌یابد؛ بنابراین cache فقط در همان revision معتبر است و با تغییر revision باید پاک شود. هدف حذف اسکن‌های تکراری Ledger در یک revision است، بدون تغییر ترتیب hash، محتوا، key یا رفتار cache اصلی. ابتدا باید hit-rate و تعداد intervalهای یکتا اندازه‌گیری شود؛ اگر سود خالص و exact-output اثبات نشد، رد خواهد شد.
+- `ImpulseFromW1` و `LegsConsistent` نیز به‌عنوان گلوگاه‌های بعدی ثبت شدند، اما تا روشن‌شدن اثر fingerprint scan تغییری در آن‌ها انجام نمی‌شود.
