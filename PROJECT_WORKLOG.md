@@ -1734,3 +1734,16 @@ This section consolidates the project's standing purpose, architecture, constrai
 - بهینه‌سازی مجاز برای بررسی: توقف فقط زمانی که بهترین deviation دقیقاً صفر شده باشد. پس از یافتن deviation صفر، هیچ مقدار بعدی نمی‌تواند نتیجه را بهتر کند؛ چون مقایسهٔ فعلی فقط با `<` انجام می‌شود، توقف در اولین صفر باید همان level انتخاب‌شده و همان tie behavior را حفظ کند. برای حالت NaN نیز شرط باید فقط پس از update موفق بررسی شود تا رفتار فعلی تغییر نکند.
 - هیچ مرتب‌سازی سطح‌ها، تغییر metric، tolerance یا مقایسهٔ floating-point انجام نمی‌شود. ابتدا baseline واقعی Version 26 ثبت شده است: M5/ATR/7d=3.90s، M5/ALL/7d=5.85s، M15/ALL/14d=0.65s؛ SHAها به‌ترتیب با baselineهای شناخته‌شده برابرند.
 - Candidate فقط همین early-exit را بررسی می‌کند؛ اگر روی دادهٔ واقعی سود قابل اندازه‌گیری نداشته باشد، رد می‌شود.
+
+
+### نتیجهٔ EWFib_Pick exact-zero early exit و تصمیم رد — 2026-12-20
+
+- شرط توقف پس از انتخاب deviation دقیقاً صفر به `EWFib_Pick` افزوده شد؛ این شرط فقط پس از update موفق و با همان strict-`<` اجرا می‌شد. تست exact match و NaN behavior اضافه شد و Foundation/C ABI/CTest همگی PASS شدند.
+- یک مجموعهٔ اولیهٔ benchmark کنار گذاشته شد، زیرا در scratch tree مشترک، patch ردشدهٔ Pivot Merge هم‌زمان در Candidate وجود داشت و مقایسه isolated نبود. هیچ نتیجه‌ای از آن مجموعه برای تصمیم استفاده نمی‌شود.
+- آزمایش مجدد از extraction پاک Version 26 و فقط با Fibonacci patch:
+  - M5/ALL/7d: baseline 6.00/5.61s، candidate 6.02/6.17s؛ candidate در هر دو جفت کندتر.
+  - M5/ATR/7d: baseline 3.76s، candidate 3.77s؛ بدون سود.
+  - M15/ALL/14d: baseline 0.70s، candidate 0.80s؛ candidate کندتر.
+  - تمام خروجی‌ها byte-for-byte برابر؛ SHAها به‌ترتیب M5/ALL=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`, M5/ATR=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`, M15/ALL=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- نتیجه: exact-zero early exit در دادهٔ واقعی سودی نداشت و در دو workload کندتر شد؛ از بسته حذف می‌شود و Version 26 canonical باقی می‌ماند.
+- گام بعد: توقف بهینه‌سازی‌های کم‌اثر Fib/Pivot و تمرکز بر تحلیل وضعیت ساختاری M5/ALL و Root verification. باید روشن شود چرا Search کامل است اما Root verification/leg validation در پنجرهٔ واقعی، Root انتخاب‌شدهٔ کاملاً validated نمی‌دهد؛ هیچ provisional یا unresolved ساختاری نباید به Trade setup تبدیل شود.
