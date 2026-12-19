@@ -1629,3 +1629,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - نتیجهٔ مهندسی: Side Index در M5/ATR و M5/ALL و M5/LEGACY کاهش زمان معنی‌دار با exact-output نشان داد؛ در M15/ALL تفاوت ناچیز بود. ادعای تسریع عمومی همهٔ TFها نداریم. Elliott rules، Candidate enumeration، Search caps، validation policy، budget، Root selection، Target/Trade policy و ABI تغییر نکرده‌اند.
 - هیچ Parity Suite، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی در این مرحله انجام نشد. این مرحله نیازمند اقدام/تست جدید از طرف کاربر نیست.
 - ادامهٔ کار: پروفایل دوبارهٔ گلوگاه پس از Side Index با Release-level instrumentation سبک‌تر و بررسی هزینهٔ `LegsConsistent`؛ سپس فقط در صورت اثبات محاسبهٔ تکراری مستقل از state، بهینه‌سازی خالص بعدی با exact-output واقعی. Full-history sweep دوساله هنوز جداگانه INCOMPLETE است.
+
+
+## 2026-12-20 — آغاز بررسی LegsConsistent پس از Pivot Ledger Side Index
+
+- نسخهٔ مبنا از ZIP canonical فعلی Library، Version 25، استخراج شد؛ Evidence ZIP مرحلهٔ قبل نیز شامل CSV واقعی MT5 Broker XAUUSD/M5/7d و M5/14d و M15/14d، metadata، patchها و logهای baseline/candidate است.
+- gprof baseline قبلی `CEWCountEvaluator::LegsConsistent` را با 1,897,341 فراخوانی و 11.90% self time نشان داده بود. پیاده‌سازی فعلی برای هر leg، OHLC تمام barهای بین دو endpoint را پیمایش می‌کند؛ این تابع پیش از validation در `CEWCountOfferer::Offer` اجرا می‌شود و در مسیر پرتکرار قرار دارد.
+- فرضیهٔ بررسی: ساخت index بازه‌ای برای High/Low در طول عمر `CEWCountEvaluator` می‌تواند بررسی بازهٔ هر leg را از O(length) به O(1) تبدیل کند. بااین‌حال evaluator در چند محل ساخته می‌شود؛ هزینهٔ ساخت index، حافظه، و رفتار دقیق در ورودی‌های نامتناهی/NaN باید قبل از پذیرش اندازه‌گیری و کنترل شود.
+- هیچ تغییری در کد هنوز اعمال نشده است. ابتدا baseline Release از همین ZIP و دادهٔ واقعی بازاجرا می‌شود؛ سپس فقط یک prototype محدود با exact comparison و آزمون‌های edge-case بررسی خواهد شد. اگر هزینهٔ ساخت index سود خالص ندهد یا هر خروجی تغییر کند، Patch رد می‌شود.
