@@ -1,0 +1,27 @@
+name: Temporary Broker Data Transfer
+on:
+  push:
+    paths:
+      - ".github/workflows/temporary-broker-data-transfer.yml"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package existing broker-native history
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s EWTargetCoverage/XAUUSD_M5_BROKER_20250101.csv
+          test -s EWTargetCoverage/XAUUSD_M15_BROKER_20250101.csv
+          wc -l EWTargetCoverage/*.csv
+          sha256sum EWTargetCoverage/*.csv EWTargetCoverage/*.meta.txt
+          zip -qr target-coverage-full-history.zip EWTargetCoverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target-coverage-full-history
+          path: target-coverage-full-history.zip
+          retention-days: 1
