@@ -1704,3 +1704,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تغییر فقط به‌عنوان بهینه‌سازی workload محدود M5/ALL پذیرفته شده است؛ هیچ ادعای تسریع عمومی همهٔ روش‌ها/تایم‌فریم‌ها نداریم. آزمایش Segment Tree برای LegsConsistent و ordered interval fingerprint index پیش‌تر با exact-output اما بدون سود پایدار رد شدند و در بسته نیستند.
 - M5/ATR/14d از محدودیت زمانی محیط عبور کرد و INCOMPLETE ماند؛ از آن نتیجه‌ای استخراج نشده است. Windows x64 DLL، MetaEditor compile و live MT5 هنوز در این محیط تأیید نشده‌اند. Full-history sweep دوساله همچنان INCOMPLETE است.
 - گام بعد: بررسی محدودیت و هزینهٔ `CEWPivotLedger::FindIndexTimeSide` و `EWFib_Pick/EWFib_Dev` با حفظ کامل ترتیب و خروجی؛ پیش از هر تغییر جدید، همین نسخهٔ 26 مرجع خواهد بود.
+
+
+## 2026-12-20 — آغاز بررسی حذف lookup تکراری Pivot در MergeSwingLedger
+
+- مبنای کار، ZIP canonical Library Version 26 است؛ نام بسته و مسیرهای داخلی ثابت می‌مانند.
+- gprof پس از V-cache نشان می‌دهد `CEWPivotLedger::FindIndexTimeSide` هنوز حدود 14.0% self time دارد (12,542,686 فراخوانی). بررسی مسیر `MergeSwingLedger` نشان داد هر Swing در مسیر عادی ابتدا `Find(time, price, side)` را صدا می‌زند و سپس `MergeConfirmed(...)` دوباره `FindIndexTimeSide(time, side)` را اجرا می‌کند؛ بنابراین یک lookup زمانی تکراری برای هر Swing وجود دارد.
+- تغییر مورد بررسی: یک API اتمیکِ نتیجه‌دار در Pivot Ledger که همان lookup time/side را یک بار انجام دهد و هم‌زمان اطلاعاتی را که caller لازم دارد (index، price-match، confirmation قبلی و زمان تأیید قبلی) برگرداند. منطق مهم حفظ می‌شود: اگر قیمت با epsilon match باشد، caller قیمت ledger را حفظ می‌کند؛ اگر match نباشد، MergeConfirmed همچنان می‌تواند Pivot provisional هم‌زمان را با قیمت جدید اصلاح کند، اما Pivot تأییدشده تغییر نمی‌کند.
+- trace اختیاری باید همان semantics قبلی را حفظ کند؛ lookup اضافی trace فقط در حالت trace-enabled مجاز است. API عمومی MergeConfirmed برای سایر مصرف‌کننده‌ها بدون تغییر باقی می‌ماند.
+- هیچ patchی هنوز اعمال نشده است. ابتدا baseline واقعی Version 26، سپس prototype و آزمون‌های edge-case و paired exact-output انجام می‌شود. در صورت نبود بهبود پایدار، تغییر رد خواهد شد.
