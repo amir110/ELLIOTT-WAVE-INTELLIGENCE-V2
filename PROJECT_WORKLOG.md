@@ -1713,3 +1713,16 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تغییر مورد بررسی: یک API اتمیکِ نتیجه‌دار در Pivot Ledger که همان lookup time/side را یک بار انجام دهد و هم‌زمان اطلاعاتی را که caller لازم دارد (index، price-match، confirmation قبلی و زمان تأیید قبلی) برگرداند. منطق مهم حفظ می‌شود: اگر قیمت با epsilon match باشد، caller قیمت ledger را حفظ می‌کند؛ اگر match نباشد، MergeConfirmed همچنان می‌تواند Pivot provisional هم‌زمان را با قیمت جدید اصلاح کند، اما Pivot تأییدشده تغییر نمی‌کند.
 - trace اختیاری باید همان semantics قبلی را حفظ کند؛ lookup اضافی trace فقط در حالت trace-enabled مجاز است. API عمومی MergeConfirmed برای سایر مصرف‌کننده‌ها بدون تغییر باقی می‌ماند.
 - هیچ patchی هنوز اعمال نشده است. ابتدا baseline واقعی Version 26، سپس prototype و آزمون‌های edge-case و paired exact-output انجام می‌شود. در صورت نبود بهبود پایدار، تغییر رد خواهد شد.
+
+
+### نتیجهٔ Combined Pivot Merge lookup و تصمیم رد — 2026-12-20
+
+- API آزمایشی `MergeConfirmedForSwing` اضافه شد تا lookup time/side و merge در یک مسیر انجام شود و metadata پیش از merge (price-match، index، confirmation قبلی) به caller برگردد. مسیر `MergeSwingLedger` دیگر Find + MergeConfirmed را جداگانه صدا نمی‌زد. API عمومی `MergeConfirmed` و semantics آن حفظ شد.
+- Foundation coverage برای insertion، matched provisional confirmation، حفظ قیمت در epsilon-match، immutability در mismatch روی confirmed pivot و اصلاح قیمت provisional با حفظ ID اضافه شد. Foundation، C ABI و CTest real-market 1/1 PASS شدند.
+- gprof تعداد `FindIndexTimeSide` را در مسیر merge از حدود 12.54M به 6.27M کاهش داد؛ سهم تابع در پروفایل instrumented از 7.14% به 1.75% رسید. تابع جدید `MergeConfirmedForSwing` حدود 4.09% self time داشت. این کاهش داخلی به بهبود کل زمان تبدیل نشد.
+- Release paired results روی دادهٔ واقعی:
+  - M5/ATR/7d: baseline 3.80/3.98s، candidate 3.80/3.95s در اجرای جفتی اولیه و 3.80/3.75s در کنترل بعدی؛ خروجی همه برابر با SHA=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+  - M5/ALL/7d: جفت اول baseline 6.16s/candidate 5.73s، اما تکرار معکوس baseline 5.71s/candidate 5.69s و جفت دوم baseline 5.57s/candidate 5.86s؛ خروجی همه برابر با SHA=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`.
+  - M15/ALL/14d: baseline و candidate هر دو 0.64s؛ خروجی برابر با SHA=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- نتیجه: با وجود نصف‌شدن تعداد lookupهای hash در مسیر merge، سود end-to-end پایدار دیده نشد؛ overhead ساختار نتیجه و منطق یکپارچهٔ merge آن را خنثی کرد. این تغییر به‌عنوان بهینه‌سازی مستقل رد می‌شود و در بستهٔ بعدی وارد نخواهد شد. Version 26 canonical دست‌نخورده باقی می‌ماند.
+- گام بعد: بررسی محدود و مستقل `EWFib_Pick/EWFib_Dev` (حدود 6.6M و 34.7M فراخوانی در gprof)؛ ابتدا اثبات تکراری‌بودن محاسبه و عدم تغییر رفتار floating-point، سپس benchmark واقعی. هیچ تغییر الگوریتمی/قانون Elliott مجاز نیست.
