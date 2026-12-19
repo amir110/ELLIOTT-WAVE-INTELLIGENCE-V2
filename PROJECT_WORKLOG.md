@@ -1790,3 +1790,35 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اجرای مجدد M5/LEGACY/14d با metadata تصحیح‌شده، خروجی byte-for-byte با baseline قبلی برابر بود؛ SHA-256=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`. Probe از monthly_row_counts در محاسبه استفاده نمی‌کند.
 - گزارش فارسی در `/ElliottWave Project/BROKER_METADATA_AUDIT_20261220_FA.md` و Evidence ZIP در `/ElliottWave Project/Broker_Metadata_Audit_Evidence_20261220.zip` ذخیره شدند؛ Evidence SHA-256=`e8232dd464c49e95925be8f87a089f02c55dad47841815afe28049be31a346b0`. دو metadata تصحیح‌شدهٔ M5 نیز جداگانه در Library ثبت شدند؛ metadata M15 داخل Evidence ZIP موجود است.
 - این کشف تأکید می‌کند که هیچ CSV دوساله‌ای در Evidence فعلی وجود ندارد؛ وجود شمارش ماهانهٔ 2025–2026 در metadata قبلی نباید به‌عنوان دادهٔ دوساله تلقی شود. Full-history broker export همچنان لازم است و تا دریافت آن، ادعای پوشش دوساله نداریم.
+
+
+## 2026-12-20 — اصلاح نتیجهٔ Metadata Audit و اجرای دادهٔ دوسالهٔ MT5 Broker
+
+### اصلاح ممیزی قبلی
+- نتیجهٔ قبلی مبنی بر نبود CSV دوساله اشتباه بود؛ فایل‌های کامل در `EWTargetCoverage/` مخزن GitHub وجود دارند. فایل‌های 7/14d مورد استفاده در Evidence قبلی، sliceهای کوتاه‌شده از Export کامل بوده‌اند و metadata آن‌ها monthly_row_counts کامل را حفظ کرده بود؛ به همین دلیل شمارش ماهانه با rows همان sliceها ناسازگار بود.
+- CSV کامل M5: 139,357 rows؛ CSV کامل M15: 46,504 rows؛ هر دو از 2025-01-02 تا 2026-12-18. جمع monthly_row_counts در metadata کامل دقیقاً با rows برابر است.
+- SHA-256 کامل M5=`bc1d58d10d9d3391333c662b6b6c56005af42494be94cef28c3111f9ff62a8eb`; M15=`5d8bf040ef12c0f030dffc223515816293f645a3dafa4b85447a6e1ab481e499`.
+- Data QC: timestamp duplicate=0، invalid OHLC=0، spread 0..53 points؛ گپ‌های بزرگ‌تر از 3 cadence: M5=508، M15=507؛ بزرگ‌ترین gapها 263,100s و 263,700s. بدون synthetic bars، gap filling یا interpolation.
+- GitHub Actions artifact قبلی منقضی شده بود؛ با همان روش انتقال موقت که قبلاً کاربر تأیید کرده بود، workflow یک‌بارمصرف `.github/workflows/temporary-broker-data-transfer.yml` ایجاد و artifact `target-coverage-full-history` (ID 17335027381) دریافت شد. workflow بلافاصله در commit `f6178f9b14c1a2d61dd339f60e38b8f919a2381a` حذف شد؛ هیچ تغییر دائمی در CSV یا سورس پروژه ایجاد نشد.
+
+### اجرای Full-History final-only با Version 26
+- M15/LEGACY: PASS در 19.01s؛ bars=46,504، pivots=14,441، waves=119 (118 completed، 33 validated، 86 provisional، 1 in-progress). Root منتخب W-X-Y-X-Z هر پنج جزء validated؛ Search/Validation کامل، budgetStops=0. Trade=0؛ یادداشت W1 از توالی جدید و انتظار برای W2.
+- M15/RANGE_FRACTION: PASS در 0.44s؛ bars=46,504، pivots=5,603، waves=201 (200 completed، 24 validated، 177 provisional، 1 in-progress). اجزای تکمیل‌شدهٔ G1 و G2 validated و G3 در حال شکل‌گیری؛ Trade=0.
+- M5/RANGE_FRACTION: PASS در 1.14s؛ bars=139,357، pivots=10,946، waves=222 (221 completed، 49 validated، 173 provisional، 1 in-progress). Root شامل G1 W-X-Y-X-Z و G2 A-B-C validated؛ G3 در حال شکل‌گیری؛ Trade=0.
+- M5/LEGACY full-history final-only: پس از 300s timeout شد و هیچ Snapshot/PROBE_COMPLETE نداد؛ INCOMPLETE.
+- M15/MDF full-history final-only: پس از 300s timeout شد و هیچ Snapshot/PROBE_COMPLETE نداد؛ INCOMPLETE.
+- M5/SMC full-history final-only: پس از 300s timeout شد و هیچ Snapshot/PROBE_COMPLETE نداد؛ INCOMPLETE.
+- اجرای ALL روی پنجرهٔ آخر 120 روز M5 و M15 هر دو پس از 300s ناتمام ماندند؛ فقط Snapshotهای LEGACY و RANGE_FRACTION چاپ شدند. این‌ها به‌عنوان batch کامل گزارش نمی‌شوند.
+
+### کنترل آخرین 120 روز، روش‌های منفرد
+- M5/LEGACY: PASS در 11.17s؛ 23,609 bars، 9,257 pivots، 108 completed waves، 24 validated؛ هر پنج جزء Root validated؛ Trade=0 به‌علت W1 جدید.
+- M15/LEGACY: PASS در 1.76s؛ 7,877 bars، 3,424 pivots، 103 completed waves، 10 validated؛ هر پنج جزء Root validated؛ Trade=0 به‌علت W1 جدید.
+- M5/RANGE_FRACTION: PASS در 0.32s؛ 23,609 bars، 4,529 pivots، 185 completed waves، 23 validated؛ چند leg فرعی no-candidate/unresolved و G3 in-progress؛ Trade=0.
+- M15/RANGE_FRACTION: PASS در 0.10s؛ 7,877 bars، 1,720 pivots، 92 completed waves، 5 validated؛ چهار جزء از پنج جزء Root validated و Y unresolved؛ Trade=0.
+- در تمام اجراهای PASS، `success=1`, `validationComplete=1`, `searchComplete=1`, `incomplete=0`, `budgetStops=0`; هیچ Target یا Trade قابل اجرا تولید نشد.
+
+### نتیجه و ادامه
+- Version 26 روی دو سال دادهٔ واقعی M15 برای LEGACY و RANGE_FRACTION و روی دو سال M5 برای RANGE_FRACTION کامل اجرا شد. M5/LEGACY، M5/SMC و M15/MDF هنوز از سقف زمانی محیط عبور می‌کنند؛ ALL روی 120d نیز کامل نشد. این گلوگاه روش‌محور است و باید در ادامه با پروفایل/بهینه‌سازی هدفمند حل شود، نه با کاهش تاریخچه یا حذف Candidate.
+- Rootهای LEGACY در 120 روز آخر هر دو TF پنج جزء کاملاً validated داشتند، اما چون موج جاری W1 از توالی جدید است، Trade Advisor درست عمل کرد و ستاپی نساخت. این نتیجه با شرط کاربر مبنی بر عدم صدور ستاپ از ساختار provisional سازگار است.
+- گزارش فارسی و Evidence ZIP در محیط کاری تولید شدند؛ SHA-256 Evidence=`8643714b67815d02c396e8e14e22775448ae1e6f0ce46391d3c6bc95b8fc8418`. بارگذاری Library به‌دلیل محدودیت روزانهٔ upload رد شد؛ فایل‌ها در مسیرهای محلی `/mnt/data/full_history_report_20261220/REPORT_FA.md` و `/mnt/data/Full_History_XAUUSD_Analysis_Evidence_20261220.zip` باقی هستند.
+- این بخش اصلاح صریح نتیجهٔ نادرست قبلی دربارهٔ نبود Full-History است. از این پس CSVهای full-history مخزن، ورودی مرجع هستند؛ sliceهای 7/14d فقط برای benchmarkهای کوتاه استفاده می‌شوند.
