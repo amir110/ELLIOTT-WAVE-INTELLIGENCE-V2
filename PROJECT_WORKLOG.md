@@ -1617,3 +1617,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - گلوگاه پیش از Patch با gprof baseline به‌طور مستقیم مشخص شده بود و آزمون‌های paired Release و Clean Apply پس از Patch، بهبود زمانی و exact-output را مستقل از gprof تأیید کردند.
 - تصمیم: معیار پذیرش را روی Release paired benchmarks، Clean Apply byte comparison، CTest/Foundation/C ABI و Probeهای واقعی نگه می‌داریم؛ profiler instrumented پس از تغییر فقط به‌عنوان مشاهدهٔ تشخیصی فرعی محسوب می‌شود.
 - گام بعد: تهیهٔ گزارش فارسی و Evidence قابل بازبینی، ساخت ZIP canonical با همان نام و ریشهٔ داخلی، بررسی SHA-256/ZIP integrity و مقایسهٔ فایل‌به‌فایل با Version 23 رسمی. سپس جایگزینی Library در همان File ID و تأیید Version جدید.
+
+
+### تحویل Candidate جدید و به‌روزرسانی Library — 2026-12-20
+
+- Candidate شامل stack پذیرفته‌شدهٔ قبلی به‌علاوهٔ Pivot Ledger side-index، از استخراج پاک Version 23 ساخته شد؛ چهار فایل قبلی stack و سه فایل Ledger/header/tests مطابق Patchهای ثبت‌شده تغییر کرده‌اند. تغییرات آزمایشی Triangle role guard و raw terminal fast-path در بسته نهایی نیستند.
+- Build/Test نهایی: Release GCC 14.2، CTest=1/1، Foundation PASS، C ABI PASS، Clean Apply PASS؛ Probeهای Clean Apply M5/ATR/7d و M15/ALL/14d دقیقاً با Baseline برابرند. چهار پنجرهٔ مقایسه‌ای M5/M15 در گزارش ثبت شده‌اند.
+- ZIP نهایی با نام ثابت `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` ساخته شد: 644,531 bytes؛ ZIP integrity PASS؛ SHA-256=`92180d0d97a4a4be95c3700f2d33bbcbf65f824cf5c82d47295011ce1707f2b3`.
+- ZIP در همان Library file ID canonical با نام و مسیر ثابت جایگزین شد؛ Library Version از 23 به **25** ارتقا یافت و Files listing مجدداً Version 25 و size=644,531 را تأیید کرد. فایل canonical اکنون نسخهٔ جدید است.
+- گزارش فارسی در `/ElliottWave Project/PIVOT_LEDGER_SIDE_INDEX_BENCHMARK_FA_20261220.md` و Evidence ZIP در `/ElliottWave Project/Pivot_Ledger_Side_Index_Evidence_20261220.zip` ذخیره شدند. Evidence ZIP SHA-256=`ea6f358f327d915da6b4e93d4e2ef63dfe1994896fadabf26f7d0f6d96c59455`.
+- نتیجهٔ مهندسی: Side Index در M5/ATR و M5/ALL و M5/LEGACY کاهش زمان معنی‌دار با exact-output نشان داد؛ در M15/ALL تفاوت ناچیز بود. ادعای تسریع عمومی همهٔ TFها نداریم. Elliott rules، Candidate enumeration، Search caps، validation policy، budget، Root selection، Target/Trade policy و ABI تغییر نکرده‌اند.
+- هیچ Parity Suite، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی در این مرحله انجام نشد. این مرحله نیازمند اقدام/تست جدید از طرف کاربر نیست.
+- ادامهٔ کار: پروفایل دوبارهٔ گلوگاه پس از Side Index با Release-level instrumentation سبک‌تر و بررسی هزینهٔ `LegsConsistent`؛ سپس فقط در صورت اثبات محاسبهٔ تکراری مستقل از state، بهینه‌سازی خالص بعدی با exact-output واقعی. Full-history sweep دوساله هنوز جداگانه INCOMPLETE است.
