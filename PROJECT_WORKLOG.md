@@ -1442,3 +1442,41 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Numeric Signature candidate از نظر output parity پذیرفته است و برای M5/ATR سنگین سود معنادار دارد؛ اما هنوز به GitHub/main source، canonical ZIP یا Library ادغام نشده است. Patch تجمعی بر پایهٔ Root Status V2 package candidate محلی است، نه Library Version 23 رسمی. هیچ DLL تولیدی، MT5، MetaEditor، Parity یا Smoke اجرا/ساخته نشد. source_reference/، Elliott rules، Candidate generation policy، validation budget و Trade eligibility دست‌نخورده‌اند.
 - وضعیت کامل تاریخچه: این Benchmarkها پنجره‌های 7/14روزه M5/ATR و 30روزه M15/ALL هستند؛ full-history دوساله و تمام روش‌های M5 هنوز INCOMPLETE باقی می‌مانند. Target=0/Trade=0 فقط در Snapshotهای این ورودی‌ها مشاهده شد و به کل تاریخچه تعمیم داده نمی‌شود.
 - گام بعد: پروفایل دوبارهٔ Top-Level Anchor/Count enumeration و Triangle prechecks. در M5/ATR/14d، TOP_LEVEL_DISCOVERY حدود 78,541,457 درخواست و sideways Triangle probes حدود 62,165,413 داشت، اما CHILD_HIERARCHY فقط 3,135 درخواست بود. بنابراین بررسی بعدی باید هزینهٔ تولید/ترکیب Anchorها و Triangle parent-span prechecks را شفاف کند؛ هیچ حذف Candidate یا کاهش سقف جست‌وجو مجاز نیست.
+
+
+## 2026-12-19 — بازسازی مستقل Numeric Terminal Signature؛ Clean Apply و آزمون‌های M5/M15 دوباره PASS
+
+- پیش از کار، Worklog کامل از GitHub/main خوانده شد: Blob `e30cc9d85664b4c7ffd42392314e787fbdaffa6b`، 1445 خط. از نقطهٔ قبلی یعنی آماده‌سازی Patch نهایی و تکمیل C ABI در استخراج پاک ادامه داده شد.
+- به‌دلیل اینکه فایل‌های Patch Numeric در Runtime جدید باقی نمانده بودند، کد تغییر از روی Root Status V2 package candidate و شواهد قبلی بازسازی شد؛ تمام فیلدهای Signature و فرمت Histogram قبلی حفظ شدند:
+  - struct عددی: validationPhase، intervalBucket، up، modeMask، patternMask، recursionDepth، fractalDegree.
+  - std::unordered_map با equality کامل فیلدها و hash ترکیبی.
+  - نمایش رشته‌ای فقط برای حداکثر 64 کلید ذخیره‌شده در پایان ساخته و lexicographically مرتب می‌شود.
+  - سقف 64، overflow، شمارنده‌های Phase و دو مسیر Terminal Accept بدون تغییر باقی ماندند.
+- Build branches:
+  - Baseline رشته‌ای و Candidate عددی هر دو از Root Status V2 package candidate با SHA-256=`9dbee630e2c6b62995963b368d3c118725acf200fa3277d830f736a297dba41d` استخراج شدند.
+  - هر دو Terminal Fast Path و ATR Sub-Swing Cache یکسان داشتند؛ تنها تغییر Candidate، Numeric Terminal Signature بود.
+  - GCC 14.2، CMake Release. هر دو هدف ew_target_coverage_probe، ew_legacy_real_market_tests، ew_v17014_foundation_tests و ew_analysis_abi_tests ساخته شدند.
+  - هر سه درخت Baseline، Candidate و Clean Apply: CTest=1/1 PASS؛ Foundation tests PASS؛ C ABI tests با پیام All C ABI analysis tests passed.
+- مقایسهٔ پاک M5/ATR/14d در Runtime فعلی:
+  - Baseline string=247.52s؛ Numeric=208.39s؛ کاهش همین جفت=15.8%.
+  - ورودی=2,759 کندل واقعی، 10 گپ، largestGap=177,000s؛ syntheticBars=0، gapFill=0.
+  - هر دو 662 pivots، 43 waves، success=1، validationComplete=1، searchComplete=1 و PROBE_COMPLETE/incomplete=0.
+  - SHA-256 هر دو Log=`f79dfcbf169b94a82a4c0a05cc327bdd1ae150cff754ca2c6d74a6a99a11893b`؛ diff=0 خط؛ Histogram text و order نیز در Log کامل byte-identical است.
+- کنترل پاک M5/ATR/7d:
+  - Baseline=11.54s؛ Numeric=10.98s؛ هر دو 350 pivots/43 waves.
+  - SHA-256 هر دو=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`؛ diff=0.
+  - Clean Apply binary نیز همان SHA را تولید کرد؛ 10.59s، PROBE_COMPLETE/incomplete=0.
+- کنترل پاک M15/ALL/30d:
+  - 1,999 کندل واقعی، 22 گپ، largestGap=189,000s، syntheticBars=0، gapFill=0.
+  - string=69.63s؛ Numeric=67.40s؛ پنج روش هر دو با methods=5, success=5, searchComplete=5, incomplete=0 تمام شدند.
+  - SHA-256 هر دو=`4cbae12af3b437599bc40303af8dd759a46f4e510340b4feec35b8b5412bdb0b`؛ diff=0 خط.
+  - تفاوت زمان برای ادعای تسریع عمومی کافی نیست؛ این کنترل فقط حفظ کامل خروجی پنج روش را اثبات می‌کند.
+- Patchها از درخت‌های مستقل بازسازی و hash شدند:
+  - Numeric Signature مستقل (پایه: Fast Path + ATR Cache حاضر): `terminal_signature_numeric_key.patch`, SHA-256=`f58bf042b4b34a30309d9c52ece6e2fefaa1d3f03a3468c7d94b1d5f8ea3a189`.
+  - Patch تجمعی از Root Status V2 package candidate (Fast Path + ATR Cache + Numeric Signature): `terminal_fastpath_atr_cache_terminal_signature.patch`, SHA-256=`22409a61d4c9bbe36aec770ee3934c648f2a1c59d22fe25e1858ed15b460533e`.
+  - Patch مستقل روی baseline دارای Fast Path + ATR Cache clean apply شد و دو فایل header/source byte-for-byte با Candidate نهایی برابر بودند.
+  - Patch تجمعی با dry-run و apply روی استخراج تازهٔ Root Status V2 بدون conflict اعمال شد؛ Clean Apply build تمام چهار هدف را ساخت؛ CTest/Foundation/C ABI PASS؛ خروجی Clean Apply در 7d عین Candidate بود.
+- Evidence ZIP: `Terminal_Signature_Numeric_Key_Evidence_20261219.zip`, SHA-256=`efaed62dfc59f4d0f55e0033f6a2f0864dabe3db2fff789f1a00b0719b8972ba`. گزارش: `TERMINAL_SIGNATURE_NUMERIC_KEY_BENCHMARK_FA_20261219.md`, SHA-256=`fc08280c1e166f00b52307eded70ce52d96a6e454645fbcfbde738b199b9b990`.
+- تصمیم: Numeric Terminal Signature در M5/ATR heavy 14d چند بار سود معنادار و exact-output نشان داده است؛ در کنترل پاک فعلی 15.8% کاهش زمان و در سابقهٔ قبلی دو جفت حدود 20–21% ثبت شده بود. سود M5/7d کوچک است و M15/ALL تفاوت زمان را نمی‌توان عمومی تعمیم داد. از نظر output parity، diagnostics، histogram order، CTest، Foundation، C ABI و Clean Apply تأیید شد؛ به‌عنوان local performance candidate پذیرفته می‌شود، اما هنوز به GitHub source tree، canonical ZIP یا Library ادغام نشده است.
+- هیچ Parity، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی انجام نشد. shared library محلی فقط برای C ABI test ساخته شد. source_reference/، Elliott rules، Candidate generation policy، validation budget، Pivot logic، Root selection و Trade eligibility دست‌نخورده‌اند. Full-history sweep دوساله همچنان INCOMPLETE باقی می‌ماند.
+- گام بعد: پروفایل دوبارهٔ Top-Level Anchor/Count enumeration و Triangle prechecks؛ به‌خصوص تفکیک هزینهٔ تولید Anchor، ساخت Count و precheck مثلثی از سربار Histogram که اکنون Numeric شده است. هیچ Cache نتیجهٔ Triangle/Resolver یا سقف/حذف Candidate بدون اثبات وابستگی‌های Pivot revision، Policy و Budget پذیرفته نشود.
