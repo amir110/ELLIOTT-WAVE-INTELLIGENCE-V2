@@ -1557,3 +1557,13 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Build مجدد و CTest=1/1، Foundation و C ABI همگی PASS شدند.
 - مقایسهٔ M5/ATR/7d با همان 1,380 کندل واقعی: stdout baseline و candidate byte-for-byte برابر، SHA-256 هر دو `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`. زمان baseline=4.39s و candidate=4.49s؛ این اختلاف در حد نویز/عدم بهبود است و این Patch به‌تنهایی ارزش پذیرش عملکردی ندارد.
 - تصمیم: Role guard به‌عنوان بهینه‌سازی مستقل رد می‌شود و در Candidate نهایی باقی نخواهد ماند. برای ادامه، به‌جای این guard سطحی، مسیر terminal-depth خام Triangle فقط وقتی از نظر قرارداد دقیقاً معادل early-return موجود است بررسی می‌شود؛ MDF degree-only terminal باید همچنان از مسیر اصلی cache عبور کند.
+
+
+### نتیجهٔ Terminal Triangle fast-path آزمایشی — 2026-12-20
+
+- یک fast-path مستقیم فقط برای raw Triangle requestهایی که `validationDepth + 1 >= ValidationDepthLimit(config_)` هستند ساخته شد؛ مسیر MDF degree-only terminal عمداً به `ResolveSubRequest()` و cache اصلی واگذار شد. شمارنده‌های phase/raw/terminal، `subResolveRequests` و Terminal Signature Histogram در fast-path mirror شدند.
+- Build و CTest=1/1، Foundation و C ABI PASS شدند.
+- چهار اجرای جفتی M5/ATR/7d با همان 1,380 کندل واقعی، 350 Pivot و 43 Wave انجام شد. خروجی هر چهار Log SHA-256 یکسان `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2` داشت و diff صفر بود.
+- زمان‌ها: baseline اول 4.72s، candidate اول 4.78s؛ candidate دوم 4.51s، baseline دوم 4.36s. بهبود قابل اتکا مشاهده نشد و اختلاف‌ها به نفع baseline یا در حد نویز بودند.
+- تصمیم: این fast-path نیز به‌عنوان بهینه‌سازی عملکردی رد می‌شود و در بستهٔ تحویلی ادغام نخواهد شد. مسیر بعدی، استفاده از profiler سطح تابع روی همان دادهٔ واقعی برای تعیین گلوگاه واقعی به‌جای حدس بر اساس شمارنده‌هاست.
+- تغییرات هر دو آزمایش صرفاً در درخت scratch بودند؛ ZIP canonical و Library تغییر نکرده‌اند.
