@@ -1567,3 +1567,18 @@ This section consolidates the project's standing purpose, architecture, constrai
 - زمان‌ها: baseline اول 4.72s، candidate اول 4.78s؛ candidate دوم 4.51s، baseline دوم 4.36s. بهبود قابل اتکا مشاهده نشد و اختلاف‌ها به نفع baseline یا در حد نویز بودند.
 - تصمیم: این fast-path نیز به‌عنوان بهینه‌سازی عملکردی رد می‌شود و در بستهٔ تحویلی ادغام نخواهد شد. مسیر بعدی، استفاده از profiler سطح تابع روی همان دادهٔ واقعی برای تعیین گلوگاه واقعی به‌جای حدس بر اساس شمارنده‌هاست.
 - تغییرات هر دو آزمایش صرفاً در درخت scratch بودند؛ ZIP canonical و Library تغییر نکرده‌اند.
+
+
+## 2026-12-20 — نتیجهٔ gprof و تغییر اولویت از Triangle به Pivot Ledger (پیش از Patch)
+
+- gprof روی Build تشخیصی `-O2 -g -pg` و همان دادهٔ واقعی MT5 Broker XAUUSD/M5/ATR/7d اجرا شد. زمان اجرای instrumented=8.79s؛ این زمان صرفاً برای profiling است و benchmark عملکرد محسوب نمی‌شود.
+- Flat profile گلوگاه اصلی را مشخص کرد:
+  - `CEWPivotLedger::FindIndex`: 6,271,344 فراخوانی، 17.35% self time.
+  - `CEWPivotLedger::FindIndexTimeSide`: 6,271,342 فراخوانی، 8.50% self time.
+  - `CEWElliottAnalysisEngine::MergeSwingLedger`: 222,584 فراخوانی، 6.46% self time.
+  - `CEWCountEvaluator::LegsConsistent`: 1,897,341 فراخوانی، 11.90% self time.
+  - `ResolveCachePivotFingerprint`: 2,524,070 فراخوانی، 3.06% self time.
+- بنابراین گلوگاه غالب فعلی نه Anchor list و نه Triangle callback، بلکه lookup خطی Pivot Ledger است: هر بار `FindIndex` و `FindIndexTimeSide` کل vector را پیمایش می‌کنند. این یافته اولویت کار را از بهینه‌سازی سطحی Triangle به index کردن Ledger تغییر می‌دهد.
+- اقدام پیشنهادی محدود: نگه‌داشتن vector فعلی برای ترتیب/اندیس‌های عمومی و افزودن index جانبی `time -> {lowIndex, highIndex}` برای lookupهای time+side؛ بازسازی index پس از `PruneBefore` و پاک‌کردن در `Reset`. تطبیق قیمت و epsilon در `FindIndex` بدون تغییر می‌ماند. Merge order، pivot IDs، vector indices، confirmation، revision و رفتار Prune باید عیناً حفظ شوند.
+- معیار پذیرش: تست‌های Ledger و Foundation گسترش یابند تا duplicate time-side، هر دو side روی یک timestamp، provisional price update، confirmed immutability، prune/reindex و reset پوشش داده شوند؛ سپس Build/CTest/C ABI و exact-output واقعی M5/ATR/7d و کنترل M15/ALL/14d. هیچ Elliott rule یا validation/search policy تغییر نمی‌کند.
+- دو fast-path آزمایشی Triangle با خروجی دقیق ولی بدون سود عملکردی رد شده‌اند و در این تغییر وارد نخواهند شد.
