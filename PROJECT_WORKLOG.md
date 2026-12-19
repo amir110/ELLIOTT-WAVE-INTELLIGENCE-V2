@@ -1480,3 +1480,45 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Numeric Terminal Signature در M5/ATR heavy 14d چند بار سود معنادار و exact-output نشان داده است؛ در کنترل پاک فعلی 15.8% کاهش زمان و در سابقهٔ قبلی دو جفت حدود 20–21% ثبت شده بود. سود M5/7d کوچک است و M15/ALL تفاوت زمان را نمی‌توان عمومی تعمیم داد. از نظر output parity، diagnostics، histogram order، CTest، Foundation، C ABI و Clean Apply تأیید شد؛ به‌عنوان local performance candidate پذیرفته می‌شود، اما هنوز به GitHub source tree، canonical ZIP یا Library ادغام نشده است.
 - هیچ Parity، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی انجام نشد. shared library محلی فقط برای C ABI test ساخته شد. source_reference/، Elliott rules، Candidate generation policy، validation budget، Pivot logic، Root selection و Trade eligibility دست‌نخورده‌اند. Full-history sweep دوساله همچنان INCOMPLETE باقی می‌ماند.
 - گام بعد: پروفایل دوبارهٔ Top-Level Anchor/Count enumeration و Triangle prechecks؛ به‌خصوص تفکیک هزینهٔ تولید Anchor، ساخت Count و precheck مثلثی از سربار Histogram که اکنون Numeric شده است. هیچ Cache نتیجهٔ Triangle/Resolver یا سقف/حذف Candidate بدون اثبات وابستگی‌های Pivot revision، Policy و Budget پذیرفته نشود.
+
+
+## 2026-12-19 — پروفایل Top-Level/Triangle و Lazy SwingKey؛ Candidate نهایی Clean Build و exact-output
+
+- پیش از کار، Worklog کامل از GitHub/main خوانده شد: Blob `0abfbad37b79df3e89186f1a0058c893557422d2`، 1483 خط. ادامه از مرحلهٔ ثبت‌شدهٔ بررسی Top-Level Anchor/Count و Triangle prechecks انجام شد.
+- پروفایل و شمارنده‌های مستقیم:
+  - M5/ATR/7d: TOP_LEVEL_DISCOVERY=3,198,744 requests، validationStarted=272,346، cacheHits=846,488، terminalAccepts=2,079,910؛ CHILD_HIERARCHY=4,851؛ budgetRemainingAtHierarchyStart=0. در این پنجره فشار عمده پیش از Hierarchy و در Top-Level رخ می‌دهد.
+  - M5/ATR/14d: TOP_LEVEL_DISCOVERY حدود 78,541,457 requests؛ sideways Triangle probes=62,165,413 و terminal accepts=61,440,711؛ CHILD_HIERARCHY=3,135. هیچ نتیجه‌ای برای حذف Candidate یا کاهش سقف جست‌وجو گرفته نشد.
+  - Triangle precheck در M5/ATR/7d: SIDEWAYS_TRIANGLE_PROBE=1,469,291 requests؛ parentSpanRejected=496,854؛ terminalAccepts=1,420,161. پیش‌فیلتر از قبل در حال رد Parent Spanهای ناکافی است و دست‌نخورده ماند.
+  - Pivot fingerprint cache در M5/ATR/7d: calls=2,524,070؛ hits=2,513,595 (حدود 99.58%)؛ misses=10,475؛ revisionInvalidations=38؛ mapEntriesCleared=9,915. Cache فعلی مؤثر است و تغییر داده نشد.
+  - PruneBefore در M5/LEGACY/30d: 349,729 calls، 892,875,209 records scanned، recordsRemoved=0. Fast Return بر اساس min-time اسکن را صفر کرد، اما زمان فقط 31.43s→31.29s شد (~0.4%)؛ این Patch رد شد و وارد Candidate نشد.
+- یک مورد سربار غیرضروری در `CEWElliottAnalysisEngine::SearchModeOnSwings()` پیدا شد: swingKey با `ostringstream` برای تمام Swingها ساخته می‌شد، اما تنها مصرف آن callback تشخیصی `diagonalEntryTrace` است که فقط وقتی `pivotMergeTraceEnabled_` فعال باشد ساخته می‌شود.
+- تغییر جدید فقط ساخت swingKey را زیر همان شرط Trace قرار می‌دهد. وقتی Trace خاموش است، رشته، stream و فرمت‌کردن قیمت/کندل ساخته نمی‌شوند؛ وقتی Trace روشن است، رشته با همان قالب قبلی و precision هشت رقم اعشار ساخته می‌شود. هیچ جست‌وجو، Anchor، Candidate، Count، Validation، Policy، بودجه، Pivot، Root، Target یا Trade logic تغییر نکرده است.
+- شش Benchmark کامل روی CSV واقعی MT5 Broker XAUUSD؛ تمام جفت‌ها byte-identical و diff=0:
+  1. M5/ATR/7d جفت اول: baseline=12.83s، guard=7.34s، بهبود=42.8%؛ 1,380 rows، 350 Pivot، 43 Wave؛ SHA=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+  2. M5/ATR/7d جفت معکوس: baseline=15.60s، guard=8.55s، بهبود=45.2%؛ همان 350 Pivot/43 Wave و همان SHA.
+  3. M5/LEGACY/7d: baseline=0.46s، guard=0.33s، بهبود=28.3%؛ SHA=`971f6aca4bc0f12175db926241de9b978f99a94f3fa43d5740e477c426c51a71`.
+  4. M5/LEGACY/14d: baseline=2.03s، guard=1.41s، بهبود=30.5%؛ 2,759 rows؛ SHA=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`.
+  5. M15/ALL/14d جفت اول: baseline=1.42s، guard=1.10s، بهبود=22.5%؛ 921 rows؛ هر پنج روش success=5/searchComplete=5/incomplete=0؛ SHA=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+  6. M15/ALL/14d جفت معکوس: baseline=1.52s، guard=1.08s، بهبود=28.9%؛ همان پنج روش و همان SHA.
+- در تمام داده‌ها raw broker OHLC/MqlRates timestamps استفاده شد؛ فقط فیلتر زمانی، بدون synthetic bars، aggregation، resampling یا gap-fill. برای M5/ATR/7d خروجی Clean Apply از استخراج تازه نیز SHA=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2` تولید کرد.
+- مقایسه‌های M5/LEGACY/30d و M15/ALL/30d در این نشست به سقف زمانی محیط خوردند و Log کامل نداشتند؛ آن‌ها INCOMPLETE محسوب می‌شوند و برای ادعای parity یا سرعت به‌کار نرفته‌اند. بنابراین شواهد عملکرد را به پنجره‌ها/روش‌های تکمیل‌شده محدود می‌کنیم.
+- Clean Build نهایی از درختی که Patch روی استخراج تازه اعمال شده بود:
+  - ew_target_coverage_probe: PASS.
+  - ew_legacy_real_market_tests: PASS.
+  - ew_v17014_foundation_tests: PASS.
+  - ew_analysis_abi_tests: PASS؛ پیام All C ABI analysis tests passed.
+  - CTest=1/1 PASS؛ Foundation test PASS؛ Real-Market fixture PASS.
+  - shared library محلی فقط برای ABI test ساخته شد؛ این DLL تولیدی/تحویلی نیست.
+- Patch مستقل Guard: `swing_trace_key_lazy.patch`, SHA-256=`636fbb5691ae06845c0374716a4d253d101fddde5f4e4dfba5f1016e845304e5`.
+- Patch تجمعی از ZIP رسمی Library Version 23 به تمام Candidate stack فعلی (Root Status V2 + Terminal Fast Path + ATR SubSwing Cache + Numeric Terminal Signature + SwingKey Guard): `full_candidate_stack_from_official_v23.patch`, SHA-256=`e1a3946fddd49813dccd8f196566bf4e1ec3267f0c450b5ae345cb06ab5e4610`. روی استخراج تازه با patch --dry-run -p1 و patch -p1 بدون conflict اعمال شد و درخت حاصل با Candidate Buildشده byte-for-byte برابر بود.
+- ZIP نامزد با نام canonical ثابت: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`؛ 642,964 bytes، 137 archive entries، ZIP integrity PASS، SHA-256=`3bc3655142ef86b300b0958f21f7cf6ed0d9460a8c531932d143385a05292560`. مقایسه با ZIP رسمی Version 23 نشان داد دقیقاً چهار فایل تغییر کرده‌اند:
+  - include/ew_v17014/ew_analysis_engine.hpp
+  - src/ew_analysis_engine.cpp
+  - tests/ew_v17014_foundation_tests.cpp
+  - tools/ew_target_coverage_probe.cpp
+  تمام source_reference/ و سایر فایل‌ها byte-for-byte دست‌نخورده‌اند.
+- گزارش فارسی: `SWING_TRACE_LAZY_FORMAT_BENCHMARK_FA_20261219.md`, SHA-256=`56c2c47dbb4173f330c8f034f1235d70cd185497d0863888da93a3c0547ee9b2`.
+- Evidence ZIP: `SWING_TRACE_LAZY_FORMAT_EVIDENCE_20261219.zip`, SHA-256=`2925b9d433d8fc78ad29b8c95a08fe63083e69db86cbc0a7706b1723245c069e`.
+- تصمیم: Lazy SwingKey Formatting با خروجی دقیقاً یکسان و بهبود تکرارپذیر در M5/ATR، M5/LEGACY و M15/ALL تأیید و به Candidate محلی اضافه شد. Candidate کل stack از نظر Clean Apply/Build/Test و چهار فایل تغییرکرده قابل تحویل است؛ هنوز به source tree مخزن، Library یا نسخهٔ رسمی authoritative ادغام نشده است.
+- هیچ Parity، Smoke Test، MT5 run، MetaEditor compile یا DLL تولیدی انجام نشد. Full-history sweep دوساله و روش‌های M5 در همهٔ پنجره‌ها هنوز کامل نشده‌اند؛ صفر Target/Trade مشاهده‌شده در این Benchmarkها به کل تاریخچه تعمیم داده نمی‌شود.
+- گام بعد: ادامهٔ پروفایل Top-Level Anchor/Count enumeration و هزینهٔ ساخت Count/sideways parent candidates؛ با حفظ تمام Candidateها و prechecks معتبر. در صورت یافتن محاسبهٔ قطعی تکراری، فقط همان بخش خالص Cache/guard شود و هر Candidate باید exact-output روی دادهٔ واقعی قبل/بعد را پاس کند.
