@@ -1539,3 +1539,13 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اهداف `ew_target_coverage_probe`, `ew_legacy_real_market_tests`, `ew_v17014_foundation_tests` و `ew_analysis_abi_tests` با موفقیت Build شدند؛ CTest=1/1، Foundation و C ABI هر سه PASS.
 - اجرای M5/ATR/14d روی دادهٔ واقعی بروکر از Evidence مورخ 2026-12-19 از محدودیت زمانی محیط عبور کرد و Log کامل تولید نشد؛ این اجرا INCOMPLETE است و برای هیچ ادعای عملکرد یا خروجی استفاده نمی‌شود.
 - گام ادامه: اجرای پنجرهٔ کوتاه‌تر M5/ATR/7d از همان CSV واقعی و تحلیل شمارنده‌های Top-Level/Triangle؛ سپس بررسی مستقل پیچیدگی و آزمون‌های حفظ ترتیب Anchor در `EWBuildAnchorCandidateIndices`. هیچ کد تولیدی در این گام تغییر نکرده است.
+
+
+## 2026-12-20 — یافتهٔ پروفایل M5/ATR/7d و طرح حذف تخصیص تشخیصی در Triangle terminal path (پیش از Patch)
+
+- اجرای تازهٔ Candidate با دادهٔ واقعی MT5 Broker XAUUSD/M5/ATR/7d تکمیل شد: 1,380 کندل؛ 350 Pivot؛ 43 Wave؛ `success=1`, `validationComplete=1`, `searchComplete=1`, `incomplete=0`.
+- شمارنده‌های همان Snapshot: `TOP_LEVEL_DISCOVERY requests=3,198,744`, `validationStarted=272,346`, `terminalAccepts=2,079,910`; `CHILD_HIERARCHY requests=4,851`. در Triangle path تعداد `SIDEWAYS_TRIANGLE_PROBE requests=1,469,291`، `terminalAccepts=1,420,161` و `parentSpanRejected=496,854` ثبت شد.
+- بررسی کد نشان داد درخواست‌های SIDEWAYS در عمق terminal از `ResolveSubRequest()` پیش از ساخت Cache key و پیش از کپی‌کردن origin metadata بازمی‌گردند؛ بنابراین فیلد متنی `role="SIDEWAYS_TRIANGLE_PROBE"` در مسیر عادی terminal مصرف نمی‌شود، اما assignment فعلی آن یک تخصیص heap برای هر درخواست پرتکرار ایجاد می‌کند. تنها مصرف پیش از بازگشت، trace اختیاری است.
+- اقدام محدود پیشنهادی: محاسبهٔ terminal بودن درخواست پیش از assignment و نگه‌داشتن role فقط برای درخواست non-terminal یا زمانی که trace فعال است. این کار نباید شمارنده، status، Histogram، resolver، validation، Candidate یا ترتیب جست‌وجو را تغییر دهد.
+- معیار پذیرش: Build/Ctest/Foundation/C ABI PASS؛ خروجی کامل Probe و تمام فیلدهای DATA/SNAPSHOT/validation/Root/Target/Trade/PROBE_COMPLETE byte-for-byte برابر با baseline M5/ATR/7d؛ Clean Apply روی استخراج تازه؛ زمان فقط به‌عنوان مشاهدهٔ جانبی گزارش شود، نه معیار جایگزین صحت.
+- هیچ تغییری در Anchor ordering، Elliott rules، Candidate caps، budget، Pivot، Root selection یا Trade eligibility در این Patch مجاز نیست.
