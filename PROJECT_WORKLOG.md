@@ -1645,3 +1645,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Real MT5 Broker XAUUSD/M5/ATR/7d run completed in 4.10s; full Probe output SHA-256=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`, identical to the accepted baseline/candidate output from the previous stage.
 - Baseline run confirms the existing accepted state before the next experiment. A first combined shell invocation exceeded its outer time limit during sequential test execution, but rerunning Foundation, ABI and Probe individually completed successfully; no incomplete output was used.
 - Candidate design under evaluation: per-evaluator iterative segment trees for range maximum(High)/minimum(Low), with direct scan retained for short legs. This is O(n) construction and O(log n) long-range query, avoids O(n log n) sparse-table memory, and treats NaN as a non-rejecting observation to preserve the original comparison semantics. The implementation is not yet applied.
+
+
+### نتیجهٔ آزمایش LegsConsistent و رد Segment Tree — 2026-12-20
+
+- Prototype آزمایشی برای High-Max/Low-Min iterative segment trees روی هر CEWCountEvaluator ساخته شد؛ مسیر مستقیم برای legهای حداکثر 32 bar حفظ شد و NaN به‌عنوان مشاهدهٔ non-rejecting نگاشت شد. آزمون‌های Foundation برای bounded path، NaN، high/low excursion و +infinity اضافه شدند و PASS شدند.
+- Release paired runs روی همان دادهٔ واقعی MT5 Broker XAUUSD/M5/ATR/7d، با خروجی دقیقاً یکسان:
+  - baseline اول 4.35s، candidate اول 6.89s؛
+  - candidate دوم 6.80s، baseline دوم 4.21s.
+  - هر چهار SHA-256 برابر `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+- کنترل M15/ALL/14d: baseline 0.73s، candidate 0.82s؛ SHA-256 هر دو `ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- نتیجه: با وجود exact-output، هزینهٔ ساخت درخت برای هر evaluator و query overhead باعث کندی قابل توجه شد. کل prototype و تست‌های موقت از درخت Candidate حذف شدند؛ هیچ‌یک وارد ZIP canonical نشدند. پس از حذف، Foundation و C ABI دوباره PASS و M5/ATR/7d=4.47s با همان SHA-256 baseline تأیید شد.
+- تصمیم بعدی: از بهینه‌سازی LegsConsistent صرف‌نظر می‌شود. تمرکز تحلیل به fingerprint interval pivot منتقل می‌شود؛ تابع فعلی برای هر cache miss کل Pivot Ledger را پیمایش می‌کند، درحالی‌که ledger اکنون index زمانی جانبی دارد. راهکار احتمالی باید ترتیب vector اصلی را در hash fingerprint دقیقاً حفظ کند؛ هر تغییر با exact-output و benchmark واقعی سنجیده می‌شود.
