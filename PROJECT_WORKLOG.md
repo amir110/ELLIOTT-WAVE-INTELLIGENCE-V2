@@ -1685,3 +1685,22 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Pivot side-index سهم MergeSwingLedger را از 6.46% در پروفایل قبل به 4.35% رسانده و هزینهٔ FindIndexTimeSide اکنون در hash lookup دیده می‌شود؛ اعداد دو پروفایل با شرایط instrumentation مشابه‌اند ولی فقط به‌عنوان راهنمای اولویت استفاده می‌شوند.
 - فرضیهٔ مرحلهٔ بعد: `CEWCountEvaluator::V(index)` بارها `Ln(swing.price)` را برای Swingهای تغییرناپذیر همان جست‌وجو تکرار می‌کند. ساخت یک آرایهٔ oriented-value در constructor باید تعداد logها را از ده‌ها میلیون به تعداد Swingهای ساخته‌شده کاهش دهد. باید هزینهٔ ساخت آرایه و تعداد evaluatorها در benchmark لحاظ شود.
 - Candidate بعدی فقط این cache محلی را بررسی می‌کند؛ مقدار `V`، جهت، log-mode، invalid-index behavior و تمام ترتیب جست‌وجو باید دقیقاً حفظ شوند. هیچ rule، budget یا candidate policy تغییر نخواهد کرد.
+
+
+### نتیجهٔ Oriented Swing Value cache — پذیرش محدود و تحویل Library Version 26 — 2026-12-20
+
+- `CEWCountEvaluator` اکنون مقدار `direction * EWLn(price, useLog)` هر Swing را یک‌بار در constructor محاسبه می‌کند. تا 32 مقدار در آرایهٔ inline و مقادیر بیشتر در overflow vector ذخیره می‌شوند؛ `V(index)` برای index نامعتبر همچنان صفر می‌دهد. قواعد Elliott، ترتیب جست‌وجو، score/quality، validation، budget و ABI تغییر نکرده‌اند.
+- تست‌های جدید invalid-index و log-mode/direction اضافه شدند؛ Foundation PASS، C ABI PASS و CTest real-market (Dukascopy) 1/1 PASS.
+- gprof قبل از cache: `V()` با 68,852,855 فراخوانی، 9.18% self time؛ پس از cache: همان تعداد فراخوانی، 2.55% self time. زمان profiler instrumented benchmark تلقی نمی‌شود.
+- پنج جفت Release روی MT5 Broker XAUUSD/M5/ALL/7d، 1,380 کندل واقعی، خروجی byte-for-byte برابر:
+  - Baseline: 6.81, 5.83, 5.66, 6.77, 6.16s
+  - Candidate: 5.66, 5.63, 5.89, 6.49, 5.66s
+  - میانگین Baseline=6.246s، Candidate=5.866s؛ بهبود میانگین 6.08% و چهار جفت از پنج جفت سریع‌تر. SHA-256 همهٔ خروجی‌ها `ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`.
+- کنترل M5/ATR/7d: baseline 3.69/3.88s، candidate 3.86/3.79s؛ سود قابل اتکا مشاهده نشد. خروجی برابر، SHA=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+- کنترل M15/ALL/14d: baseline 0.62s، candidate 0.59s؛ بهبود کوچک و غیرقطعی. خروجی برابر، SHA=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- Clean Apply از ZIP Version 25 روی extraction تازه با dry-run و apply موفق؛ Clean Release Build GCC 14.2، CTest 1/1، Foundation و C ABI همگی PASS. Clean Apply Probeها: M5/ALL/7d=6.00s، M5/ATR/7d=3.76s، M15/ALL/14d=0.67s؛ SHAها با baseline دقیقاً برابر. در M5/ALL این پنجره success=5/searchComplete=5/incomplete=0 بود، اما Target/Trade قابل اجرا تولید نشد.
+- ZIP canonical با همان نام و root داخلی ثابت ساخته شد: size=655,391 bytes، ZIP integrity PASS، SHA-256=`bd1c247ed584929bada586d2adeede4c1367fdceda4f68fde06a455c16577893`. در همان Library file ID canonical جایگزین شد و Version از 25 به **26** ارتقا یافت.
+- گزارش فارسی در `/ElliottWave Project/COUNT_EVALUATOR_ORIENTED_VALUE_CACHE_20261220_FA.md` و Evidence ZIP در `/ElliottWave Project/Pivot_Value_Cache_Evidence_20261220.zip` ذخیره شدند؛ Evidence SHA-256=`efdb4559fa7fbce3a2ef5452091cf31eaa0d8652ad9da7bd6e27e556ab0676ec`.
+- تغییر فقط به‌عنوان بهینه‌سازی workload محدود M5/ALL پذیرفته شده است؛ هیچ ادعای تسریع عمومی همهٔ روش‌ها/تایم‌فریم‌ها نداریم. آزمایش Segment Tree برای LegsConsistent و ordered interval fingerprint index پیش‌تر با exact-output اما بدون سود پایدار رد شدند و در بسته نیستند.
+- M5/ATR/14d از محدودیت زمانی محیط عبور کرد و INCOMPLETE ماند؛ از آن نتیجه‌ای استخراج نشده است. Windows x64 DLL، MetaEditor compile و live MT5 هنوز در این محیط تأیید نشده‌اند. Full-history sweep دوساله همچنان INCOMPLETE است.
+- گام بعد: بررسی محدودیت و هزینهٔ `CEWPivotLedger::FindIndexTimeSide` و `EWFib_Pick/EWFib_Dev` با حفظ کامل ترتیب و خروجی؛ پیش از هر تغییر جدید، همین نسخهٔ 26 مرجع خواهد بود.
