@@ -1522,3 +1522,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: Lazy SwingKey Formatting با خروجی دقیقاً یکسان و بهبود تکرارپذیر در M5/ATR، M5/LEGACY و M15/ALL تأیید و به Candidate محلی اضافه شد. Candidate کل stack از نظر Clean Apply/Build/Test و چهار فایل تغییرکرده قابل تحویل است؛ هنوز به source tree مخزن، Library یا نسخهٔ رسمی authoritative ادغام نشده است.
 - هیچ Parity، Smoke Test، MT5 run، MetaEditor compile یا DLL تولیدی انجام نشد. Full-history sweep دوساله و روش‌های M5 در همهٔ پنجره‌ها هنوز کامل نشده‌اند؛ صفر Target/Trade مشاهده‌شده در این Benchmarkها به کل تاریخچه تعمیم داده نمی‌شود.
 - گام بعد: ادامهٔ پروفایل Top-Level Anchor/Count enumeration و هزینهٔ ساخت Count/sideways parent candidates؛ با حفظ تمام Candidateها و prechecks معتبر. در صورت یافتن محاسبهٔ قطعی تکراری، فقط همان بخش خالص Cache/guard شود و هر Candidate باید exact-output روی دادهٔ واقعی قبل/بعد را پاس کند.
+
+
+## 2026-12-20 — آغاز مرحلهٔ پروفایل Anchor/Count/Triangle (ثبت پیش از اقدام)
+
+- Worklog کامل پیش از ادامه از GitHub/main خوانده شد؛ Blob فعلی: `458559b0aca86cc8e43fd04ba40e592bbb1b115e`. آخرین مرحلهٔ ثبت‌شده، Candidate محلی شامل Root Status V2 + Terminal Fast Path + ATR Sub-Swing Cache + Numeric Terminal Signature + Lazy SwingKey Formatting است.
+- وضعیت مرجع حفظ می‌شود: ZIP رسمی Library Version 23 همچنان authoritative است؛ Candidate مورخ 2026-12-19 با SHA-256=`3bc3655142ef86b300b0958f21f7cf6ed0d9460a8c531932d143385a05292560` فقط نسخهٔ محلی نامزد است و نباید با نسخهٔ رسمی اشتباه گرفته شود.
+- برنامهٔ این مرحله: استخراج و بازبینی کد Candidate و شواهد واقعی MT5 Broker XAUUSD؛ تفکیک هزینهٔ تولید Anchor، ساخت Count و precheckهای Triangle در مسیر Top-Level Discovery؛ شناسایی فقط محاسبات خالص و قطعیِ تکراری که مستقل از Pivot revision، policy و budget باشند.
+- قیود: هیچ Candidate معتبر حذف نمی‌شود؛ هیچ search cap یا validation/trade rule تغییر نمی‌کند؛ هیچ synthetic data، gap-fill یا resampling استفاده نمی‌شود؛ هر تغییر احتمالی باید exact-output روی دادهٔ واقعی قبل/بعد، Clean Apply، Clean Build و تست‌های C++ را پاس کند. Parity/Smoke/MetaEditor/MT5 کاربر درخواست نخواهد شد مگر نیاز واقعی و مستدل پدید آید.
+- این ثبت صرفاً برنامهٔ اقدام است؛ هنوز تغییر کد، ادغام Candidate در ZIP رسمی یا تغییر Library انجام نشده است.
