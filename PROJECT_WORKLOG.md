@@ -1549,3 +1549,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اقدام محدود پیشنهادی: محاسبهٔ terminal بودن درخواست پیش از assignment و نگه‌داشتن role فقط برای درخواست non-terminal یا زمانی که trace فعال است. این کار نباید شمارنده، status، Histogram، resolver، validation، Candidate یا ترتیب جست‌وجو را تغییر دهد.
 - معیار پذیرش: Build/Ctest/Foundation/C ABI PASS؛ خروجی کامل Probe و تمام فیلدهای DATA/SNAPSHOT/validation/Root/Target/Trade/PROBE_COMPLETE byte-for-byte برابر با baseline M5/ATR/7d؛ Clean Apply روی استخراج تازه؛ زمان فقط به‌عنوان مشاهدهٔ جانبی گزارش شود، نه معیار جایگزین صحت.
 - هیچ تغییری در Anchor ordering، Elliott rules، Candidate caps، budget، Pivot، Root selection یا Trade eligibility در این Patch مجاز نیست.
+
+
+### نتیجهٔ Patch آزمایشی Role guard و تصمیم ادامه — 2026-12-20
+
+- برای جلوگیری از heap allocation در درخواست terminal، assignment رشتهٔ `SIDEWAYS_TRIANGLE_PROBE` فقط برای non-terminal یا trace-enabled نگه داشته شد.
+- Build مجدد و CTest=1/1، Foundation و C ABI همگی PASS شدند.
+- مقایسهٔ M5/ATR/7d با همان 1,380 کندل واقعی: stdout baseline و candidate byte-for-byte برابر، SHA-256 هر دو `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`. زمان baseline=4.39s و candidate=4.49s؛ این اختلاف در حد نویز/عدم بهبود است و این Patch به‌تنهایی ارزش پذیرش عملکردی ندارد.
+- تصمیم: Role guard به‌عنوان بهینه‌سازی مستقل رد می‌شود و در Candidate نهایی باقی نخواهد ماند. برای ادامه، به‌جای این guard سطحی، مسیر terminal-depth خام Triangle فقط وقتی از نظر قرارداد دقیقاً معادل early-return موجود است بررسی می‌شود؛ MDF degree-only terminal باید همچنان از مسیر اصلی cache عبور کند.
