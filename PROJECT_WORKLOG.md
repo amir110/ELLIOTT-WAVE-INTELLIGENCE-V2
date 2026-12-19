@@ -1531,3 +1531,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - برنامهٔ این مرحله: استخراج و بازبینی کد Candidate و شواهد واقعی MT5 Broker XAUUSD؛ تفکیک هزینهٔ تولید Anchor، ساخت Count و precheckهای Triangle در مسیر Top-Level Discovery؛ شناسایی فقط محاسبات خالص و قطعیِ تکراری که مستقل از Pivot revision، policy و budget باشند.
 - قیود: هیچ Candidate معتبر حذف نمی‌شود؛ هیچ search cap یا validation/trade rule تغییر نمی‌کند؛ هیچ synthetic data، gap-fill یا resampling استفاده نمی‌شود؛ هر تغییر احتمالی باید exact-output روی دادهٔ واقعی قبل/بعد، Clean Apply، Clean Build و تست‌های C++ را پاس کند. Parity/Smoke/MetaEditor/MT5 کاربر درخواست نخواهد شد مگر نیاز واقعی و مستدل پدید آید.
 - این ثبت صرفاً برنامهٔ اقدام است؛ هنوز تغییر کد، ادغام Candidate در ZIP رسمی یا تغییر Library انجام نشده است.
+
+
+### تکمیل ثبت اجرای اولیهٔ پروفایل — 2026-12-20
+
+- Candidate ZIP محلی با SHA-256=`3bc3655142ef86b300b0958f21f7cf6ed0d9460a8c531932d143385a05292560` استخراج و ساخت Release با GCC 14.2 و `-O3 -DNDEBUG` انجام شد.
+- اهداف `ew_target_coverage_probe`, `ew_legacy_real_market_tests`, `ew_v17014_foundation_tests` و `ew_analysis_abi_tests` با موفقیت Build شدند؛ CTest=1/1، Foundation و C ABI هر سه PASS.
+- اجرای M5/ATR/14d روی دادهٔ واقعی بروکر از Evidence مورخ 2026-12-19 از محدودیت زمانی محیط عبور کرد و Log کامل تولید نشد؛ این اجرا INCOMPLETE است و برای هیچ ادعای عملکرد یا خروجی استفاده نمی‌شود.
+- گام ادامه: اجرای پنجرهٔ کوتاه‌تر M5/ATR/7d از همان CSV واقعی و تحلیل شمارنده‌های Top-Level/Triangle؛ سپس بررسی مستقل پیچیدگی و آزمون‌های حفظ ترتیب Anchor در `EWBuildAnchorCandidateIndices`. هیچ کد تولیدی در این گام تغییر نکرده است.
