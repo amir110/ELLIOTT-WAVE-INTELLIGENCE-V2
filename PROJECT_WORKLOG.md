@@ -1778,3 +1778,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اجرای M5/MDF/14d از سقف زمانی محیط عبور کرد و هیچ Log کامل تولید نشد؛ این اجرا INCOMPLETE است و هیچ نتیجهٔ ساختاری/عملکردی از آن گرفته نمی‌شود. به‌دلیل همین هزینه، اجرای M15/MDF/14d در همان batch آغاز نشد.
 - MDF در M5/ALL/7d قبلاً در همان Suite واقعی تکمیل شده بود: 85 completed، 38 validated، 48 provisional؛ Root منتخب 17 completed و 3 validated. این اعداد با LEGACY/14d قابل مقایسهٔ مستقیم نیستند چون روش و پنجره متفاوت‌اند.
 - نتیجه: LEGACY در 14d نسبت به پنجرهٔ 7d Root بسیار کامل‌تری ساخته، ولی هنوز setup معاملاتی واجد شرایط وجود ندارد. MDF روی 14d در محیط فعلی بیش از حد پرهزینه و ناتمام ماند؛ برای نتیجهٔ معتبر بهینه‌سازی یا اجرای محیطی سریع‌تر/دادهٔ بیشتر لازم است. هیچ کد تولیدی در این مقایسه تغییر نکرد.
+
+
+### ممیزی Metadata داده‌های واقعی MT5 و اصلاح شواهد — 2026-12-20
+
+- بررسی CSVهای موجود نشان داد فیلد `monthly_row_counts` در metadata همراه با CSV واقعی تطبیق ندارد؛ شمارش‌های آن متعلق به یک Export بزرگ‌تر/قدیمی‌تر است، درحالی‌که CSVهای موجود فقط 7/14 روز داده دارند:
+  - M5/7d: rows=1,380 در برابر monthly sum=139,357؛ مقدار صحیح CSV: `2026.12.01:1380`.
+  - M5/14d: rows=2,759 در برابر monthly sum=139,357؛ مقدار صحیح CSV: `2026.12.01:2759`.
+  - M15/14d: rows=921 در برابر monthly sum=46,504؛ مقدار صحیح CSV: `2026.12.01:921`.
+- CSVها، تعداد ردیف‌ها و بازهٔ first/last با metadata rows و timestampهای همراه سازگارند؛ فقط monthly_row_counts ناسازگار بود. فایل‌های اصلی بدون تغییر حفظ شدند و metadata تصحیح‌شده با محاسبهٔ ماهانه از روی CSV ساخته شد.
+- اجرای مجدد M5/LEGACY/14d با metadata تصحیح‌شده، خروجی byte-for-byte با baseline قبلی برابر بود؛ SHA-256=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`. Probe از monthly_row_counts در محاسبه استفاده نمی‌کند.
+- گزارش فارسی در `/ElliottWave Project/BROKER_METADATA_AUDIT_20261220_FA.md` و Evidence ZIP در `/ElliottWave Project/Broker_Metadata_Audit_Evidence_20261220.zip` ذخیره شدند؛ Evidence SHA-256=`e8232dd464c49e95925be8f87a089f02c55dad47841815afe28049be31a346b0`. دو metadata تصحیح‌شدهٔ M5 نیز جداگانه در Library ثبت شدند؛ metadata M15 داخل Evidence ZIP موجود است.
+- این کشف تأکید می‌کند که هیچ CSV دوساله‌ای در Evidence فعلی وجود ندارد؛ وجود شمارش ماهانهٔ 2025–2026 در metadata قبلی نباید به‌عنوان دادهٔ دوساله تلقی شود. Full-history broker export همچنان لازم است و تا دریافت آن، ادعای پوشش دوساله نداریم.
