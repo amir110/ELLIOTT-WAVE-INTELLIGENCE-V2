@@ -1657,3 +1657,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - کنترل M15/ALL/14d: baseline 0.73s، candidate 0.82s؛ SHA-256 هر دو `ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
 - نتیجه: با وجود exact-output، هزینهٔ ساخت درخت برای هر evaluator و query overhead باعث کندی قابل توجه شد. کل prototype و تست‌های موقت از درخت Candidate حذف شدند؛ هیچ‌یک وارد ZIP canonical نشدند. پس از حذف، Foundation و C ABI دوباره PASS و M5/ATR/7d=4.47s با همان SHA-256 baseline تأیید شد.
 - تصمیم بعدی: از بهینه‌سازی LegsConsistent صرف‌نظر می‌شود. تمرکز تحلیل به fingerprint interval pivot منتقل می‌شود؛ تابع فعلی برای هر cache miss کل Pivot Ledger را پیمایش می‌کند، درحالی‌که ledger اکنون index زمانی جانبی دارد. راهکار احتمالی باید ترتیب vector اصلی را در hash fingerprint دقیقاً حفظ کند؛ هر تغییر با exact-output و benchmark واقعی سنجیده می‌شود.
+
+
+### نتیجهٔ Interval Pivot Fingerprint index و تصمیم رد — 2026-12-20
+
+- یک ordered companion index بر پایهٔ `std::map<datetime, {lowIndex, highIndex}>` به Pivot Ledger اضافه شد؛ unordered side-index موجود برای lookup مستقیم حفظ شد. `AppendIndicesInTimeRange` نتایج بازه را جمع و بر اساس vector index مرتب می‌کرد تا hash fingerprint دقیقاً ترتیب تاریخیِ insertion را حفظ کند. تست‌های out-of-order insert، same-time high/low، inclusive bounds و prune اضافه شدند.
+- Foundation PASS شد. Release exact-output با دادهٔ واقعی:
+  - M5/ATR/7d: baseline 4.21s و 3.66s؛ candidate 4.08s و 3.80s؛ هر چهار SHA برابر `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+  - M5/ALL/7d: baseline 6.17s، candidate 6.58s؛ SHA برابر `ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`.
+  - M5/LEGACY/14d: baseline 0.52s، candidate 0.45s؛ SHA برابر `c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`.
+  - M15/ALL/14d: baseline 0.67s، candidate 0.65s؛ SHA برابر `ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- نتیجه: نوسان‌ها یکنواخت نیستند؛ در M5/ALL کندتر و در M5/ATR/M15 تفاوت کوچک و غیرقابل اتکا است. با وجود حفظ دقیق fingerprint و خروجی، ordered index سود عملکردی ثابت نشان نداد و به‌عنوان بهینه‌سازی رد می‌شود. تمام تغییرات ordered index از Candidate حذف خواهند شد؛ نسخهٔ canonical دست‌نخورده می‌ماند.
+- مسیر بعدی: gprof تازه روی نسخهٔ فعلی پس از Side Index، با همان M5/ATR/7d، برای یافتن گلوگاه جدید به‌جای ادامهٔ حدس و تغییرات کم‌اثر.
