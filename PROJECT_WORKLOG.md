@@ -1838,3 +1838,10 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تلاش gprof روی M5/LEGACY/120d به‌علت سربار instrumentation از 300s عبور کرد؛ این زمان instrumented و incomplete است و برای benchmark استفاده نمی‌شود. Release همان 120d را در 11.17s تکمیل می‌کند.
 - اولویت بعدی: بررسی memoization دقیق `ResolveCachePivotFingerprint(fromTime,toTime,ledgerRevision)`. Revision در هر تغییر Pivot افزایش می‌یابد؛ بنابراین cache فقط در همان revision معتبر است و با تغییر revision باید پاک شود. هدف حذف اسکن‌های تکراری Ledger در یک revision است، بدون تغییر ترتیب hash، محتوا، key یا رفتار cache اصلی. ابتدا باید hit-rate و تعداد intervalهای یکتا اندازه‌گیری شود؛ اگر سود خالص و exact-output اثبات نشد، رد خواهد شد.
 - `ImpulseFromW1` و `LegsConsistent` نیز به‌عنوان گلوگاه‌های بعدی ثبت شدند، اما تا روشن‌شدن اثر fingerprint scan تغییری در آن‌ها انجام نمی‌شود.
+
+
+### بازبینی فرضیهٔ Fingerprint memoization — 2026-12-20
+
+- پیش از اعمال Patch، کد Version 26 بررسی شد و مشخص شد memoization دقیق `ResolveCachePivotFingerprint` از قبل وجود دارد: کلید بازهٔ `(first,last)`، invalidation بر اساس `pivotLedger_.Revision()` و پاک‌سازی در هر revision change. بنابراین ایدهٔ cache جدید تکراری بود و اعمال نخواهد شد.
+- gprof 14d نشان می‌دهد تابع 199,996 بار فراخوانی می‌شود و 10.81% self time دارد؛ این عدد شامل lookup در `std::map`، محاسبهٔ fingerprint در cache miss و هزینهٔ کل تابع است، نه 200k full scans.
+- مسیر جایگزین محدود برای آزمون: حفظ همان memoization و revision invalidation، اما جایگزینی `std::map<pair<int,int>,int>` با `std::unordered_map<uint64_t,int>` و encode دقیق دو index در 64 بیت. هیچ hash content، interval، invalidation یا ترتیب خروجی تغییر نمی‌کند. اگر سود خالص پایدار نباشد، رد خواهد شد.
