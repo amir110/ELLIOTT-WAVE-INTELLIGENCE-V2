@@ -1637,3 +1637,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - gprof baseline قبلی `CEWCountEvaluator::LegsConsistent` را با 1,897,341 فراخوانی و 11.90% self time نشان داده بود. پیاده‌سازی فعلی برای هر leg، OHLC تمام barهای بین دو endpoint را پیمایش می‌کند؛ این تابع پیش از validation در `CEWCountOfferer::Offer` اجرا می‌شود و در مسیر پرتکرار قرار دارد.
 - فرضیهٔ بررسی: ساخت index بازه‌ای برای High/Low در طول عمر `CEWCountEvaluator` می‌تواند بررسی بازهٔ هر leg را از O(length) به O(1) تبدیل کند. بااین‌حال evaluator در چند محل ساخته می‌شود؛ هزینهٔ ساخت index، حافظه، و رفتار دقیق در ورودی‌های نامتناهی/NaN باید قبل از پذیرش اندازه‌گیری و کنترل شود.
 - هیچ تغییری در کد هنوز اعمال نشده است. ابتدا baseline Release از همین ZIP و دادهٔ واقعی بازاجرا می‌شود؛ سپس فقط یک prototype محدود با exact comparison و آزمون‌های edge-case بررسی خواهد شد. اگر هزینهٔ ساخت index سود خالص ندهد یا هر خروجی تغییر کند، Patch رد می‌شود.
+
+
+### Baseline Release measurement before LegsConsistent experiment — 2026-12-20
+
+- ZIP Version 25 was extracted and built with GCC Release `-O3 -DNDEBUG`; `ew_v17014_foundation_tests` and `ew_analysis_abi_tests` both PASS.
+- Real MT5 Broker XAUUSD/M5/ATR/7d run completed in 4.10s; full Probe output SHA-256=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`, identical to the accepted baseline/candidate output from the previous stage.
+- Baseline run confirms the existing accepted state before the next experiment. A first combined shell invocation exceeded its outer time limit during sequential test execution, but rerunning Foundation, ABI and Probe individually completed successfully; no incomplete output was used.
+- Candidate design under evaluation: per-evaluator iterative segment trees for range maximum(High)/minimum(Low), with direct scan retained for short legs. This is O(n) construction and O(log n) long-range query, avoids O(n log n) sparse-table memory, and treats NaN as a non-rejecting observation to preserve the original comparison semantics. The implementation is not yet applied.
