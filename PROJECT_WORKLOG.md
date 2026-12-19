@@ -1857,3 +1857,20 @@ This section consolidates the project's standing purpose, architecture, constrai
   - M15/ALL/14d: baseline 0.69s، candidate 0.68s؛ SHA هر دو=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
 - نتیجه: هیچ بهبود end-to-end پایدار وجود ندارد و در M5/ALL کندتر است؛ تغییر unordered cache رد می‌شود و در بستهٔ canonical وارد نخواهد شد. Version 26 مرجع باقی می‌ماند.
 - گلوگاه بعدی از پروفایل اختصاصی LEGACY، `LegsConsistent` با 13.51% و 232,816 فراخوانی است. آزمایش قبلی Segment Tree به‌دلیل ساخت index جداگانه در هر Evaluator کند شد؛ فرضیهٔ تازه فقط بررسی index مشترکِ یک‌بارساخته‌شده در طول یک Analyze است تا هزینهٔ ساخت تکراری حذف شود. ابتدا تعداد Evaluatorها و هزینهٔ کل OHLC range scans باید اندازه‌گیری شود.
+
+
+### نتیجهٔ Shared OHLC Range Index و بستهٔ Candidate Version 27 — 2026-12-20
+
+- پروفایل اختصاصی M5/LEGACY/14d، `LegsConsistent` را با 232,816 فراخوانی و 13.51% self time مشخص کرد. Segment Tree قبلی به‌دلیل ساخت در هر Evaluator رد شده بود؛ Candidate جدید `CEWRangeExtremaIndex` را فقط یک بار پس از NormalizeMarketData در هر `Analyze()` می‌سازد و بین تمام Evaluatorهای همان Analysis به اشتراک می‌گذارد. برای legهای حداکثر 32 bar، direct scan حفظ شده است.
+- Foundation coverage برای range extrema inclusive، bounded path، NaN، high/low excursion و Clear اضافه شد؛ Foundation PASS، C ABI PASS و CTest real-market 1/1 PASS.
+- Full-History واقعی MT5 Broker XAUUSD/M5/Range، 139,357 bars و 21 snapshots:
+  - Baseline: 8.88/8.97/9.01s (میانگین 8.953s)
+  - Candidate: 7.53/7.61/7.31s (میانگین 7.483s)
+  - بهبود میانگین 16.4%؛ هر 21 snapshot success/searchComplete و incomplete=0؛ خروجی byte-for-byte برابر، SHA=`b72853b6b91574e8620d68fe6a851b4b2781d0e6c95aeccb6a079e34ee596424`.
+- Full-History MT5 Broker XAUUSD/M15/Range، 46,504 bars و 21 snapshots: Baseline=3.20s، Candidate=2.82s، Clean Apply=2.71s؛ Clean Apply حدود 15.3% سریع‌تر؛ SHA همه برابر=`1d467521df9224df30aa6693801a41e0045de40bf05b499540b533be15d44561`. در هر سه اجرا 4 target snapshots/15 target records و 3 tradeAvailable/3 tradeValid snapshots ثبت شد. سه ستاپ تاریخی معتبر: Triangle-E pending، W2→W3 pending و W2→W3 active/entry reached؛ Root prerequisites در هر سه validated بودند. هیچ PnL یا profitability claim انجام نشده است.
+- کنترل M5 Full Range: یک Snapshot tradeAvailable اما tradeValid=0 به‌علت entryAlreadyPassed=1 و TP1 reached؛ هیچ ستاپ معتبر/قابل ورود صادر نشد.
+- کنترل M15/LEGACY full-history final-only: Baseline=19.01s و Clean Apply=18.92s؛ SHA برابر=`1eb9b893bfbc3c8ea308a25b1e812c744bea7901a3acb1a385e8ed45dd0f8a41`. M15/ALL/14d تفاوتی نداشت؛ M5/LEGACY/14d سود پایدار نشان نداد. بنابراین ادعای تسریع به Range Fraction با legهای بلند روی full history محدود است.
+- Clean Apply از ZIP canonical Version 26 روی extraction تازه با dry-run/apply بدون conflict؛ پنج فایل تغییرکرده پس از Apply با Candidate برابر. Clean Release Build GCC 14.2 شامل `ew_v17014_domain`, `ElliottWaveCore`, Probe، Foundation، ABI و Real-Market targets؛ Foundation/C ABI/CTest همگی PASS. Clean Apply Full-History M5/Range و M15/Range SHA و شمارنده‌های Baseline را دقیقاً حفظ کرد.
+- گزارش فارسی در `docs/SHARED_OHLC_RANGE_INDEX_20261220_FA.md` و Evidence ZIP با SHA=`47782cf76761243c3174dd4532c20909d01c1853261cec5059b52c0e69761c5a` آماده شد.
+- ZIP canonical با نام و root داخلی ثابت ساخته شد: size=660,399 bytes، ZIP integrity PASS، SHA-256=`aee0c54e29e45543878786f1819c437770c222ab2736dd709da9481e1318930d`. Candidate آمادهٔ جایگزینی Library Version 26 است؛ تا تأیید upload، Version 26 همچنان نسخهٔ رسمی باقی می‌ماند.
+- Full-history M5/LEGACY، M15/MDF و M5/SMC همچنان از 300s محیط عبور می‌کنند و INCOMPLETE هستند؛ این روش‌ها PASS اعلام نشده‌اند. Windows x64 DLL، MetaEditor و live MT5 نیز تأیید نشده‌اند.
