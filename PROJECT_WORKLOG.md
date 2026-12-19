@@ -1598,3 +1598,14 @@ This section consolidates the project's standing purpose, architecture, constrai
   - هر جفت Log SHA-256 یکسان داشت: M5/ATR/7d=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`; M5/ALL/7d=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`; M5/LEGACY/14d=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`; M15/ALL/14d=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`. تمام diffها صفر خط بودند.
 - این بهینه‌سازی از نظر exact-output و سرعت M5 تأیید اولیه می‌شود؛ اختلاف M15 نشان می‌دهد سود را باید به بارهای M5/lookup-heavy محدود گزارش کرد.
 - گام بعد پیش از هر ادغام: بررسی exception safety و invariants ایندکس، Clean Apply patch روی استخراج تازه از ZIP رسمی Version 23، Clean Build/CTest/Foundation/C ABI و تکرار M5/ATR/7d + M15/ALL/14d. تا پایان این gate، Candidate فقط scratch است و Library/ZIP رسمی تغییر نمی‌کند.
+
+
+### Clean Apply و Clean Build از Library Version 23 — PASS
+
+- ZIP رسمی Version 23 با همان نام اصلی از Library materialize شد و `full_candidate_stack_from_official_v23.patch` ابتدا با dry-run و سپس بدون conflict اعمال شد.
+- Patch مستقل Pivot Ledger side-index نیز روی همان استخراج تازه با dry-run و apply موفق اعمال شد. سه فایل ledger/header/tests پس از apply با Candidate نهایی byte-for-byte برابر بودند.
+- Clean Release Build با GCC 14.2 و `-O3 -DNDEBUG`: اهداف `ew_target_coverage_probe`, `ew_legacy_real_market_tests`, `ew_v17014_foundation_tests`, `ew_analysis_abi_tests` همگی Build شدند؛ CTest=1/1، Foundation و C ABI PASS.
+- Clean Apply M5/ATR/7d: 3.84s و SHA-256=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`؛ با Baseline و Candidate برابر.
+- Clean Apply M15/ALL/14d: 0.66s و SHA-256=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`؛ با Baseline و Candidate برابر.
+- این Clean Apply ثابت می‌کند Patch stack از نسخهٔ رسمی Version 23 قابل بازتولید است؛ هنوز ZIP جدید ساخته یا در Library جایگزین نشده است.
+- گام بعد: gprof تأییدی روی Candidate indexدار برای بررسی جابه‌جایی گلوگاه؛ سپس گزارش فارسی/evidence، ساخت ZIP با همان نام و root ثابت، کنترل محتوا/هش و در نهایت جایگزینی canonical Library فقط پس از همهٔ کنترل‌ها.
