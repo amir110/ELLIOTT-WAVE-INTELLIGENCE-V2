@@ -1395,3 +1395,50 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تصمیم: ATR Sub-Swing Cache در دو پنجرهٔ پاک 7d/14d خروجی را دقیقاً حفظ کرده و در جفت 14d معکوس کاهش زمان 14.55% نشان داده است؛ به‌عنوان یک performance candidate محلی پذیرفته می‌شود، اما هنوز به GitHub/main، canonical ZIP یا Library ادغام نشده است. Full-history sweep دوساله و تمام روش‌ها نیز تکمیل نشده‌اند؛ صفر Target/Trade مربوط به همین دو Snapshot M5/ATR است و به کل تاریخچه تعمیم داده نمی‌شود.
 - هیچ Parity، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی انجام نشد. source_reference/ و قواعد Elliott، Search caps، Candidate eligibility و Trade policy دست‌نخورده‌اند.
 - گام بعد: بازطراحی/بهینه‌سازی histogram مربوط به Terminal Accept. در 14d حدود 61.44 میلیون terminal accepts ثبت شده؛ مسیر فعلی برای هرکدام `ostringstream` و `map<string,int>` را برای Signature histogram اجرا می‌کند. ابتدا کلید Signature را به ساختار عددی ثابت تبدیل می‌کنیم، ولی فرمت خروجی و ترتیب Histogram و تمام counters باید دقیقاً حفظ شوند. Cache کردن نتیجهٔ Triangle/Resolver فعلاً پذیرفته نیست چون آن مسیر می‌تواند به Pivot ledger revision، Policy و budget وابسته باشد.
+
+
+## 2026-12-19 — Terminal Accept Signature عددی؛ دو جفت M5/ATR و کنترل پنج‌روشی M15 با خروجی دقیقاً برابر
+
+- پیش از این مرحله، Worklog کامل از GitHub/main خوانده شد: Blob `1ae893cc1c1ab1525fe83968b29f275842205e7c`، 1398 خط. ادامه از مرحلهٔ ثبت‌شدهٔ بهینه‌سازی Histogram مربوط به Terminal Accept انجام شد.
+- Baseline آزمایش: بستهٔ محلی Root Status V2 + Terminal Fast Path + ATR SubSwing Cache؛ Candidate فقط representation کلید Histogram را تغییر می‌دهد. بنابراین Terminal Fast Path و ATR Cache در هر دو باینری یکسان‌اند و متغیر مورد آزمایش فقط String Signature در برابر Numeric Signature است.
+- مسیر قبلی:
+  - `TerminalAcceptSignatureKey()` با `std::ostringstream` برای هر terminalAccept رشته می‌ساخت؛ `std::map<std::string,int>` آن را جست‌وجو می‌کرد.
+  - حتی پس از پرشدن سقف 64 امضای یکتا، تولید رشته و lookup برای درخواست‌های بعدی انجام می‌شد و سپس overflow افزایش می‌یافت.
+- Candidate:
+  - کلید ثابت `SEWTerminalAcceptSignatureKey` شامل `validationPhase`, `intervalBucket`, `up`, `modeMask`, `patternMask`, `recursionDepth`, `fractalDegree` ساخته شد.
+  - `std::unordered_map<SEWTerminalAcceptSignatureKey,int,Hash>` جایگزین map متنی شد.
+  - تنها در پایان، حداکثر 64 کلید ذخیره‌شده به همان متن قبلی فرمت و lexicographically مرتب می‌شوند؛ در نتیجه رشته و ترتیب نهایی Histogram دقیقاً حفظ می‌شود.
+  - سقف 64، overflow count، شمارنده‌های Phase و تمام Resolver/Policy/Validation/Budget decisions بدون تغییر هستند. هیچ Candidate، Count، Triangle result، Pivot result یا Trade result cache نشده است.
+- Build/Test Candidate:
+  - GCC 14.2، CMake Release، `-O3 -DNDEBUG`.
+  - `ew_target_coverage_probe`, `ew_legacy_real_market_tests`, `ew_v17014_foundation_tests` ساخته شدند.
+  - CTest=1/1 PASS؛ Foundation tests PASS؛ `ew_analysis_abi_tests` نیز با پیام `All C ABI analysis tests passed` موفق شد.
+- مقایسه‌های واقعی XAUUSD بروکر:
+  1. M5/ATR/14d، جفت اول:
+     - String key=283.10s؛ Numeric key=223.72s؛ کاهش زمان=21.0%.
+     - هر دو 2,759 bars در ورودی، 662 Pivot، 43 Wave؛ `PROBE_COMPLETE`.
+  2. M5/ATR/14d، تکرار با ترتیب معکوس:
+     - Numeric key=225.24s؛ String key=281.52s؛ کاهش زمان=20.0%.
+     - هر دو exit=0 و `PROBE_COMPLETE`.
+     - SHA-256 هر چهار Log در دو جفت یکسان است: `f79dfcbf169b94a82a4c0a05cc327bdd1ae150cff754ca2c6d74a6a99a11893b`; diff=0 خط. هیچ تفاوتی در DATA, SNAPSHOT, validationSummary, Root status, Target, Trade, Histogram یا PROBE_COMPLETE وجود ندارد.
+  3. M5/ATR/7d:
+     - String key=12.36s؛ Numeric key=12.35s؛ از نظر زمان عملاً یکسان.
+     - SHA-256 هر دو `58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`؛ diff=0.
+  4. M15/ALL/30d، هر پنج روش:
+     - ورودی 1,999 کندل واقعی، از 2026-11-18 13:15 تا 2026-12-18 13:15، 22 extended gaps و بزرگ‌ترین gap برابر 189,000 ثانیه؛ هیچ gap-fill یا synthetic bar وجود ندارد.
+     - String key=77.66s؛ Numeric key=79.45s؛ سرعت عمومی در این پنجره بهتر نشد (حدود 2.3% کندتر).
+     - هر دو `PROBE_COMPLETE methods=5 success=5 searchComplete=5 incomplete=0`.
+     - SHA-256 هر دو `4cbae12af3b437599bc40303af8dd759a46f4e510340b4feec35b8b5412bdb0b`؛ diff=0 خط.
+- تفسیر: Numeric Signature برای حجم بسیار بالای Terminal Accept در M5/ATR/14d دو بار حدود 20–21% سریع‌تر و exact-output است؛ در M5/7d اثر سرعت قابل‌اندازه‌گیری ندارد و در M15/ALL سود عمومی نشان نمی‌دهد. بنابراین آن را candidate هدفمند برای بارهای Histogram بسیار پرتکرار می‌دانیم، نه ادعای تسریع همهٔ روش‌ها.
+- Clean apply:
+  - Patch مستقل Numeric Key روی نسخهٔ دارای Terminal Fast Path + ATR Cache اعمال شد؛ دو فایل منبع تغییرکرده byte-for-byte با Candidate نهایی برابر بودند.
+  - Patch تجمعی از پایهٔ محلی Root Status V2 روی استخراج تازه با dry-run و apply بدون conflict انجام شد؛ دو فایل header/source byte-for-byte با Candidate نهایی برابر شدند.
+  - Clean-apply Build اهداف Probe/Real Market/Foundation را ساخت؛ CTest=1/1 و Foundation PASS؛ C ABI tests نیز پس از تکمیل incremental build با پیام All C ABI analysis tests passed.
+  - Clean-apply binary روی M5/ATR/7d همان SHA-256 خروجی Candidate را تولید کرد؛ diff=0.
+- Patchها:
+  - Numeric Signature مستقل: `terminal_signature_numeric_key.patch`, SHA-256=`938945acb8983c788e5936e197dab85ac92ac9ede2a0183dffadb19479a43b30`.
+  - Fast Path + ATR Cache + Numeric Signature تجمعی (نسبت به Root Status V2 local package candidate): `terminal_fastpath_atr_cache_terminal_signature.patch`, SHA-256=`1051ec95196a8a0bf47123eb206024429a645ba70a67b7fd8d7574c9bc5f189d`.
+  - Evidence ZIP: `Terminal_Signature_Numeric_Key_Evidence_20261219.zip`, SHA-256=`5b2b37d5dd391f5c1f833ddd80d3fba4e70c5f0854ec35a6ecff6c1d45f283c2`.
+- تصمیم: Numeric Signature candidate از نظر output parity پذیرفته است و برای M5/ATR سنگین سود معنادار دارد؛ اما هنوز به GitHub/main source، canonical ZIP یا Library ادغام نشده است. Patch تجمعی بر پایهٔ Root Status V2 package candidate محلی است، نه Library Version 23 رسمی. هیچ DLL تولیدی، MT5، MetaEditor، Parity یا Smoke اجرا/ساخته نشد. source_reference/، Elliott rules، Candidate generation policy، validation budget و Trade eligibility دست‌نخورده‌اند.
+- وضعیت کامل تاریخچه: این Benchmarkها پنجره‌های 7/14روزه M5/ATR و 30روزه M15/ALL هستند؛ full-history دوساله و تمام روش‌های M5 هنوز INCOMPLETE باقی می‌مانند. Target=0/Trade=0 فقط در Snapshotهای این ورودی‌ها مشاهده شد و به کل تاریخچه تعمیم داده نمی‌شود.
+- گام بعد: پروفایل دوبارهٔ Top-Level Anchor/Count enumeration و Triangle prechecks. در M5/ATR/14d، TOP_LEVEL_DISCOVERY حدود 78,541,457 درخواست و sideways Triangle probes حدود 62,165,413 داشت، اما CHILD_HIERARCHY فقط 3,135 درخواست بود. بنابراین بررسی بعدی باید هزینهٔ تولید/ترکیب Anchorها و Triangle parent-span prechecks را شفاف کند؛ هیچ حذف Candidate یا کاهش سقف جست‌وجو مجاز نیست.
