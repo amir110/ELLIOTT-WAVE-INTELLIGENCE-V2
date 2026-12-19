@@ -1609,3 +1609,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Clean Apply M15/ALL/14d: 0.66s و SHA-256=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`؛ با Baseline و Candidate برابر.
 - این Clean Apply ثابت می‌کند Patch stack از نسخهٔ رسمی Version 23 قابل بازتولید است؛ هنوز ZIP جدید ساخته یا در Library جایگزین نشده است.
 - گام بعد: gprof تأییدی روی Candidate indexدار برای بررسی جابه‌جایی گلوگاه؛ سپس گزارش فارسی/evidence، ساخت ZIP با همان نام و root ثابت، کنترل محتوا/هش و در نهایت جایگزینی canonical Library فقط پس از همهٔ کنترل‌ها.
+
+
+### تکمیل بررسی Profiler پس از Side Index — 2026-12-20
+
+- تلاش برای اجرای gprof روی نسخهٔ دارای Side Index با همان M5/ATR/7d به‌دلیل سربار شدید instrumentation از محدودیت زمانی محیط عبور کرد؛ هیچ نتیجه‌ای از این اجرای ناقص استخراج یا برای ادعای عملکرد استفاده نمی‌شود.
+- گلوگاه پیش از Patch با gprof baseline به‌طور مستقیم مشخص شده بود و آزمون‌های paired Release و Clean Apply پس از Patch، بهبود زمانی و exact-output را مستقل از gprof تأیید کردند.
+- تصمیم: معیار پذیرش را روی Release paired benchmarks، Clean Apply byte comparison، CTest/Foundation/C ABI و Probeهای واقعی نگه می‌داریم؛ profiler instrumented پس از تغییر فقط به‌عنوان مشاهدهٔ تشخیصی فرعی محسوب می‌شود.
+- گام بعد: تهیهٔ گزارش فارسی و Evidence قابل بازبینی، ساخت ZIP canonical با همان نام و ریشهٔ داخلی، بررسی SHA-256/ZIP integrity و مقایسهٔ فایل‌به‌فایل با Version 23 رسمی. سپس جایگزینی Library در همان File ID و تأیید Version جدید.
