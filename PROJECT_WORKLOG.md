@@ -1669,3 +1669,19 @@ This section consolidates the project's standing purpose, architecture, constrai
   - M15/ALL/14d: baseline 0.67s، candidate 0.65s؛ SHA برابر `ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
 - نتیجه: نوسان‌ها یکنواخت نیستند؛ در M5/ALL کندتر و در M5/ATR/M15 تفاوت کوچک و غیرقابل اتکا است. با وجود حفظ دقیق fingerprint و خروجی، ordered index سود عملکردی ثابت نشان نداد و به‌عنوان بهینه‌سازی رد می‌شود. تمام تغییرات ordered index از Candidate حذف خواهند شد؛ نسخهٔ canonical دست‌نخورده می‌ماند.
 - مسیر بعدی: gprof تازه روی نسخهٔ فعلی پس از Side Index، با همان M5/ATR/7d، برای یافتن گلوگاه جدید به‌جای ادامهٔ حدس و تغییرات کم‌اثر.
+
+
+### gprof تازه پس از Pivot Ledger Side Index — 2026-12-20
+
+- gprof روی Build تشخیصی `-O2 -g -pg` و دادهٔ واقعی MT5 Broker XAUUSD/M5/ATR/7d با 1,380 کندل اجرا شد؛ زمان instrumented=6.88s (صرفاً برای profiling).
+- Flat profile پس از Side Index:
+  - `CEWCountEvaluator::LegsConsistent`: 1,897,341 calls، 12.08% self time.
+  - `CEWCountEvaluator::V`: 68,852,855 calls، 9.18%.
+  - `CEWPivotLedger::FindIndexTimeSide`: 12,542,686 calls، 6.76%.
+  - `CEWSubResolver::Resolve`: 275,370 calls، 5.31%.
+  - `CEWElliottAnalysisEngine::MergeSwingLedger`: 222,584 calls، 4.35%.
+  - `EWFib_Dev`: 34,744,692 calls، 3.86%.
+  - `CEWElliottAnalysisEngine::ResolveCachePivotFingerprint`: 2,524,070 calls، 1.93%.
+- Pivot side-index سهم MergeSwingLedger را از 6.46% در پروفایل قبل به 4.35% رسانده و هزینهٔ FindIndexTimeSide اکنون در hash lookup دیده می‌شود؛ اعداد دو پروفایل با شرایط instrumentation مشابه‌اند ولی فقط به‌عنوان راهنمای اولویت استفاده می‌شوند.
+- فرضیهٔ مرحلهٔ بعد: `CEWCountEvaluator::V(index)` بارها `Ln(swing.price)` را برای Swingهای تغییرناپذیر همان جست‌وجو تکرار می‌کند. ساخت یک آرایهٔ oriented-value در constructor باید تعداد logها را از ده‌ها میلیون به تعداد Swingهای ساخته‌شده کاهش دهد. باید هزینهٔ ساخت آرایه و تعداد evaluatorها در benchmark لحاظ شود.
+- Candidate بعدی فقط این cache محلی را بررسی می‌کند؛ مقدار `V`، جهت، log-mode، invalid-index behavior و تمام ترتیب جست‌وجو باید دقیقاً حفظ شوند. هیچ rule، budget یا candidate policy تغییر نخواهد کرد.
