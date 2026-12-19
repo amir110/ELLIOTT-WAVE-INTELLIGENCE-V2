@@ -1845,3 +1845,15 @@ This section consolidates the project's standing purpose, architecture, constrai
 - پیش از اعمال Patch، کد Version 26 بررسی شد و مشخص شد memoization دقیق `ResolveCachePivotFingerprint` از قبل وجود دارد: کلید بازهٔ `(first,last)`، invalidation بر اساس `pivotLedger_.Revision()` و پاک‌سازی در هر revision change. بنابراین ایدهٔ cache جدید تکراری بود و اعمال نخواهد شد.
 - gprof 14d نشان می‌دهد تابع 199,996 بار فراخوانی می‌شود و 10.81% self time دارد؛ این عدد شامل lookup در `std::map`، محاسبهٔ fingerprint در cache miss و هزینهٔ کل تابع است، نه 200k full scans.
 - مسیر جایگزین محدود برای آزمون: حفظ همان memoization و revision invalidation، اما جایگزینی `std::map<pair<int,int>,int>` با `std::unordered_map<uint64_t,int>` و encode دقیق دو index در 64 بیت. هیچ hash content، interval، invalidation یا ترتیب خروجی تغییر نمی‌کند. اگر سود خالص پایدار نباشد، رد خواهد شد.
+
+
+### نتیجهٔ unordered fingerprint interval cache و تصمیم رد — 2026-12-20
+
+- Candidate فقط container memoization موجود را از `std::map<pair<int,int>,int>` به `std::unordered_map<uint64_t,int>` تغییر داد؛ indexهای start/end در 64 بیت encode شدند. Revision invalidation، fingerprint hash، ترتیب و محتوای ورودی ثابت ماند.
+- Foundation PASS، C ABI PASS و CTest real-market 1/1 PASS.
+- Release paired results با خروجی byte-for-byte:
+  - M5/LEGACY/14d: baseline 0.46/0.46s، candidate 0.46/0.57s؛ SHA هر چهار اجرا=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`.
+  - M5/ALL/7d: baseline 6.07s، candidate 6.27s؛ SHA هر دو=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`.
+  - M15/ALL/14d: baseline 0.69s، candidate 0.68s؛ SHA هر دو=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
+- نتیجه: هیچ بهبود end-to-end پایدار وجود ندارد و در M5/ALL کندتر است؛ تغییر unordered cache رد می‌شود و در بستهٔ canonical وارد نخواهد شد. Version 26 مرجع باقی می‌ماند.
+- گلوگاه بعدی از پروفایل اختصاصی LEGACY، `LegsConsistent` با 13.51% و 232,816 فراخوانی است. آزمایش قبلی Segment Tree به‌دلیل ساخت index جداگانه در هر Evaluator کند شد؛ فرضیهٔ تازه فقط بررسی index مشترکِ یک‌بارساخته‌شده در طول یک Analyze است تا هزینهٔ ساخت تکراری حذف شود. ابتدا تعداد Evaluatorها و هزینهٔ کل OHLC range scans باید اندازه‌گیری شود.
