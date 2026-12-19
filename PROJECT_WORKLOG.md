@@ -1747,3 +1747,24 @@ This section consolidates the project's standing purpose, architecture, constrai
   - تمام خروجی‌ها byte-for-byte برابر؛ SHAها به‌ترتیب M5/ALL=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`, M5/ATR=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`, M15/ALL=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`.
 - نتیجه: exact-zero early exit در دادهٔ واقعی سودی نداشت و در دو workload کندتر شد؛ از بسته حذف می‌شود و Version 26 canonical باقی می‌ماند.
 - گام بعد: توقف بهینه‌سازی‌های کم‌اثر Fib/Pivot و تمرکز بر تحلیل وضعیت ساختاری M5/ALL و Root verification. باید روشن شود چرا Search کامل است اما Root verification/leg validation در پنجرهٔ واقعی، Root انتخاب‌شدهٔ کاملاً validated نمی‌دهد؛ هیچ provisional یا unresolved ساختاری نباید به Trade setup تبدیل شود.
+
+
+## 2026-12-20 — ممیزی قرارداد Structural Validation و Trade Gate روی دادهٔ واقعی M5/ALL
+
+- خروجی واقعی MT5 Broker XAUUSD/M5/ALL/7d از Version 26 بررسی شد؛ هر پنج روش در یک اجرا `success=5`, `searchComplete=5`, `incomplete=0` داشتند و `budgetStops=0` در فازهای Discovery/Root/Hierarchy ثبت شد.
+- پوشش ساختاری خروجی‌ها (موج‌های کامل / validated / provisional):
+  - LEGACY: 110 / 4 / 107؛ Root منتخب 13 جزء کامل، 4 validated و 9 unresolved.
+  - RANGE_FRACTION: 105 / 3 / 105؛ Root منتخب 12 جزء کامل، 3 validated و 9 unresolved.
+  - ATR: 42 / 0 / 43؛ Root منتخب 10 جزء کامل و هیچ‌کدام validated.
+  - SMC: 7 / 0 / 8؛ Root منتخب 4 جزء کامل و هیچ‌کدام validated.
+  - MULTI_DEGREE_FRACTAL: 85 / 38 / 48؛ Root منتخب 17 جزء کامل، 3 validated و 14 unresolved.
+- در هر پنج روش `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED` بود؛ این به معنی ناتمام‌ماندن جست‌وجو نیست. تلاش Root دوباره اجرا شد، اما validation ratio/score آن نسبت به Root منتخب بهبود کافی نداشت. خلاصهٔ فازها نشان می‌دهد بیشتر درخواست‌های Root Verification cache hit بوده‌اند و تعداد محدودی validation تازه نیز به unresolved ختم شده‌اند.
+- خروجی هیچ Target یا Trade قابل اجرا تولید نکرد؛ LEGACY/RANGE/ATR/SMC/MDF همگی `tradeAvailable=0` و `tradeValid=0` داشتند. برای W1 جدید، Trade Advisor صریحاً «انتظار برای W2» را اعلام می‌کند؛ برای روش‌هایی که موج in-progress واجد شرایط ندارند نیز setup رد می‌شود.
+- ممیزی کد تأیید کرد معنای قراردادها جداست:
+  - `search_complete`: Scope جست‌وجو و کارهای recovery/validation برنامه‌ریزی‌شده کامل شده‌اند؛ این به معنی validated بودن همهٔ Waveها نیست.
+  - `validation_pass_complete`: پاس اعتبارسنجی از نظر کار زمان‌بندی‌شده/بودجه‌ای تمام شده است؛ این نیز تضمین نمی‌کند تمام ساختارها Elliott-valid شده‌اند.
+  - `structural_validation_state`: نتیجهٔ واقعی پوشش ساختاری را به FULL/PARTIAL/NONE/DISABLED/NOT_APPLICABLE تفکیک می‌کند.
+  - `trade_eligible`: علاوه بر completed validation pass، setup باید valid و available باشد و به یک موج in-progress غیر Alternate تعلق داشته باشد؛ Trade Advisor نیز W2-W5/موج‌های وابسته را تا زمانی که تمام اجزای قبلی همان Group/Degree validated نباشند مسدود می‌کند.
+- Regression Foundation موجود این گیت را صریحاً تست می‌کند: W2 با W1 تأییدنشده نباید Trade تولید کند؛ با W1 تأییدشده می‌تواند setup بسازد. همچنین تحلیل ناقص بودجه‌ای هندسهٔ اجرایی Trade را پاک می‌کند.
+- نتیجه: در پنجرهٔ واقعی حاضر، عدم وجود Trade ناشی از گیت‌های ساختاری است، نه از خطای search completion یا budget stop. هیچ provisional/unvalidated ساختاری به Trade setup ارتقا داده نشده است. هیچ کد تولیدی در این ممیزی تغییر نکرد.
+- اقدام بعدی: روی تاریخچهٔ بلندتر واقعی، بررسی اینکه unresolvedهای W/X/Y/Z و اجزای Impulse با افزایش دادهٔ واقعی به ساختارهای قابل تأیید تبدیل می‌شوند یا خیر؛ تا آن زمان این پنجره نباید برای نتیجه‌گیری دربارهٔ کیفیت کل موتور یا عملکرد معاملاتی استفاده شود.
