@@ -1582,3 +1582,19 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اقدام پیشنهادی محدود: نگه‌داشتن vector فعلی برای ترتیب/اندیس‌های عمومی و افزودن index جانبی `time -> {lowIndex, highIndex}` برای lookupهای time+side؛ بازسازی index پس از `PruneBefore` و پاک‌کردن در `Reset`. تطبیق قیمت و epsilon در `FindIndex` بدون تغییر می‌ماند. Merge order، pivot IDs، vector indices، confirmation، revision و رفتار Prune باید عیناً حفظ شوند.
 - معیار پذیرش: تست‌های Ledger و Foundation گسترش یابند تا duplicate time-side، هر دو side روی یک timestamp، provisional price update، confirmed immutability، prune/reindex و reset پوشش داده شوند؛ سپس Build/CTest/C ABI و exact-output واقعی M5/ATR/7d و کنترل M15/ALL/14d. هیچ Elliott rule یا validation/search policy تغییر نمی‌کند.
 - دو fast-path آزمایشی Triangle با خروجی دقیق ولی بدون سود عملکردی رد شده‌اند و در این تغییر وارد نخواهند شد.
+
+
+### نتیجهٔ Pivot Ledger side-index candidate و تصمیم ورود به Clean Apply — 2026-12-20
+
+- Candidate فقط سه فایل را تغییر داد: `include/ew_v17014/ew_pivot_ledger.hpp`, `src/ew_pivot_ledger.cpp`, `tests/ew_v17014_foundation_tests.cpp`.
+- Vector اصلی Pivot Ledger دست‌نخورده باقی ماند تا ترتیب، indexهای عمومی، Pivot IDها و دسترسی indexed حفظ شود. یک hash index جانبی `time -> {lowIndex, highIndex}` برای lookup time/side اضافه شد؛ `FindIndex` همان epsilon قیمت قبلی را پس از lookup اعمال می‌کند. `Reset` index را پاک می‌کند و `PruneBefore` پس از compact شدن vector، indexهای جدید را بازسازی می‌کند.
+- Foundation coverage برای high/low روی timestamp مشترک، رد قیمت نامنطبق، provisional price update، confirmed immutability، reindex پس از prune، insert پس از prune و Reset اضافه شد.
+- Build چهار هدف Probe/RealMarket/Foundation/C ABI موفق؛ CTest=1/1، Foundation PASS و C ABI PASS.
+- آزمون‌های واقعی MT5 Broker XAUUSD و خروجی کامل Probe byte-for-byte:
+  - M5/ATR/7d: baseline 4.50s، candidate 3.72s؛ تکرار معکوس candidate 3.79s، baseline 4.64s؛ حدود 17–18% سریع‌تر.
+  - M5/ALL/7d: baseline 6.61s، candidate 5.75s؛ حدود 13.0% سریع‌تر؛ هر پنج روش success=5/searchComplete=5/incomplete=0.
+  - M5/LEGACY/14d: baseline 1.02s، candidate 0.48s؛ حدود 52.9% سریع‌تر.
+  - M15/ALL/14d: baseline 0.65s، candidate 0.67s؛ اختلاف ناچیز و بدون ادعای تسریع عمومی.
+  - هر جفت Log SHA-256 یکسان داشت: M5/ATR/7d=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`; M5/ALL/7d=`ef9e505036ffdcb32ffb0857b2d26d60ede92a8f4706eba75f0767f77b39c776`; M5/LEGACY/14d=`c1fa0ba841422f7a7cf8392104cde67870d8802bbe670206fe195b536d85b771`; M15/ALL/14d=`ae9279515477f66470cd6390c3a495af7d43259ee29b5de2e7a0d8a67696a59a`. تمام diffها صفر خط بودند.
+- این بهینه‌سازی از نظر exact-output و سرعت M5 تأیید اولیه می‌شود؛ اختلاف M15 نشان می‌دهد سود را باید به بارهای M5/lookup-heavy محدود گزارش کرد.
+- گام بعد پیش از هر ادغام: بررسی exception safety و invariants ایندکس، Clean Apply patch روی استخراج تازه از ZIP رسمی Version 23، Clean Build/CTest/Foundation/C ABI و تکرار M5/ATR/7d + M15/ALL/14d. تا پایان این gate، Candidate فقط scratch است و Library/ZIP رسمی تغییر نمی‌کند.
