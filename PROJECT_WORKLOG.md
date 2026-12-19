@@ -1351,3 +1351,47 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تلاش برای جایگزینی Library canonical file ID libfile_cf06e708fa108191be4dedbfca942632 در Version 23 با همان نام، از طریق Files upload با خطای rate_limit_exceeded رد شد. بنابراین Library رسمی همچنان Version 23 قبلی است و ZIP V2 فقط در مسیر محلی نامزد نگهداری می‌شود؛ ادغام Library انجام‌شده ادعا نمی‌شود.
 - وضعیت GitHub repo: فقط Worklog تغییر کرده است؛ مخزن source tree ندارد که Patch به آن وارد شود. هیچ Parity Suite، Smoke Test، MetaEditor compile، MT5 run یا Build DLL تولیدی انجام نشد.
 - گام بعد: پس از آزادشدن امکان Upload، همین ZIP نامزد با همان نام باید جایگزین Library version 23 شود و Version جدید دوباره از Files list تأیید شود. تا آن زمان فایل canonical Library قبلی authoritative باقی می‌ماند و کاربر نیازی به اجرای تست جدید ندارد.
+
+
+## 2026-12-19 — پروفایل دوبارهٔ ATR/M5؛ ATR Sub-Swing Cache exact-output و کاهش زمان در آزمون جفت معکوس
+
+- Worklog کامل پیش از این مرحله از GitHub/main خوانده شد: Blob `ed46dc541ade5c67187866d79391ec190f4bfd12`، 1354 خط. ادامه از مرحلهٔ Candidate پاک 14روزه و نیاز به تکرار جفتی با ترتیب معکوس انجام شد.
+- بازیابی ورودی/سورس:
+  - CSV و metadata واقعی بروکر از Artifact قبلی استخراج شد؛ M5 اصلی 139,357 ردیف، Bid OHLC، Spread points، tick/real volume، زمان خام MqlRates.time و بدون gap fill.
+  - Root Status V2 package candidate محلی با SHA-256=`9dbee630e2c6b62995963b368d3c118725acf200fa3277d830f736a297dba41d` مبنای هر دو Build بود؛ این ZIP candidate در Library جایگزین نشده است.
+  - Terminal Fast Path patch یکسان در Baseline و Candidate اعمال شد: SHA-256=`3a167f3821cf7d2d96e39d883b86bfbdd9c9080e7b4ad15e572cd3d092e646f0`.
+- یافته‌های profiling قبلی که در تاریخچهٔ همین مرحله ثبت/بررسی شدند:
+  - M5/ATR/7d: TOP_LEVEL_DISCOVERY=3,198,744 requests، validationStarted=272,346، cacheHits=846,488، terminalAccepts=2,079,910؛ CHILD_HIERARCHY=4,851 و budgetRemainingAtHierarchyStart=0. پس در آن Snapshot گلوگاه غالب Top-Level Discovery بود، نه Hierarchy.
+  - ATR BuildSubSwings: 222,711 درخواست، 524 بازهٔ یکتا (99.765% تکرار)؛ Resolver range scans نیز 222,711 درخواست از 524 بازهٔ یکتا داشتند. این شمارش از اجرای instrumented قبلی است و زمان Benchmark پاک نیست.
+  - Triangle: در پروفایل قبلی 1,469,291 درخواست با 88 بازهٔ یکتا و 200 کلید قیمت/تنظیمات یکتا دیده شد. Cache hash/string برای Triangle در 7d و 14d exact-output بود اما به‌ترتیب کندتر شد؛ بنابراین Cache نتیجهٔ Resolver/Triangle رد شد.
+  - در خروجی واقعی M5/ATR/14d این مرحله: TOP_LEVEL_DISCOVERY=78,541,457 requests، sideways Triangle probes=62,165,413، از جمله 61,440,711 terminal accepts؛ CHILD_HIERARCHY فقط 3,135 requests. بنابراین گلوگاه بعدی باید هزینهٔ Top-Level/Triangle/terminal diagnostics باشد، نه اعمال سقف یا حذف Candidate.
+- پیاده‌سازی ATR Sub-Swing Cache فقط در scratch candidate:
+  - `BuildSubSwings()` فقط وقتی `config_.swingMethod == EW_SWING_ATR` است، نتیجهٔ خام Swing builder را با کلید دقیق `(startBar,endBar)` نگه می‌دارد.
+  - Config ATR و آرایه‌های OHLC در طول یک `Analyze()` ثابت‌اند؛ ATR builder در این مسیر از from/to، high/low/close، ATR period/multiplier و point استفاده می‌کند و متغیرهای startIsHigh/threshold/fractal/startConfirmation برای شاخهٔ ATR وارد محاسبه نمی‌شوند.
+  - Cache در ابتدای هر `Analyze()` پاک می‌شود؛ مقدار خام به‌صورت vector مستقل به caller کپی می‌شود تا Mergeهای بعدی Pivot Ledger نتوانند محتوای Cache را تغییر دهند.
+  - هیچ Count، Candidate، Validation result، Policy decision، budget, Root, Target یا Trade cache نشده است. روش‌های دیگر Pivot از مسیر قبلی عبور می‌کنند.
+- دو Clean Release Build با GCC 14.2 و `-O3 -DNDEBUG` ساخته شدند؛ Baseline و Candidate هر دو Root Status V2 و Terminal Fast Path یکسان دارند و تنها Candidate شامل ATR Cache است.
+- ورودی 14 روزه از CSV اصلی (فقط filter زمانی، بدون resampling/aggregation/gap-fill) ساخته شد: 2,759 rows از 2026-12-04 13:30 تا 2026-12-18 13:30؛ 10 extended gaps، بزرگ‌ترین 177,000 ثانیه.
+- مقایسهٔ جفت معکوس 14 روزه: ابتدا Candidate، سپس Baseline:
+  - Candidate=283.10s؛ Baseline=331.31s؛ کاهش Candidate نسبت به Baseline=14.55%.
+  - هر دو PROBE_COMPLETE، success=1، validationComplete=1، searchComplete=1، incomplete=0.
+  - هر دو 662 pivots، 43 waves، 42 completed، 0 validated، 43 provisional، 1 in-progress؛ rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED؛ targets=0 و tradeAvailable=0 در همین Snapshot.
+  - SHA-256 stdout هر دو یکسان: `f79dfcbf169b94a82a4c0a05cc327bdd1ae150cff754ca2c6d74a6a99a11893b`؛ diff=0 خط. هیچ تفاوتی در DATA/SNAPSHOT/Validation/Root/Target/Trade/PROBE_COMPLETE نبود.
+  - مقایسهٔ Clean دیگری در اجرای پیشین همین گفتگو اعداد 178.97s/170.56s را ثبت کرده بود (حدود 4.7% کاهش). فایل‌های آن جفت در Runtime فعلی در دسترس نبودند؛ اجرای معکوس مستقل در این مرحله بازسازی شد و همان جهت بهبود را نشان داد، با تفاوت زمان مطلق به‌علت تفاوت شرایط Runtime.
+- کنترل 7 روزهٔ پاک: 1,380 rows از 2026-12-11 13:30 تا 2026-12-18 13:30. ترتیب Candidate سپس Baseline:
+  - Candidate=12.36s؛ Baseline=12.57s (حدود 1.67% سریع‌تر).
+  - هر دو success=1، searchComplete=1، incomplete=0؛ 350 pivots و 43 waves.
+  - stdout هر دو و همچنین خروجی باینری ApplyCheck تازه byte-for-byte برابر؛ SHA-256=`58c9d24a6ecc7acc8d7726fd9807fd82326d67ba98397b7fa4412cb1eb9875e2`.
+- Build/Test:
+  - Baseline و Candidate هر دو اهداف `ew_target_coverage_probe`, `ew_legacy_real_market_tests`, `ew_v17014_foundation_tests` را ساختند.
+  - CTest هر دو 1/1 PASS؛ Foundation tests هر دو PASS.
+  - ATR Cache patch روی استخراجی که Terminal Fast Path را از قبل داشت بدون conflict اعمال شد؛ دو فایل تغییرکرده بعد از apply byte-for-byte با Candidate برابر بودند.
+  - Build پاک از استخراج تازه، CTest/Foundation و اجرای 7d نیز موفق شد؛ خروجی 7d آن با Candidate اصلی byte-for-byte برابر بود.
+- Patchها:
+  - فقط ATR Cache: `atr_subswing_cache.patch`, SHA-256=`13dbb909ba6b761e2d95b35039997334eee2dc20546cfcdbf2a7bdf5d3c3a3aa`.
+  - Terminal Fast Path + ATR Cache: `terminal_fastpath_plus_atr_subswing_cache.patch`, SHA-256=`c4336044b4b5a8388ba8d68dbe676e1a4339fa78d7663fb41808379017a20bc4`.
+  - Terminal Fast Path همان patch مستقلی است که در هر دو build آزموده شد.
+  - Evidence ZIP: `ATR_SubSwing_Cache_Evidence_20261219.zip`, SHA-256=`e96ce2af662bb312e81eef03d5952d8d37c8967cd328af16847a64b2cc153ad5`.
+- تصمیم: ATR Sub-Swing Cache در دو پنجرهٔ پاک 7d/14d خروجی را دقیقاً حفظ کرده و در جفت 14d معکوس کاهش زمان 14.55% نشان داده است؛ به‌عنوان یک performance candidate محلی پذیرفته می‌شود، اما هنوز به GitHub/main، canonical ZIP یا Library ادغام نشده است. Full-history sweep دوساله و تمام روش‌ها نیز تکمیل نشده‌اند؛ صفر Target/Trade مربوط به همین دو Snapshot M5/ATR است و به کل تاریخچه تعمیم داده نمی‌شود.
+- هیچ Parity، Smoke Test، MetaEditor compile، MT5 run یا DLL تولیدی انجام نشد. source_reference/ و قواعد Elliott، Search caps، Candidate eligibility و Trade policy دست‌نخورده‌اند.
+- گام بعد: بازطراحی/بهینه‌سازی histogram مربوط به Terminal Accept. در 14d حدود 61.44 میلیون terminal accepts ثبت شده؛ مسیر فعلی برای هرکدام `ostringstream` و `map<string,int>` را برای Signature histogram اجرا می‌کند. ابتدا کلید Signature را به ساختار عددی ثابت تبدیل می‌کنیم، ولی فرمت خروجی و ترتیب Histogram و تمام counters باید دقیقاً حفظ شوند. Cache کردن نتیجهٔ Triangle/Resolver فعلاً پذیرفته نیست چون آن مسیر می‌تواند به Pivot ledger revision، Policy و budget وابسته باشد.
