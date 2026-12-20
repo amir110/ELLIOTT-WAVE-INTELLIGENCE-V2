@@ -1935,3 +1935,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - gprof پس از patch روی M5/LEGACY/30d با `-O2 -g -pg` (زمان instrumented معیار runtime نیست): `PruneBefore` از flat profile قابل مشاهده حذف شد. سهم‌های باقی‌مانده: `EWBuildSwings`=10.74%، `FindIndexTimeSide`=8.28% (19.24M)، `CEWCountEvaluator::V`=7.06% (101.5M)، `ImpulseFromW1`=6.14% (872k)، `LegsConsistent`=5.52% (2.46M)، `EWFib_Pick`=4.91%، `ResolveCachePivotFingerprint`=4.91%، `EWFib_Dev`=4.29% (57.3M).
 - تصمیم فعلی: Patch از نظر semantics و exact-output پذیرفتهٔ اولیه است؛ سود زمان در M5/LEGACY/30d و M15/LEGACY Full-History معنی‌دار، در 14d نامشهود، و در Full Range controls بدون regression بود. هنوز Candidate V28 scratch است و به ZIP/Library رسمی ادغام نشده؛ لازم است Clean Apply از استخراج تازهٔ V27، آزمون‌های edge-case/Build و حداقل یک benchmark جفتی تکراری دیگر روی M15/LEGACY و 120d M5 تأیید شود.
 - گام بعد: تأیید Clean Apply، سپس ادامهٔ Full-History MDF/SMC روی V28؛ بعد پروفایل سبک‌تر و ممیزی `ImpulseFromW1`/Hierarchy، بدون cache کردن نتیجه‌ای وابسته به state یا حذف Candidate.
+
+
+### تکمیل آزمون‌های طولانی MDF/SMC و تصمیم پروفایل پنجره‌ای — 2026-12-20
+
+- Full-History M15/MDF روی V28 با `--final-only --method MDF` به مهلت 280s رسید؛ هیچ Snapshot و هیچ `PROBE_COMPLETE` تولید نشد؛ INCOMPLETE.
+- Full-History M5/SMC روی V28 با `--final-only --method SMC` نیز به مهلت 280s رسید؛ هیچ Snapshot و هیچ `PROBE_COMPLETE` تولید نشد؛ INCOMPLETE.
+- این دو اجرای ناقص با M5/LEGACY Full-History متفاوت‌اند: M5/LEGACY روی Candidate V28 یک Snapshot با `success=1/searchComplete=1/incomplete=0` و تمام اجزای Root منتخب validated تولید کرده است، هرچند فرایند بعد از نوشتن `PROBE_COMPLETE` پیش از ثبت زمان/خروج نهایی متوقف شد.
+- تصمیم: برای MDF/SMC به‌جای تکرار full-history timeout، ابتدا پروفایل کوتاه 14/30 روزه روی دادهٔ واقعی همان بروکر اجرا می‌شود تا عامل اصلی هزینهٔ روش‌ها مشخص شود. هیچ budget/search cap یا قواعد Elliott تغییر نمی‌کنند.
