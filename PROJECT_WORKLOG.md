@@ -2071,3 +2071,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - M15/MDF/30d: baseline runs قبلی 8.09/8.82s و baseline تازه 11.33s؛ candidate=9.87/8.87s؛ خروجی‌های تکمیل‌شده SHA=`f35360062ea746262d979ab9ab046120c196e5d2ea2fc51b265fb892a4d48124`. یک baseline تکراری در محیط timeout شد؛ زمان‌ها نوسان زیادی دارند و candidate بهبود قابل اتکایی نشان نمی‌دهد.
 - تصمیم: V37 inline Fib arithmetic رد می‌شود؛ هیچ source change آن در بسته نهایی وارد نمی‌شود. به همین ترتیب V34 local W5 V reuse، V35 last-key ledger cache و V36 unordered MDF map هم رد شده‌اند؛ همه exact-output بودند اما end-to-end benefit ثابت نداشتند.
 - بازبینی `ImpulseFromW1` نشان داد بیشترین کار فرعی از W4 non-extreme candidates به `SidewaysKind(i3,i4,true)` و Triangle probing می‌رود (در پروفایل M5/LEGACY30 حدود 3.08M W4 sideways probes در نمونهٔ مشابه؛ در M15/MDF30 gprof خود ImpulseFromW1=4.87% و 715,926 calls). مسیر بعدی فقط ممیزی purity/repeated interval semantics در `SidewaysKind` است؛ cache نتیجه بدون رعایت counters/diagnostic ordering و وابستگی‌های pivot revision مجاز نیست.
+
+
+### ممیزی SidewaysKind و مسیر W4 Triangle — 2026-12-20
+
+- کد `CEWImpulseSearch::SidewaysKind` بازبینی شد. درخواست W2 با `allowTriangle=false` پس از gateهای عمومی همیشه به مقدار خالی بازمی‌گردد و callback را اجرا نمی‌کند؛ بنابراین گلوگاه Triangle مربوط به W4 است که با `allowTriangle=true` به `sidewaysResolver_(from,to,true)` می‌رسد.
+- callback W4 فقط پس از عبور از feature switches، validation depth، swing gap، index bounds و parent span حداقل `3 * minParentBars` اجرا می‌شود. در نتیجه هر cache/lookup باید فقط پس از همین gateها و با حفظ تمام diagnostic increments و ترتیب فراخوانی callback انجام شود.
+- تعداد W4 sideways probes در نمونهٔ M5/LEGACY30 حدود 3.23M در profile قدیمی و در M15/MDF30 حدود 4.67M eligibility calls / 852,705 actual requests ثبت شده است. این تعداد مربوط به workloadهای جداگانه است و نباید با هم جمع یا مستقیماً مقایسه شود.
+- `SidewaysKind` خودش سبک است؛ هزینه در `sidewaysResolver_` نهفته است. پیش از cache کردن نتیجه، باید callback implementation و وابستگی‌های آن به `pivotLedger_.Revision()`, `ResolveCachePivotFingerprint`, validationDepth, parent pattern context, budget/stat counters و feature switches بررسی شوند. اگر نتیجه از context کامل مستقل نباشد، cache نتیجه ممنوع است.
+- گام بعد: source audit از `sidewaysResolver_` callsite و implementation، سپس شمارش pairهای یکتای (from,to,depth,pattern context) در یک Analyze بدون تغییر stdout. هیچ تغییر کدی در این مرحله اعمال نشده است.
