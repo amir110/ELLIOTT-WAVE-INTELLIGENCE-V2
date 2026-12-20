@@ -2060,3 +2060,14 @@ This section consolidates the project's standing purpose, architecture, constrai
 - M15/MDF/30d، چهار اجرا alternating: baseline=8.09/8.82s و candidate=8.80/8.09s؛ medianها تقریباً برابر (8.455s در برابر 8.445s). تمام خروجی‌ها SHA=`f35360062ea746262d979ab9ab046120c196e5d2ea2fc51b265fb892a4d48124` و PROBE_COMPLETE.
 - تصمیم: unordered map lookup در این workload سود قابل اتکایی ندارد؛ V36 رد می‌شود و canonical/package تغییر نمی‌کند.
 - پروفایل بعد از MDF cache نشان داده `EWFib_Dev` حدود 89.9M call و `EWFib_Pick` حدود 20.1M call در M15/MDF/30d دارد. تابع `EWFib_Pick` در همان translation unit به‌ازای هر level به `EWFib_Dev` فراخوانی می‌کند. آزمایش بعدی فقط expression دقیق `level<=0 ? 1e9 : abs(ratio-level)/level` را در حلقهٔ Pick inline می‌کند؛ ترتیب levelها، strict-`<` انتخاب tie، مقداردهی اولیه به اولین level، tolerance و empty-vector semantics دست‌نخورده می‌مانند. هدف صرفاً حذف call overhead است؛ در صورت نبود سود Release واقعی رد خواهد شد.
+
+
+### رد EWFib_Pick inline arithmetic و جمع‌بندی سه micro-optimization اخیر — 2026-12-20
+
+- Candidate V37 فقط arithmetic دقیق `EWFib_Dev` را داخل حلقهٔ `EWFib_Pick` inline کرد؛ همان ترتیب iteration، مقداردهی اولیه به اولین level، شرط strict-`<` برای tie، level<=0 semantics و tolerance حفظ شدند.
+- Release GCC `-O2 -DNDEBUG -g0`; Foundation PASS، Real-Market tests (263 checks) PASS، CTest=1/1 PASS.
+- M5/LEGACY/30d: baseline=4.10/4.05s، candidate=4.13/4.08s؛ Log SHA هر چهار اجرا=`5ba5e5a169f664a56798aaf6bf2a86b71512688b7ae55680a9899735c11118e4`. Candidate اندکی کندتر.
+- M5/LEGACY/120d: baseline=9.63s، candidate=9.20s، خروجی هر دو SHA=`ab705b0dd9bf70c29d78dbef5b6c096abb97767d1df0bab7cae5d49490f0679a`. فقط یک جفت تکمیل‌شده؛ برای ادعای بهبود تکرار کافی نیست.
+- M15/MDF/30d: baseline runs قبلی 8.09/8.82s و baseline تازه 11.33s؛ candidate=9.87/8.87s؛ خروجی‌های تکمیل‌شده SHA=`f35360062ea746262d979ab9ab046120c196e5d2ea2fc51b265fb892a4d48124`. یک baseline تکراری در محیط timeout شد؛ زمان‌ها نوسان زیادی دارند و candidate بهبود قابل اتکایی نشان نمی‌دهد.
+- تصمیم: V37 inline Fib arithmetic رد می‌شود؛ هیچ source change آن در بسته نهایی وارد نمی‌شود. به همین ترتیب V34 local W5 V reuse، V35 last-key ledger cache و V36 unordered MDF map هم رد شده‌اند؛ همه exact-output بودند اما end-to-end benefit ثابت نداشتند.
+- بازبینی `ImpulseFromW1` نشان داد بیشترین کار فرعی از W4 non-extreme candidates به `SidewaysKind(i3,i4,true)` و Triangle probing می‌رود (در پروفایل M5/LEGACY30 حدود 3.08M W4 sideways probes در نمونهٔ مشابه؛ در M15/MDF30 gprof خود ImpulseFromW1=4.87% و 715,926 calls). مسیر بعدی فقط ممیزی purity/repeated interval semantics در `SidewaysKind` است؛ cache نتیجه بدون رعایت counters/diagnostic ordering و وابستگی‌های pivot revision مجاز نیست.
