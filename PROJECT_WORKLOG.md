@@ -2190,3 +2190,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Candidate جدید هنوز به Library canonical منتقل نشده؛ Version 26 رسمی باقی می‌ماند تا Upload همان File ID با expected Version 26 موفق شود.
 - این اصلاح Registry داخلی را ایمن می‌کند، اما هنوز read-only Registry API به C ABI اضافه نشده و Indicator تاریخچهٔ Nodeهای archived/not-selected را رسم نمی‌کند. این گام بعدی جداگانه است؛ archived/alternate nodes نباید به Trade Advisor منتقل شوند.
 - Windows x64 DLL، MetaEditor compile و chart runtime در MT5 در این محیط تأیید نشده‌اند.
+
+
+### وضعیت Upload به Library — 2026-12-21
+
+- Candidate ZIP نهایی در مسیر `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` موجود و ZIP integrity آن PASS است؛ SHA-256=`080a34f0af1869259c64d957f5228697e73d53d3afc5c2e258c16c84e7b33a3c`.
+- Upload مستقیم با container_path به علت file capture failure انجام نشد. فایل به مسیر exportشدهٔ `/mnt/data/files/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129_registry_candidate.zip` کپی و به‌صورت exact exported snapshot با file ID=`file_00000000c24c8210a12415f6664105c2` ثبت شد.
+- جایگزینی canonical Library file با همان `library_file_id=libfile_cf06e708fa108191be4dedbfca942632` و `expected_current_version=26` با پاسخ `rate_limit_exceeded` رد شد. هیچ overwrite موفقی رخ نداده و canonical Library همچنان Version 26 است.
+- اقدام بعدی: پس از رفع rate limit، دقیقاً همین source_file_ref و همان library_file_id و expected version 26 را برای upload مجدد استفاده کن؛ پیش از آن Version 26 را دوباره list کن و اگر version تغییر کرده بود، rebase/reconcile انجام بده. Candidate محلی و evidence ZIP حفظ شده‌اند.
