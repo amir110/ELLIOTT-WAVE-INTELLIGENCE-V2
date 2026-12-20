@@ -1882,3 +1882,34 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تلاش برای جایگزینی canonical Library file ID با expected Version 26 به‌علت Library upload rate limit رد شد؛ تلاش جداگانه برای گزارش و Evidence نیز با container session expired متوقف شد. بنابراین هیچ ادعایی مبنی بر انتشار Library Version 27 نداریم؛ **Version 26 همچنان نسخهٔ رسمی Library است** تا upload مجدداً ممکن شود.
 - Candidate ZIP و Evidence ZIP در همین نشست ساخته شدند و مسیرهای خروجی محلی آن‌ها: `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` و `/mnt/data/Shared_OHLC_Range_Index_Evidence_20261220.zip`. گزارش فارسی درون بستهٔ اصلی و Evidence ZIP موجود است.
 - این وضعیت انتشار، نتیجهٔ فنی و تست‌های Candidate را تغییر نمی‌دهد؛ اما Candidate تا جایگزینی canonical Library نسخهٔ رسمی محسوب نمی‌شود.
+
+
+## 2026-12-20 — ممیزی جامع پیش از ادامهٔ مسیر M5/LEGACY
+
+### تطبیق مرجع‌ها و بسته‌ها
+- Worklog کامل GitHub/main با Blob فعلی `e56d2bb5c1f4c15b662d5f832cc184047e9c7aa1`، بستهٔ Library و Evidenceهای سه مرحلهٔ اخیر بازبینی شد.
+- Library canonical با نام ثابت `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` اکنون Version 26، اندازهٔ 655,391 بایت و همان Library file ID است. Candidate Version 27 محلی/تحویلی، SHA-256=`aee0c54e29e45543878786f1819c437770c222ab2736dd709da9481e1318930d`، 660,399 بایت است؛ ZIP integrity PASS و root داخلی ثابت است، اما جایگزینی Library به‌دلیل upload rate limit انجام نشده و Version 26 همچنان authoritative است.
+- مقایسهٔ محتوای Version 26 و Candidate 27: 7 فایل تغییر کرده‌اند (چهار فایل C++/test، دو فایل نسخه/README و یک گزارش جدید). همهٔ فایل‌های `source_reference/` byte-for-byte یکسان باقی مانده‌اند.
+- GitHub repository همچنان source tree C++/MQL5 ندارد؛ سورس اجرایی در بستهٔ Library است و مخزن عمدتاً Worklog، داده‌های واقعی بروکر، Chartها و Parity evidence را نگه می‌دارد. تغییرات سورس را نمی‌توان صرفاً با Worklog commit به source tree مخزن نسبت داد.
+
+### راستی‌آزمایی مجدد Candidate 27
+- Clean Release CMake configuration و Build اهداف Domain، Foundation، Real-Market Probe و Target-Coverage Probe موفق شدند. اجرای دستی Foundation PASS و CTest real-market/Dukascopy برابر 1/1 PASS شد.
+- تلاش همین نشست برای تکمیل `ew_analysis_abi_tests` از مسیر ساخت shared library به timeout محیط خورد؛ بنابراین ABI test در این راستی‌آزمایی تازه INCOMPLETE است، نه PASS. در Evidence قبلی Candidate 27، Clean Build و ABI PASS ثبت شده بود؛ این سابقه حفظ می‌شود اما با اجرای فعلی اشتباه نمی‌شود.
+- اجرای مجدد Candidate 27 روی CSV دوسالهٔ MT5، `RANGE_FRACTION`:
+  - M5: 21/21 Snapshot، success=21، searchComplete=21، incomplete=0؛ SHA خروجی=`b72853b6b91574e8620d68fe6a851b4b2781d0e6c95aeccb6a079e34ee596424`، دقیقاً برابر Evidence.
+  - M15: 21/21 Snapshot، success=21، searchComplete=21، incomplete=0؛ SHA=`1d467521df9224df30aa6693801a41e0045de40bf05b499540b533be15d44561`، دقیقاً برابر Evidence.
+- شمارنده‌های M15/Range: 4 target snapshots، 15 target records، 3 tradeAvailable و 3 tradeValid. Snapshotها شامل یک Triangle-E pending، یک W2→W3 pending و یک W2→W3 active/entry reached هستند؛ این فقط تأیید تولید ساختار و setup تاریخی است و ادعای PnL/profitability نیست. M5/Range یک مورد tradeAvailable داشت، اما tradeValid=0 به‌علت entryAlreadyPassed و TP1 reached؛ هیچ ستاپ قابل ورود گزارش نشده است.
+- محدودهٔ Full-history پذیرش‌شده همچنان محدود به M5/Range و M15/Range (21 snapshot هرکدام) و M15/LEGACY final-only است. M5/LEGACY، M15/MDF و M5/SMC دوساله timeout/incomplete باقی‌اند. Batch روش ALL روی 120 روز M5/M15 نیز کامل نشده است.
+
+### بازبینی محصول و پذیرش MT5
+- فایل فعال `mql5/Indicators/ElliottWaveAnalyzer.mq5` در بسته وجود دارد؛ گزارش Runtime Fix علت خطای قبلی array-out-of-range را مقداردهی بافر پیش از تخصیص MT5 می‌داند و مسیر missing waves را به Root-search window نسبت می‌دهد. این اصلاحات فقط با C++/static checks مستند شده‌اند؛ MetaEditor compile و مشاهدهٔ چارت MT5 بعد از آن هنوز تأیید نشده‌اند.
+- `mql5/Experts/EWCoreAnalysisSmokeTestEA.mq5` فقط Smoke Test EA است؛ EA معاملاتی تولیدی هنوز ساخته/تحویل نشده است. Indicator پورت شده اما پذیرش عملیاتی MT5 ندارد.
+- CMake پیش‌فرض فقط Real-Market Dukascopy test را در CTest ثبت می‌کند. Foundation و ABI executables با `EXCLUDE_FROM_ALL` هستند و باید دستی build/run شوند؛ PASS پیشین آن‌ها جداگانه مستند است.
+- تفکیک قراردادها حفظ می‌شود: SearchComplete به معنی validated بودن همهٔ Waveها نیست؛ ساختارهای provisional/unresolved نباید Trade تولید کنند. Root/Trade gate در Snapshotهای آزموده‌شده، W1 جدید و اجزای in-progress را به‌درستی از ستاپ قابل معامله جدا کرده است.
+
+### پروفایل تازهٔ M5/LEGACY و اصلاح اولویت فنی
+- روی Candidate 27 و دادهٔ واقعی MT5 XAUUSD/M5/LEGACY/30d (5,988 کندل بسته) یک Build تشخیصی `-O2 -g -pg` اجرا شد؛ زمان instrumented=9.37s. این زمان benchmark Release نیست.
+- Flat profile تازه: `EWBuildSwings`=8.73%، `PruneBefore`=8.45% (349,729 calls)، `FindIndexTimeSide`=6.62% (19,242,561 calls)، `ResolveCachePivotFingerprint`=4.79%، `ImpulseFromW1`=4.51% (872,086 calls)، `CEWCountEvaluator::V`=4.51% (101,498,997 calls)، `MergeSwingLedger`=3.94%، `TryGet`=3.10%، `ResolveSubRequest`=3.10%، `CEWRangeExtremaIndex::MaxHigh`=2.97%، `EWFib_Pick`=2.82% و `LegsConsistent`=2.54%.
+- پروفایل قبلی M5/LEGACY/14d نسبت 16.22% برای `ImpulseFromW1` ثبت کرده بود؛ پروفایل جدید 30d روی stack فعلی آن را 4.51% نشان می‌دهد. بنابراین ImpulseFromW1 هنوز مهم است اما دیگر نباید به‌صورت پیش‌فرض بزرگ‌ترین گلوگاه فرض شود. اولویت باید با پروفایل فعلی M5/LEGACY و اثر واقعی end-to-end تعیین شود.
+- در کد فعلی `PruneBefore(cutoff)` برای هر Swing Merge فراخوانی می‌شود؛ در کل یک Analyze مقدار cutoff برابر `current_.time.front()` و ثابت است، اما Pivot Ledger برای هر call دوباره `remove_if` روی تمام رکوردها اجرا می‌کند. یک آزمایش قبلی min-time fast return با محاسبهٔ min در همان فراخوانی به‌دلیل فقط 0.4% بهبود رد شده بود؛ در Candidate فعلی هیچ min-time state پایدار نگهداری نمی‌شود. فرضیهٔ جدید: نگهداری `minimumExtremeTime` به‌صورت invariant داخل Ledger (به‌روزرسانی O(1) در insert و بازسازی فقط پس از prune واقعی) باید مسیر بدون حذف رکورد را با شرط `cutoff <= min` فوراً بازگرداند، بدون پیمایش و بدون تغییر ترتیب/ID/revision. این فرضیه هنوز Patch نشده است.
+- گام بعد: baseline Release جفتی روی M5/LEGACY/30d و 14d ثبت شود؛ سپس persistent minimum-time guard فقط در scratch Candidate ساخته و با تست‌های prune/insert/reset/out-of-order و byte-identical full probe سنجیده شود. اگر سود پایدار نداشت، رد شود و سپس تحلیل ImpulseFromW1 و EWBuildSwings ادامه یابد.
