@@ -1999,3 +1999,24 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Full-History M15/MDF/2y با V32 نیز پیش از پایان ابزار هیچ Snapshot/PROBE_COMPLETE نداد؛ INCOMPLETE.
 - تفسیر: در 30d cache به‌طور معنی‌دار زمان MDF را کاهش داد؛ در 120d cache تقریباً همهٔ Build computation تکراری را حذف می‌کند اما تعداد 9.3M lookup/return/copy همچنان زیاد است و تحلیل بعد از ساخت Swingها نیز هزینهٔ جست‌وجو/validation دارد. گام بعد پروفایل Release-like پس از cache روی 30d و اجرای M5/SMC/120d با counters سبک است تا مشخص شود باقی‌ماندهٔ MDF عمدتاً هزینهٔ فراخوانی/کپی است یا هزینهٔ Search/validation بعد از آن.
 - هیچ Search cap، validation budget، pattern rule یا Trade policy تغییر نکرده است. تا PROBE_COMPLETE نباشد هیچ Snapshotی PASS محسوب نمی‌شود.
+
+
+### پروفایل MDF پس از cache و اجرای M5/SMC/120d — 2026-12-20
+
+- gprof V32 روی M15/MDF/30d (1,999 کندل) با cache engine-level، runtime instrumented=16.30s؛ این زمان معیار Release نیست. سهم‌ها:
+  - FindIndexTimeSide=6.93% (33,142,528 calls)
+  - CountEvaluator::V=6.18% (193,952,055)
+  - ResolveCachePivotFingerprint=5.24% (3,491,735)
+  - ImpulseFromW1=4.87% (715,926)
+  - ResolveSubRequest=4.68% (7,476,346)
+  - SubResolver::Resolve=4.31% (631,654)
+  - PatternSearch::FindFiveLeg=4.31% (243,164)
+  - LegsConsistent=3.75% (4,531,714)
+  - SearchModeOnSwings lambda=3.75% (5,273,417)
+  - BuildDegreeSwings=2.25% (501,590)
+- نتیجه: cache ساخت MDF از 30d گلوگاه اصلی Build را به سهم 2.25% رسانده؛ هزینهٔ غالب به Pivot lookups و مسیر Search/Validation منتقل شده است. این نشان می‌دهد برای 120d/Full history فقط افزایش cache کافی نیست.
+- اجرای M5/SMC/120d با V32 روی CSV واقعی MT5 Broker (23,609 کندل، 86 extended gaps، syntheticBars=0/gapFill=0) یک Snapshot کامل و PROBE_COMPLETE تولید کرد: pivots=295، waves=5 (4 completed، 0 validated، 5 provisional، 1 in-progress)، success=1، validationComplete=1، searchComplete=1، incomplete=0، budgetStops=0. Root status=`ATTEMPT_RESULT_NOT_SELECTED`؛ چهار leg منتخب W1-W4 همگی ترکیبی از NO_CANDIDATE/CANDIDATE_UNRESOLVED/INCOMPLETE_PATTERN/CONTAINING_PATTERN_IN_PROGRESS داشتند؛ targets=0 و tradeAvailable=0. پس محاسبهٔ 120d SMC کامل شد اما ساختار Root تأیید نشد و هیچ Trade صادر نشد.
+- زمان/exit code اجرای M5/SMC/120d در ابزار container ذخیره نشد، اما خود Log دارای Snapshot و PROBE_COMPLETE است؛ فقط completeness تحلیل ثبت می‌شود، نه runtime.
+- M15/MDF/120d روی 7,877 کندل همچنان در 220s هیچ Snapshot یا PROBE_COMPLETE نداد؛ progress diagnostics در آخرین نمونه 9.3M Build requests، 2,993 unique key، 9,297,006 cache hits و 178,410 cached swings را نشان داد. Full-History M15/MDF نیز در 300s بدون خروجی کامل ماند.
+- وضعیت روش‌ها اکنون: M5/SMC/120d analysis-complete اما Root-unvalidated؛ M15/MDF/120d و full-history INCOMPLETE؛ M15/MDF/30d analysis-complete و exact-output with cache. این وضعیت‌ها جداگانه حفظ می‌شوند.
+- گام بعد: بازبینی کد `CEWImpulseSearch::ImpulseFromW1` و lookup path `CEWPivotLedger::FindIndexTimeSide` در نسخهٔ پس از Min-Time guard؛ اولویت با محاسبهٔ خالص تکراری و lookup دقیق است. هیچ Candidate حذف و هیچ validation/budget/trade policy تغییر نمی‌کند.
