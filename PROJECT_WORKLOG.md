@@ -1982,3 +1982,11 @@ This section consolidates the project's standing purpose, architecture, constrai
   - خروجی کامل SHA-256 V28 و V32 دقیقاً برابر `f35360062ea746262d979ab9ab046120c196e5d2ea2fc51b265fb892a4d48124`؛ `PROBE_COMPLETE` و success/searchComplete/incomplete=1/1/0.
 - Full-History M15/MDF با V32 و مهلت container 300s شروع شد؛ تا پایان زمان محیط هیچ Snapshot، `PROBE_COMPLETE` یا Log ثبت نشد و process متوقف شد. این اجرا INCOMPLETE است؛ از آن هیچ Wave/Root/Target/Trade نتیجه‌گیری نمی‌شود. cache در پنجرهٔ 30d موفق است اما هنوز Full-History MDF را تکمیل نکرده است.
 - تصمیم فعلی: V32 cache candidate از نظر safety design و exact-output روی M15/MDF/30d پذیرفتهٔ اولیه است؛ پیش از ادغام باید Clean Apply از V28، regression tests برای reset/کلیدهای مختلف، کنترل Full Range/Legacy، و تلاش Full-History M15/MDF با روش پنجره‌ای/تحلیل چند snapshot انجام شود. ZIP و Library رسمی دست‌نخورده‌اند؛ Version 26 همچنان authoritative.
+
+
+### تکمیل کنترل افزایش پنجره و نتیجهٔ Full-History M15/MDF روی V32 — 2026-12-20
+
+- V32 روی M15/MDF/30d cache ratio=99.796% نشان داد: 501,590 requests، 500,566 hits، 1,024 misses و 26,873 swing در cache. خروجی SHA با V28 برابر بود و زمان 9.18s ثبت شد.
+- اجرای V32 روی M15/MDF/120d (7,877 کندل واقعی MT5 از 2026-08-20 تا 2026-12-18) به سقف زمانی محیط رسید؛ هیچ Snapshot، `PROBE_COMPLETE`، stderr metric یا time ثبت نشد. INCOMPLETE.
+- اجرای دوم Full-History M15/MDF روی کل 46,504 کندل نیز با V32 از مهلت اجرای ابزار عبور کرد؛ هیچ Snapshot/PROBE_COMPLETE/Log کامل به دست نیامد. INCOMPLETE. بنابراین cache 30d را تکمیل کرده ولی هنوز مشکل Full-History MDF را حل نکرده است.
+- برای تشخیص اینکه در پنجره‌های بزرگ‌تر حجم درخواست‌ها/کلیدهای یکتا چقدر رشد می‌کند، گام بعد فقط افزودن progress counters دوره‌ای در `BuildDegreeSwings` است (stderr، بدون تغییر stdout و ساختار Probe). سپس 120d M15/MDF و M5/SMC با همین دادهٔ واقعی اندازه‌گیری می‌شوند؛ هیچ rule/budget/search cap دستکاری نخواهد شد.
