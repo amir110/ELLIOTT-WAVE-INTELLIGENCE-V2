@@ -1990,3 +1990,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - اجرای V32 روی M15/MDF/120d (7,877 کندل واقعی MT5 از 2026-08-20 تا 2026-12-18) به سقف زمانی محیط رسید؛ هیچ Snapshot، `PROBE_COMPLETE`، stderr metric یا time ثبت نشد. INCOMPLETE.
 - اجرای دوم Full-History M15/MDF روی کل 46,504 کندل نیز با V32 از مهلت اجرای ابزار عبور کرد؛ هیچ Snapshot/PROBE_COMPLETE/Log کامل به دست نیامد. INCOMPLETE. بنابراین cache 30d را تکمیل کرده ولی هنوز مشکل Full-History MDF را حل نکرده است.
 - برای تشخیص اینکه در پنجره‌های بزرگ‌تر حجم درخواست‌ها/کلیدهای یکتا چقدر رشد می‌کند، گام بعد فقط افزودن progress counters دوره‌ای در `BuildDegreeSwings` است (stderr، بدون تغییر stdout و ساختار Probe). سپس 120d M15/MDF و M5/SMC با همین دادهٔ واقعی اندازه‌گیری می‌شوند؛ هیچ rule/budget/search cap دستکاری نخواهد شد.
+
+
+### پروفایل پیشرفت MDF در M15/120d و محدودیت باقی‌مانده — 2026-12-20
+
+- V33 همان V32 cache engine-level را با progress counters دوره‌ای در stderr اجرا کرد؛ counters فقط diagnostic هستند و در stdout/تحلیل اثر ندارند.
+- M15/MDF/120d (7,877 کندل واقعی MT5) تا سقف 220s پیش رفت اما Snapshot و PROBE_COMPLETE تولید نکرد؛ INCOMPLETE. آخرین progress: 9,300,000 درخواست، 2,993 کلید یکتا، 9,297,006 cache hit، 178,410 cached raw swings؛ hit ratio≈99.968%. بنابراین افزایش تعداد درخواست‌ها با تاریخچه 120d بسیار زیاد است و cache raw result به‌تنهایی پایان تحلیل را تضمین نکرد.
+- Full-History M15/MDF/2y با V32 نیز پیش از پایان ابزار هیچ Snapshot/PROBE_COMPLETE نداد؛ INCOMPLETE.
+- تفسیر: در 30d cache به‌طور معنی‌دار زمان MDF را کاهش داد؛ در 120d cache تقریباً همهٔ Build computation تکراری را حذف می‌کند اما تعداد 9.3M lookup/return/copy همچنان زیاد است و تحلیل بعد از ساخت Swingها نیز هزینهٔ جست‌وجو/validation دارد. گام بعد پروفایل Release-like پس از cache روی 30d و اجرای M5/SMC/120d با counters سبک است تا مشخص شود باقی‌ماندهٔ MDF عمدتاً هزینهٔ فراخوانی/کپی است یا هزینهٔ Search/validation بعد از آن.
+- هیچ Search cap، validation budget، pattern rule یا Trade policy تغییر نکرده است. تا PROBE_COMPLETE نباشد هیچ Snapshotی PASS محسوب نمی‌شود.
