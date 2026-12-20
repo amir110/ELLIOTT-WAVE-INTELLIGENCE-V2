@@ -2080,3 +2080,13 @@ This section consolidates the project's standing purpose, architecture, constrai
 - تعداد W4 sideways probes در نمونهٔ M5/LEGACY30 حدود 3.23M در profile قدیمی و در M15/MDF30 حدود 4.67M eligibility calls / 852,705 actual requests ثبت شده است. این تعداد مربوط به workloadهای جداگانه است و نباید با هم جمع یا مستقیماً مقایسه شود.
 - `SidewaysKind` خودش سبک است؛ هزینه در `sidewaysResolver_` نهفته است. پیش از cache کردن نتیجه، باید callback implementation و وابستگی‌های آن به `pivotLedger_.Revision()`, `ResolveCachePivotFingerprint`, validationDepth, parent pattern context, budget/stat counters و feature switches بررسی شوند. اگر نتیجه از context کامل مستقل نباشد، cache نتیجه ممنوع است.
 - گام بعد: source audit از `sidewaysResolver_` callsite و implementation، سپس شمارش pairهای یکتای (from,to,depth,pattern context) در یک Analyze بدون تغییر stdout. هیچ تغییر کدی در این مرحله اعمال نشده است.
+
+
+### تکمیل ممیزی W4 Sideways/Triangle و تصمیم عدم افزودن cache جدید — 2026-12-20
+
+- callback کامل `sidewaysResolver_` در `analysis_engine.cpp` و مسیر `ResolveSubRequest` بازبینی شد. درخواست W4 با rawPolicyBypass و Triangle-only mode ساخته می‌شود؛ قیمت/جهت/بازه و forbidComplete، diagonal permission/mode، noTriangle، validationDepth، fractalDegreeContext و ledgerRevision در مسیر تشخیصی/کلید cache لحاظ می‌شوند.
+- برای درخواست‌های deepest fixed-depth، `ResolveSubRequest` قبل از fingerprint/string key/cache lookup با قرارداد terminal، status=1/quality=0 برمی‌گرداند و signature diagnostics را ثبت می‌کند. این درخواست‌ها به‌درستی cache نمی‌شوند و تکرار آن‌ها باید terminal counter را افزایش دهد.
+- درخواست‌های non-terminal از `ResolveCachePivotFingerprint` و `ResolveCacheKey` کامل استفاده می‌کنند؛ cache نتیجهٔ خام فقط پس از Resolver/Validation نگهداری می‌شود و REVIEW downgrade بعد از cache اعمال می‌شود. در نتیجه افزودن یک cache جداگانه در Sideways callback با key ناقص، هم redundant است و هم می‌تواند counter/budget/validation semantics را خراب کند.
+- نتیجهٔ ممیزی: هیچ patch یا cache جدیدی در SidewaysKind/sidewaysResolver_ مجاز/لازم تشخیص داده نشد. Callback فعلی مسیرهای cache/terminal را دارد؛ هر بهینه‌سازی بعدی باید روی profiler دقیق و محاسبهٔ قطعی غیرتکراری متکی باشد، نه روی memoization موازی نتیجه.
+- این ممیزی هیچ کد production را تغییر نداد و Candidateها/ترتیب W4/Rule/Triangle validation دست‌نخورده ماندند.
+- ادامهٔ اولویت roadmap: ممیزی ثبات Root منتخب و مجوز ساختارهای تأییدشده با سه evidence متفاوت: M5/LEGACY/2y (Root همهٔ 5 leg validated)، M5/SMC/120d (Root unresolved)، M15/RANGE/2y (21 Snapshot و 3 trade-valid تاریخی). این سه وضعیت باید با قرارداد Root/Trade gate تطبیق داده شوند؛ سپس وضعیت Indicator/EA و دروازهٔ Windows/MT5 جداگانه بررسی شود.
