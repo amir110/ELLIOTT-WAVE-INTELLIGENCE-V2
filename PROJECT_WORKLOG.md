@@ -2020,3 +2020,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - M15/MDF/120d روی 7,877 کندل همچنان در 220s هیچ Snapshot یا PROBE_COMPLETE نداد؛ progress diagnostics در آخرین نمونه 9.3M Build requests، 2,993 unique key، 9,297,006 cache hits و 178,410 cached swings را نشان داد. Full-History M15/MDF نیز در 300s بدون خروجی کامل ماند.
 - وضعیت روش‌ها اکنون: M5/SMC/120d analysis-complete اما Root-unvalidated؛ M15/MDF/120d و full-history INCOMPLETE؛ M15/MDF/30d analysis-complete و exact-output with cache. این وضعیت‌ها جداگانه حفظ می‌شوند.
 - گام بعد: بازبینی کد `CEWImpulseSearch::ImpulseFromW1` و lookup path `CEWPivotLedger::FindIndexTimeSide` در نسخهٔ پس از Min-Time guard؛ اولویت با محاسبهٔ خالص تکراری و lookup دقیق است. هیچ Candidate حذف و هیچ validation/budget/trade policy تغییر نمی‌کند.
+
+
+### ممیزی دقیق ImpulseFromW1 و انتخاب آزمایش کم‌ریسک W5 V reuse — 2026-12-20
+
+- کد کامل `CEWImpulseSearch::ImpulseFromW1` بازبینی شد. تابع nested loops را برای W2/W3/W4/W5 اجرا می‌کند و break/continueها بر اساس قله/دره‌های قبلی، confirmation boundary، strict Fibonacci و W4 sideways هستند؛ هر early-break یا کاهش دامنهٔ این حلقه‌ها می‌تواند Candidate معتبر را حذف کند و مجاز نیست.
+- gprof پس از MDF cache: `ImpulseFromW1`=4.87% self و 715,926 calls. در Call graph، این تابع 5,955,724 فراخوانی EWFib_Pick و 27,941,407 دسترسی V() در پروفایل اختصاصی M5/LEGACY نیز دارد. V() قبلاً به آرایهٔ precomputed evaluator تبدیل شده و اکنون accessor سادهٔ array read است؛ بنابراین precompute عمومی مجدد توجیه ندارد.
+- یک تکرار دقیق محلی در حلقهٔ W5 دیده شد: مقدار `V(i5)` ابتدا برای مقایسه با `lastTop` و سپس برای len5، retr5، nonTrunc و trunc مجدداً خوانده می‌شود؛ در حالی‌که swings/evaluator در طول همین search ثابت‌اند. آزمایش محدود فقط مقدار `v5` را یک بار در هر i5 iteration می‌خواند و همان مقدار را در همین شرط‌ها reuse می‌کند؛ `V(i5+1)` دست‌نخورده می‌ماند. هیچ ترتیب حلقه، شرط، محاسبهٔ Fib، Candidate limit یا output decision تغییر نمی‌کند.
+- این patch فقط یک performance micro-optimization است و تا paired real-market exact-output روی M5/LEGACY/30d و M15/MDF/30d سود پایدار نشان ندهد رد می‌شود. هیچ تغییر production code هنوز اعمال نشده است.
