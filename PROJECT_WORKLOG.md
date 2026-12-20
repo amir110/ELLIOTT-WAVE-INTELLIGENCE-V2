@@ -2147,3 +2147,46 @@ This section consolidates the project's standing purpose, architecture, constrai
   3. C ABI read-only registry view with nodeId, groupId, parentNodeId, isAlternative, lifecycle, validation, start/end boundaries; ABI version bump and MQL5 wrapper update. Indicator should draw current primary/alternates and previously confirmed archived/not-selected structures with distinct style/legend, never send archived waves into TradeAdvisor.
   4. بعد از تثبیت Registry، طراحی Candidate/Alternate pool برای نگهداری second/cross-mode counts با own bounds و validation provenance. این جدا از Registry immutability است.
 - هیچ source production تغییر نکرده است؛ تنها Diagnostic counters/Probe در /mnt/data/review_alt_diag scratch هستند و به ZIP/Library وارد نمی‌شوند. Version 26 همچنان Library authoritative؛ V27 candidate و V28/V32/V33/V38 scratch history با هم مخلوط نشوند.
+
+
+## 2026-12-20 — تکمیل اصلاح Wave Structure Registry: حفظ Node تأییدشده و نسخه‌بندی تغییرات
+
+### ممیزی نقطهٔ توقف و پایهٔ تغییر
+- Worklog جاری، آخرین ممیزی Registry و شکست پنج assertion قبلی دوباره مرور شد. مرجع رسمی Library در شروع این مرحله Version 26 بود؛ Candidate دارای Shared OHLC Range Index در Library به‌صورت ZIP timestamped جدا نگهداری می‌شد و canonical را تغییر نداده بود.
+- ZIP رسمی Version 26 با SHA-256=`bd1c247ed584929bada586d2adeede4c1367fdceda4f68fde06a455c16577893`، اندازهٔ 655,391 بایت، materialize و استخراج شد. Candidate قبلی Shared OHLC Range Index با SHA-256=`aee0c54e29e45543878786f1819c437770c222ab2736dd709da9481e1318930d` مبنای مقایسهٔ قبلی بود.
+- علت شکست پنج assertion قبلی تفکیک‌نکردن برابری Snapshot از هویت ساختاری بود. شرط bar-index از WaveSnapshotEqual حذف نشد؛ تابع مستقل StructuralIdentity ایجاد شد تا rolling bar-index تغییر Snapshot را تشخیص دهد اما هویت موج را صرفاً با index نسبی کندل تغییر ندهد.
+
+### اصلاح Registry
+- فقط سه فایل سورس/تست در Patch مستقل Registry تغییر کردند: `include/ew_v17014/ew_wave_structure_registry.hpp`, `src/ew_wave_structure_registry.cpp`, `tests/ew_v17014_foundation_tests.cpp`.
+- `SEWWaveStructureNode` اکنون `lineageKey`, `version` و `previousVersionNodeId` دارد. این فیلدها داخل مدل C++ Registry هستند و ABI C را تغییر نمی‌دهند.
+- `WaveSnapshotEqual` بدون تضعیف باقی مانده و bar indexes، confirmation fields، validation و Fibonacci annotation را مقایسه می‌کند.
+- `WaveStructureIdentityEqual` هویت ساختاری را بر اساس degree/leg/label/pattern/direction/in-progress/primary-or-alternate و مرزهای مطلق time/price می‌سنجد؛ bar index و validation metadata در این identity وارد نشده‌اند.
+- Node provisional تا پیش از structural validation قابل به‌روزرسانی است. پس از تأیید، هندسه و provenance تأیید در همان market-time/price bounds ثابت می‌ماند؛ downgrade ورودی نمی‌تواند structureValidated، validation reason mask یا confirmation timeهای ثبت‌شده را پاک کند.
+- تغییر endpoint یا Pattern پس از تأیید، Node جدید با version افزایشی، node ID مستقل، bounds مستقل و predecessor link می‌سازد. نسخهٔ قبلی حفظ و در Snapshot بعدی به lifecycle غیرانتخاب‌شدهٔ مناسب منتقل می‌شود. تغییر group برای Node تأییدشده نیز بدون نسخهٔ جدید ممکن نیست.
+- یک lineage در هر Sync فقط یک بار مجاز است؛ duplicate key در همان Snapshot رد می‌شود، نه اینکه دو ساختار متعارض به Root جاری پذیرفته شوند.
+- هیچ Wave Search rule، Count/Anchor selection، Candidate enumeration، Root scoring، Elliott hard rule، validation budget، Fibonacci calculation، Target، Trade Advisor یا Trade eligibility تغییر نکرد.
+
+### تست‌ها و پذیرش
+- Foundation tests مسیرهای زیر را اضافه کرده و PASS شدند: initial confirmed v0؛ bar-index shift با حفظ node ID و full snapshot change detection؛ validation downgrade؛ endpoint change به successor مستقل؛ چند update برای provisional version؛ promotion به confirmed؛ عدم downgrade پس از promotion؛ pattern reclassification؛ version chain و predecessor IDs تا v3.
+- Clean Apply از استخراج تازهٔ Version 26 با ترتیب دقیق زیر بدون conflict:
+  1. `shared_range_index_20261220.patch`
+  2. `registry_immutability_v27.patch`
+  فایل‌های حاصل با Candidate تست‌شده byte-for-byte یکسان شدند.
+- Combined Clean Release Build با GCC 14.2 موفق شد و اهداف Domain/Probe/Foundation/Real-Market/Shared DLL/ABI را ساخت.
+- Foundation: PASS.
+- CTest و Dukascopy real-market fixture: 1/1 PASS.
+- C ABI tests: PASS (`All C ABI analysis tests passed`).
+- ASan/UBSan Debug Build: Foundation PASS و CTest real-market 1/1 PASS؛ sanitizer error گزارش نشد.
+- هیچ compiler warning/error در لاگ‌های ثبت‌شده مشاهده نشد.
+
+### بسته‌بندی Candidate و کنترل اصالت
+- ZIP Candidate با همان نام ثابت ساخته شد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`; اندازه=667,678 bytes؛ ZIP integrity PASS؛ SHA-256=`080a34f0af1869259c64d957f5228697e73d53d3afc5c2e258c16c84e7b33a3c`.
+- منشأ بسته: Library Version 26 + Shared OHLC Range Index patch + Registry immutability/versioning patch. Shared patch SHA-256=`168f01d6f83159b04b6897442dba3c156904be41412decc00e05cf6599658fa8`; Registry patch SHA-256=`1abf7407109b6186ddb4aaad1139c0f71188f059745fa2010c8483fcc3a9cb20`.
+- مقایسهٔ ZIP با Version 26: 9 فایل موجود تغییر کرده‌اند، 2 گزارش فارسی جدید اضافه شده‌اند، هیچ فایلی حذف نشده است. تمام 18 فایل `source_reference/` byte-for-byte یکسان باقی مانده‌اند؛ root داخلی `CPP_Migration_v1.70.14/` و نام بسته ثابت است.
+- گزارش فارسی درون بسته: `docs/WAVE_STRUCTURE_REGISTRY_IMMUTABILITY_20261220_FA.md`.
+- Evidence ZIP: `Wave_Structure_Registry_Immutability_Evidence_20261220.zip`; size=17,165 bytes؛ ZIP integrity PASS؛ SHA-256=`5753823d5b32533e30817cb6d48f7ff8d444142bc406404a5a25dc33f43b340f`. شامل هر دو Patch، گزارش، Build/CTest/Foundation/C ABI و ASan/UBSan logs است.
+
+### محدودیت‌ها و گام بعد
+- Candidate جدید هنوز به Library canonical منتقل نشده؛ Version 26 رسمی باقی می‌ماند تا Upload همان File ID با expected Version 26 موفق شود.
+- این اصلاح Registry داخلی را ایمن می‌کند، اما هنوز read-only Registry API به C ABI اضافه نشده و Indicator تاریخچهٔ Nodeهای archived/not-selected را رسم نمی‌کند. این گام بعدی جداگانه است؛ archived/alternate nodes نباید به Trade Advisor منتقل شوند.
+- Windows x64 DLL، MetaEditor compile و chart runtime در MT5 در این محیط تأیید نشده‌اند.
