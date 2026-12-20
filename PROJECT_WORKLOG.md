@@ -1874,3 +1874,11 @@ This section consolidates the project's standing purpose, architecture, constrai
 - گزارش فارسی در `docs/SHARED_OHLC_RANGE_INDEX_20261220_FA.md` و Evidence ZIP با SHA=`47782cf76761243c3174dd4532c20909d01c1853261cec5059b52c0e69761c5a` آماده شد.
 - ZIP canonical با نام و root داخلی ثابت ساخته شد: size=660,399 bytes، ZIP integrity PASS، SHA-256=`aee0c54e29e45543878786f1819c437770c222ab2736dd709da9481e1318930d`. Candidate آمادهٔ جایگزینی Library Version 26 است؛ تا تأیید upload، Version 26 همچنان نسخهٔ رسمی باقی می‌ماند.
 - Full-history M5/LEGACY، M15/MDF و M5/SMC همچنان از 300s محیط عبور می‌کنند و INCOMPLETE هستند؛ این روش‌ها PASS اعلام نشده‌اند. Windows x64 DLL، MetaEditor و live MT5 نیز تأیید نشده‌اند.
+
+
+### وضعیت نهایی انتشار Candidate Version 27 — 2026-12-20
+
+- ZIP Candidate با نام canonical ثابت و root داخلی ثابت ساخته و ZIP integrity آن PASS شد؛ size=660,399 bytes، SHA-256=`aee0c54e29e45543878786f1819c437770c222ab2736dd709da9481e1318930d`.
+- تلاش برای جایگزینی canonical Library file ID با expected Version 26 به‌علت Library upload rate limit رد شد؛ تلاش جداگانه برای گزارش و Evidence نیز با container session expired متوقف شد. بنابراین هیچ ادعایی مبنی بر انتشار Library Version 27 نداریم؛ **Version 26 همچنان نسخهٔ رسمی Library است** تا upload مجدداً ممکن شود.
+- Candidate ZIP و Evidence ZIP در همین نشست ساخته شدند و مسیرهای خروجی محلی آن‌ها: `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` و `/mnt/data/Shared_OHLC_Range_Index_Evidence_20261220.zip`. گزارش فارسی درون بستهٔ اصلی و Evidence ZIP موجود است.
+- این وضعیت انتشار، نتیجهٔ فنی و تست‌های Candidate را تغییر نمی‌دهد؛ اما Candidate تا جایگزینی canonical Library نسخهٔ رسمی محسوب نمی‌شود.
