@@ -2051,3 +2051,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - یک اجرای تکراری Baseline M15 و یک اجرای اولیه از Candidate در ترکیب فرمان‌ها به timeout خوردند؛ اجرای مستقل Candidate retry موفق شد. هیچ اختلاف خروجی مشاهده نشد؛ این timeoutها برای ادعای عملکرد استفاده نمی‌شوند.
 - نتیجه: last-key cache با وجود exact-output سود end-to-end پایدار نشان نداد؛ Candidate V35 رد می‌شود و در بسته ادغام نمی‌شود. بهینه‌سازی ImpulseFromW1 با local W5 V reuse نیز رد شده بود؛ خود تابع مورد ممیزی قرار گرفت اما تغییر الگوریتم/حلقه یا حذف Candidate مجاز و انجام نشده است.
 - مسیر جایگزین محدود برای MDF: container memoization فعلی `std::map<tuple<7 ints>, vector<SEWSwing>>` در هر Analyze تا میلیون‌ها بار lookup می‌شود (در 120d M15/MDF حدود 9.3M درخواست و 2,993 کلید یکتا). جایگزینی صرفاً container با `std::unordered_map` و equality دقیق هفت فیلد، بدون تغییر key، raw swing output، عمر cache یا copy semantics بررسی می‌شود. هیچ cache نتیجهٔ Merge/Validation/Root/Trade اضافه نمی‌شود.
+
+
+### رد unordered MDF cache map و انتخاب آزمایش داخلی EWFib_Pick — 2026-12-20
+
+- Candidate V36 فقط container cache MDF را از `std::map<tuple<7 ints>, vector<SEWSwing>>` به `std::unordered_map` با equality دقیق tuple و custom hash تغییر داد؛ key fields، cached raw result، return-by-value، reset-per-Analyze و تمام validation/search/trade paths ثابت ماندند. حداقل 4096 bucket در ابتدای Analyze reserve شد.
+- Release GCC `-O2 -DNDEBUG -g0`; Foundation PASS، Real-Market tests PASS (263 checks)، CTest=1/1 PASS.
+- M15/MDF/30d، چهار اجرا alternating: baseline=8.09/8.82s و candidate=8.80/8.09s؛ medianها تقریباً برابر (8.455s در برابر 8.445s). تمام خروجی‌ها SHA=`f35360062ea746262d979ab9ab046120c196e5d2ea2fc51b265fb892a4d48124` و PROBE_COMPLETE.
+- تصمیم: unordered map lookup در این workload سود قابل اتکایی ندارد؛ V36 رد می‌شود و canonical/package تغییر نمی‌کند.
+- پروفایل بعد از MDF cache نشان داده `EWFib_Dev` حدود 89.9M call و `EWFib_Pick` حدود 20.1M call در M15/MDF/30d دارد. تابع `EWFib_Pick` در همان translation unit به‌ازای هر level به `EWFib_Dev` فراخوانی می‌کند. آزمایش بعدی فقط expression دقیق `level<=0 ? 1e9 : abs(ratio-level)/level` را در حلقهٔ Pick inline می‌کند؛ ترتیب levelها، strict-`<` انتخاب tie، مقداردهی اولیه به اولین level، tolerance و empty-vector semantics دست‌نخورده می‌مانند. هدف صرفاً حذف call overhead است؛ در صورت نبود سود Release واقعی رد خواهد شد.
