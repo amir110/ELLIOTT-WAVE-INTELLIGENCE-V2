@@ -2090,3 +2090,12 @@ This section consolidates the project's standing purpose, architecture, constrai
 - نتیجهٔ ممیزی: هیچ patch یا cache جدیدی در SidewaysKind/sidewaysResolver_ مجاز/لازم تشخیص داده نشد. Callback فعلی مسیرهای cache/terminal را دارد؛ هر بهینه‌سازی بعدی باید روی profiler دقیق و محاسبهٔ قطعی غیرتکراری متکی باشد، نه روی memoization موازی نتیجه.
 - این ممیزی هیچ کد production را تغییر نداد و Candidateها/ترتیب W4/Rule/Triangle validation دست‌نخورده ماندند.
 - ادامهٔ اولویت roadmap: ممیزی ثبات Root منتخب و مجوز ساختارهای تأییدشده با سه evidence متفاوت: M5/LEGACY/2y (Root همهٔ 5 leg validated)، M5/SMC/120d (Root unresolved)، M15/RANGE/2y (21 Snapshot و 3 trade-valid تاریخی). این سه وضعیت باید با قرارداد Root/Trade gate تطبیق داده شوند؛ سپس وضعیت Indicator/EA و دروازهٔ Windows/MT5 جداگانه بررسی شود.
+
+
+### آغاز شمارش تشخیصی Alternate countهای کنارگذاشته‌شده در Root Chain — 2026-12-20
+
+- Source audit نشان داد `CEWCountOfferer` برای هر جست‌وجوی Impulse/Correction دو slot برتر (best/second) را نگه می‌دارد و اولویت structural validation را بر score اعمال می‌کند. در `CEWChainRunner::Run`، best به preferred waves افزوده می‌شود؛ اگر best کامل باشد، زنجیره به segment بعد می‌رود و second به alternate output افزوده نمی‌شود. second فقط وقتی `best.state != 1` باشد به `alternateWaves` append می‌شود.
+- در 21 Snapshot کامل M15/RANGE_FRACTION/Full-History، فیلد `alternates=0` در تمام 21 snapshot ثبت شده است. در Full-History M5/LEGACY و M5/SMC/120d نیز alternates=0 بود. این شواهد به‌تنهایی ثابت نمی‌کند Count دوم در جست‌وجو وجود نداشته؛ برای تشخیص، شمارندهٔ موقت لازم است.
+- Candidate تشخیصی scratch فقط تعداد `second.kind != 0` را پس از انتخاب best، تفکیک می‌کند به: تعداد secondهای پذیرفته‌شده، تعداد secondهای خودشان structureValidated، تعداد secondهایی که پس از best کامل کنار گذاشته می‌شوند و تعداد secondهایی که در terminal partial به alternate output اضافه می‌شوند. همچنین تعداد حالتی که هر دو mode (Impulse/Correction) best دارند اما یکی انتخاب می‌شود ثبت خواهد شد.
+- این شمارنده‌ها نباید بر انتخاب best/second، حلقه، بودجه، cache، validation، output waves، root selection یا trade eligibility اثر بگذارند؛ stdout اضافه‌شده صرفاً diagnostic است و برای exact-output مقایسه، خطوط summary diagnostic جدید از diff نرمال‌شده حذف می‌شوند.
+- آزمون هدف: M15/MDF/30d و M15/RANGE/30d و M5/LEGACY/30d روی دادهٔ واقعی MT5؛ Build/Foundation/Real-market PASS و مقایسهٔ همهٔ WAVE/ROOT/TARGET/TRADE/PROBE_COMPLETE با baseline. پس از شمارش، instrumentation به‌طور کامل از Candidate حذف می‌شود و تصمیم دربارهٔ طراحی واقعی Alternateها جداگانه گرفته خواهد شد.
