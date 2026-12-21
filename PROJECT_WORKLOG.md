@@ -2198,3 +2198,14 @@ This section consolidates the project's standing purpose, architecture, constrai
 - Upload مستقیم با container_path به علت file capture failure انجام نشد. فایل به مسیر exportشدهٔ `/mnt/data/files/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129_registry_candidate.zip` کپی و به‌صورت exact exported snapshot با file ID=`file_00000000c24c8210a12415f6664105c2` ثبت شد.
 - جایگزینی canonical Library file با همان `library_file_id=libfile_cf06e708fa108191be4dedbfca942632` و `expected_current_version=26` با پاسخ `rate_limit_exceeded` رد شد. هیچ overwrite موفقی رخ نداده و canonical Library همچنان Version 26 است.
 - اقدام بعدی: پس از رفع rate limit، دقیقاً همین source_file_ref و همان library_file_id و expected version 26 را برای upload مجدد استفاده کن؛ پیش از آن Version 26 را دوباره list کن و اگر version تغییر کرده بود، rebase/reconcile انجام بده. Candidate محلی و evidence ZIP حفظ شده‌اند.
+
+
+### تکمیل Upload به Library و تحویل دانلود — 2026-12-21 (تأیید نهایی)
+
+- وضعیت ثبت‌شده در بخش قبلی صرفاً تاریخچهٔ تلاش ناموفق در زمان ثبت آن است و دیگر وضعیت جاری نیست.
+- canonical file با همان نام و شناسهٔ پایدار جایگزین شد: `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`؛ `library_file_id=libfile_cf06e708fa108191be4dedbfca942632`.
+- نتیجهٔ عملیات: `succeeded` / `File overwritten.`; نسخه از 26 به 27 ارتقا یافت.
+- تأیید پس از عملیات با `files.list`: Version 27، اندازهٔ 667,678 bytes، نام و مسیر canonical بدون تغییر.
+- منبع دقیق جایگزینی، exported candidate snapshot با file ID=`file_00000000fe108210b167aae79d9add39` بود.
+- ZIP محلی در `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` کنترل شد: `unzip -t` PASS؛ SHA-256=`080a34f0af1869259c64d957f5228697e73d53d3afc5c2e258c16c84e7b33a3c`.
+- لینک sandbox دانلود این بسته در پاسخ همان جلسه ارائه شد.
