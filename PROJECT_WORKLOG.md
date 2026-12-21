@@ -2209,3 +2209,212 @@ This section consolidates the project's standing purpose, architecture, constrai
 - منبع دقیق جایگزینی، exported candidate snapshot با file ID=`file_00000000fe108210b167aae79d9add39` بود.
 - ZIP محلی در `/mnt/data/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` کنترل شد: `unzip -t` PASS؛ SHA-256=`080a34f0af1869259c64d957f5228697e73d53d3afc5c2e258c16c84e7b33a3c`.
 - لینک sandbox دانلود این بسته در پاسخ همان جلسه ارائه شد.
+
+
+# PROJECT_WORKLOG.md — append-only entry
+
+## 2026-12-21 — Alternate Count domain model and single-Root-segment collection probe
+
+### Worklog review and intent
+
+- Reviewed the public project Worklog and the current canonical Library release before starting this stage.
+- The carried-forward finding was that `CEWCountOfferer` keeps only `best` and `second`; `CEWChainRunner` can advance after a complete preferred count without publishing the second count, and a strong count from another mode can be lost. This is inherited from the v1.70.14 port but is insufficient for preserving structurally distinct C++ alternatives.
+- The previous stage added an independent Alternate Count domain model. This stage instruments exactly the first segment of the selected Root, and must not change Preferred selection, existing Alternate output, Targets, Registry, or Trade Advisor input.
+
+### Implemented
+
+The package now includes an opt-in diagnostic probe for the first selected Root segment:
+
+- `include/ew_v17014/ew_count_offer.hpp` / `src/ew_count_offer.cpp`: observer hook after all structural Offer checks and before `best`/`second` ranking. The capture-specific bypass applies only to ranking-only pruning during the isolated replay. Normal mode defaults to the original filters.
+- `include/ew_v17014/ew_chain_runner.hpp` / `src/ew_chain_runner.cpp`: optional stop after a specified chain segment; the probe stops after segment zero. The default remains `-1` (no forced stop).
+- `include/ew_v17014/ew_analysis_engine.hpp` / `src/ew_analysis_engine.cpp`: diagnostic result and opt-in setter. The probe runs after Preferred Waves, Target Builder, Trade Advisor and Registry synchronization. It performs a baseline replay and capture replay, compares the first selected Root segment, fingerprints the full primary output before/after, restores mutable analysis state, and stores the captured records only in `result.alternateSegmentProbe.candidates`.
+- `include/ew_v17014/ew_alternate_count.hpp` / `src/ew_alternate_count.cpp`: ownership-transfer method `ReleaseCandidates()` avoids duplicating the records and canonical identity strings when returning the captured pool.
+- `tools/ew_alternate_count_segment_probe.cpp`: standalone real-broker runner that emits a complete primary-output TSV and a candidate CSV.
+- `tests/ew_alternate_count_model_tests.cpp`: adds a test that transfers 512 retained candidates without duplicating them and confirms the source Pool is emptied.
+- `docs/ALTERNATE_COUNT_SEGMENT_PROBE_20261221_FA.md`: full methodology and results.
+- `CPP_MIGRATION_VERSION.txt`: append-only history note.
+
+The public C ABI remains `0x00020007`; the MQL5 bridge, Indicator, EA and `source_reference/` are unchanged. Probe is disabled by default and is not wired into the production `result.waves`, `result.alternatives`, Root selection, Registry or Trade Advisor.
+
+### Positive full-history broker results
+
+Source: original raw MT5 Broker XAUUSD/M15 history. The input snapshots are contiguous prefixes of the original 46,504-row broker CSV; CSV rows are byte-preserved, and timestamps remain in broker-server time. Companion metadata was derived from the original broker metadata, with monthly counts clipped to each prefix and current-bar metadata marked not applicable to historical prefixes. No OHLC/time/spread/volume row was altered, and no synthetic bars, gap fill, resampling or interpolation was used.
+
+**Snapshot A:** 40,869 rows, 2025-01-02 01:00 through 2026-09-24 01:00 (broker-server clock).
+- Main analysis: success=1, complete=1, 4,662 pivots, 177 preferred waves, 4 Targets, tradeValid=1, tradeAvailable=1.
+- Selected Root group 1, segment 0; anchor bar 25,596; segment bars 25,596..30,492.
+- Accepted structural Offer observations=970; unique candidate identities=804; inserted=804; updated=11; unchanged duplicates=155; build failures=0; invalid pool adds=0; resource exhaustion=0; validation budget stops=0; validation starts=251.
+- 773 structurally validated/confirmed candidates and 31 provisional candidates.
+- Approximate peak Pool memory=759,796 bytes (record data about 609,036 bytes, average 757.5 bytes/record, plus approximate identity/index capacity). Excludes allocator bookkeeping, fragmentation and implementation-specific unordered-container overhead. Candidate ownership is transferred to the Probe result; a second full Candidate copy is not retained.
+- Both baseline and capture replays reconstructed the same preferred segment. Full primary Preferred/Alternate-existing/Target/Trade output compared byte-for-byte equal. SHA-256=`39450c62369f540040766b21dd6674a021a2294b1f04e286522dab4ea6e42517`.
+- Four non-empty Targets and a valid/available Trade Setup existed in both runs.
+
+**Snapshot B:** 42,892 rows, 2025-01-02 01:00 through 2026-10-23 23:45 (broker-server clock).
+- Main analysis: success=1, complete=1, 5,202 pivots, 177 preferred waves, 4 Targets, tradeValid=1, tradeAvailable=1.
+- Same selected Root anchor/group/segment as Snapshot A.
+- Identical 970 accepted Offers, 804 unique candidate identities, 11 updates, 155 unchanged duplicates, 773 confirmed and 31 provisional; resource/build/invalid/budget failures=0; approximate peak Pool memory=759,796 bytes.
+- Candidate ID set and full canonical identity-key set were exactly equal to Snapshot A (zero keys added or removed), showing stable identity under later history extension.
+- Four Targets and valid/available Trade remained exactly equal between baseline and capture. Trade lifecycle moved from pending to active/entry reached as later broker bars were added; within Snapshot B the baseline and capture records were still byte-identical.
+- Full primary output SHA-256=`bc403a8075fa9470a62db99e496998e8401e45ea8a2f5274d44afe323aedf3e2`.
+
+### Time overhead and candidate mix
+
+Five paired replays on Snapshot A gave baseline segment median=9.541527 ms, capture median=14.752390 ms, median paired added time=4.755721 ms (mean added=4.553963 ms; range=2.847651..5.955279 ms). This is the added cost measured inside the isolated first segment replay, not a claim that the whole engine is 50% slower.
+
+The 804 unique records had the following identical pattern mix in both positive snapshots: Zigzag 241; Impulse 225; Triple Three 189; Correction 92; Ending Diagonal 28; Leading Diagonal 18; Regular Flat 6; Running Flat 3; Descending Triangle 1; Expanded Flat 1. All are associated with the selected segment. None is passed to the Trade Advisor.
+
+### Secondary real-broker controls
+
+- M15/ATR/14d, 921 bars: 742 accepted offers, 603 unique, 37 updates, 102 unchanged duplicates, 293 confirmed, 310 provisional, 2 in-progress; approximate Pool memory=706,627 bytes. Full primary output stayed byte-identical (SHA=`f9b3b85685afc8ba1e28868d7ef1473ffca3cb9743d6053fb3ce8db7281f27d2`). This particular short window had no Target or Trade Setup, so it only verifies unchanged empty target/trade outputs.
+- M5/ATR/7d, 1,380 bars: 445 accepted offers, 415 unique, 28 updates, 2 unchanged duplicates, 240 confirmed, 175 provisional; approximate Pool memory=386,181 bytes. Full primary output stayed byte-identical (SHA=`970b956b20b4ab69cf6adb7a68e2ea78182562d0a962fd0af387e12cfaafa5fa`). No Target/Trade Setup existed in this short window.
+
+### Guard rejection and incomplete run (not counted as PASS)
+
+- M15/Range Fraction as-of 32,999 rows, through 2026-05-27 01:00: the main analysis was successful and had four Targets plus a valid/available Trade Setup, but the baseline replay did not reproduce the selected first Root segment (`BASELINE_REPLAY_MISMATCH`). The probe correctly rejected the collection run; it did not mark it PASS. The primary output was still unchanged. This replay mismatch remains an explicit diagnostic follow-up.
+- M5/ATR/14d, 2,759 bars: execution exceeded the environment's 240-second limit and remained incomplete. It is not included in performance or acceptance results.
+
+### Final verification after ownership-transfer correction
+
+- GCC 14.2 Release build: PASS.
+- CTest: 3/3 PASS (Dukascopy real-market, Registry ABI real-market, Alternate Count model).
+- Foundation tests: PASS.
+- C ABI tests: PASS.
+- Standalone Alternate Count model ASan/UBSan with leak detection: PASS.
+- Full-project ASan/UBSan build: NOT COMPLETED within the environment time limit; no project-wide sanitizer PASS is claimed.
+- Both positive full-history M15 snapshots were rerun after the ownership-transfer change: Probe PASS; candidate CSV contents/hashes unchanged; full primary output hashes unchanged.
+- `source_reference/` file comparison against canonical package Version 29: 16 files, zero differences. C ABI remains `0x00020007`; no MQL5 source or bridge modifications were made.
+- Windows x64 DLL build, MetaEditor compile and live MT5 execution remain NOT VERIFIED.
+
+### GitHub Worklog synchronization attempt
+
+- Target repository/branch/file: `amir110/ELLIOTT-WAVE-INTELLIGENCE-V2`, `main`, `PROJECT_WORKLOG.md`.
+- The append-only entry was prepared and saved to the Library. An actual `git ls-remote` attempt failed because this runtime could not resolve `github.com`; the active tool set also exposes no GitHub write/commit operation. No verified GitHub commit or push exists, and the remote Worklog must not be described as synchronized.
+- This exact append-only entry is ready to append when a GitHub write integration is connected/authorized. Do not send personal access tokens in chat.
+
+### Next engineering steps
+
+1. Diagnose and fix the 32,999-row `BASELINE_REPLAY_MISMATCH` without weakening the guard.
+2. Continue the same instrumented, one-segment-at-a-time process for later Root segments, then other degrees, using the same output fingerprint and Trade boundary checks.
+3. After multiple segments are measured, evaluate a production-facing collection contract. Keep provisional/unconfirmed counts out of Root selection and Trade permission.
+4. Do not repeat the already closed three-profile Parity Suite.
+5. Finish Windows x64 DLL/MetaEditor/MT5 acceptance separately.
+
+### Synchronization status
+
+This entry is stored in Library as a separate append-only file. The canonical remote `PROJECT_WORKLOG.md` is not yet updated because the GitHub write/network blocker above remains. No remote commit is claimed.
+
+## 2026-12-21 — Windows CTest `Not Run` correction
+
+- User reported `3 - ew_alternate_count_model_tests (Not Run)` and `CTest failed (8)` from `build-windows.ps1`.
+- Root cause was confirmed in the delivered Version 30 package: `CMakeLists.txt` registered three tests, but `build-windows.ps1` supplied an explicit build target list containing `ElliottWaveCore` and only the two real-market test executables. The Alternate Count test executable was therefore never built before CTest attempted to run it.
+- Corrected `build-windows.ps1` by adding `ew_alternate_count_model_tests` to the explicit build targets and changing the expected CTest result from 2/2 to 3/3.
+- Added `docs/WINDOWS_CTEST_NOT_RUN_FIX_20261221_FA.md` with the cause, correction, native verification and remaining Windows-only acceptance step.
+- Clean Linux Release configure/build on the corrected source using GCC 14.2 succeeded for all four targets (`ElliottWaveCore` plus three test executables). CTest executed all three tests and reported `100% tests passed, 0 tests failed out of 3`; `ew_alternate_count_model_tests` ran and passed rather than being Not Run.
+- No C++ algorithm, CMake test registration, assertion, broker fixture, ABI, MQL5 bridge, or `source_reference/` file was changed. The correction is limited to build orchestration and package documentation/history.
+- Windows/MSVC execution cannot be performed in this Linux environment and remains unverified. After replacing the package, the user needs to run ` .\build-windows.ps1 -Configuration Release` in Developer PowerShell for VS 2022. Expected result is CTest 3/3 PASS followed by the DLL SUCCESS line.
+- The historical CTest paragraph in `README_CPP_MIGRATION_STAGE3_FA.md` was explicitly superseded with a dated note so it no longer tells users to expect 1/1 from the current package. It now describes the three current tests and points to the Windows CTest correction report.
+- Final corrected package rebuilt with the original canonical filename and unchanged internal root path; ZIP integrity check passed with 151 unique entries. Final archive SHA-256: `3d8ea1c69da6a76bfa9de684fef3b6597238614a778c4f7aa693b8926039e15e`; final size 718,461 bytes. The four paths replaced are `build-windows.ps1`, `CPP_MIGRATION_VERSION.txt`, `README_CPP_MIGRATION_STAGE3_FA.md`, and the existing `docs/WINDOWS_CTEST_NOT_RUN_FIX_20261221_FA.md`.
+
+## 2026-12-21 — Whole selected-Root Alternate Count collection and multi-segment identity
+
+### User acceptance context
+
+- The user confirmed that the DLL and production Indicator compiled successfully on the previously delivered package.
+- This stage changes C++ collection/replay code and the C++ domain model only. MQL5 source files, the bridge and ABI layout are unchanged; a fresh Windows x64 DLL build is still required for this package, while the Indicator source does not require a source rebuild for this change.
+
+### Implementation
+
+- The opt-in Alternate Count Probe now supports `--segment all`, collecting all selected Root-chain segments in one full ChainRunner replay.
+- Baseline replay reproduces the exact selected Root using its pre-refinement state/budget where Root refinement selected the result. Capture replay starts from the same immutable Root/pivot snapshot with a separate bounded diagnostic budget so prior validation consumption does not silently suppress alternatives.
+- ChainRunner now runs to its natural end in all-segment mode; look-ahead, retries and `forbidComplete` behavior are preserved. Candidate capture remains scoped to the selected Root segments.
+- Root comparison uses the selected Root snapshot immediately before Hierarchy. The post-analysis fingerprint still covers full Preferred/Alternate-existing/Target/Trade output and must remain unchanged.
+- `SEWAlternateSegmentMembership` and `SEWAlternateCount::preferredSegments` preserve a Candidate's associations with multiple preferred Root segments. Candidate identity remains structural and independent of group/segment, so one count seen in multiple segments remains one unique identity with several memberships.
+- Membership merges are deterministic; legacy single-membership fields mirror the first sorted membership. Pool accounting includes membership-vector capacity.
+- The model test now verifies one structural Candidate can retain three distinct Root Segment memberships while remaining one pool identity. Ownership-transfer coverage for 512 Candidates remains in place.
+- `tools/ew_alternate_count_segment_probe.cpp` accepts `--segment all` and writes the complete primary output plus a candidate CSV containing all memberships.
+- The Probe remains opt-in and disabled by default. Candidate records remain isolated in `result.alternateSegmentProbe.candidates`; they are not added to `result.waves`, `result.alternatives`, Root selection, Registry or Trade Advisor.
+
+### Real broker results
+
+Source data: raw XAUUSD/M15 MT5 Broker history. Inputs are contiguous prefixes of the original broker CSV; OHLC, timestamps, spread and volumes are unchanged. No synthetic bars, resampling, interpolation or gap filling was used.
+
+**Snapshot A — 40,869 rows, through 2026-09-24 01:00 broker-server time**
+- Main analysis: success=1, complete=1, 4,662 pivots, 177 preferred waves, four non-empty Targets, tradeValid=1, tradeAvailable=1.
+- Whole selected Root: eight preferred Root waves across three segments.
+- Accepted structural Offers=1,325; unique Offer identities=952; updated observations=194; unchanged duplicates=179; build failures=0; invalid adds=0; resource exhaustion=0; validation budget stops=0.
+- After marking the exact primary Count selected in each Root segment, 949 unique identities have at least one true Alternate membership and 3 are Preferred-only. Alternate memberships=1,131; selected-primary memberships=3.
+- Pool state across all identities: 914 structurally confirmed, 38 provisional. Among true Alternates: 912 confirmed and 37 provisional; among Preferred-only identities: 2 confirmed and 1 provisional. Four Alternate Candidates are in-progress.
+- Segment memberships=1,134: Group 1/Segment 0=1 selected + 803 Alternate; Group 2/Segment 1=1 selected + 295 Alternate; Group 3/Segment 2=1 selected + 33 Alternate.
+- 797 identities have one membership, 128 have two and 27 have three. There are 155 unique Candidate identities associated with more than one Segment. All 952 identity keys and membership sets, including selected-primary flags, match Snapshot B exactly.
+- Approximate Pool capacity=838,709 bytes, including Candidate record, identity/index and membership capacities; excludes allocator bookkeeping, heap fragmentation and implementation-specific container node overhead.
+- Baseline and capture Root prefixes both match the selected Root; full primary outputs are byte-identical. Four Targets and a valid/available Trade Setup remain unchanged. Primary SHA-256=`39450c62369f540040766b21dd6674a021a2294b1f04e286522dab4ea6e42517`.
+
+**Snapshot B — 42,892 rows, through 2026-10-23 23:45 broker-server time**
+- Main analysis: success=1, complete=1, 5,202 pivots, 177 preferred waves, four non-empty Targets, tradeValid=1, tradeAvailable=1.
+- Identical 1,325 accepted Offers, 952 unique Offer identities, 949 true Alternate identities, 3 Preferred-only identities, 1,134 memberships (1,131 Alternate and 3 selected), 912 confirmed / 37 provisional Alternates, 838,709-byte estimated Pool capacity and zero resource/build/invalid/budget failures.
+- Candidate ID, canonical identity key and all membership lists exactly equal Snapshot A (zero additions/removals).
+- Baseline/capture Root prefixes and complete primary outputs match byte-for-byte. Four Targets and a valid/available Trade Setup remain unchanged. Primary SHA-256=`bc403a8075fa9474d44afe323aedf3e2`.
+
+**Snapshot C — 32,999 rows, through 2026-05-27 01:00 broker-server time**
+- Main analysis completed with 3,054 pivots, 79 waves, five existing alternates, four Targets and a valid/available Trade Setup.
+- Whole Root Probe: 548 accepted Offers; 509 unique Offer identities; 508 true Alternate identities and one selected-only Preferred identity; 488 confirmed / 20 provisional Alternates, plus one provisional selected identity; 508 Alternate memberships + one selected membership; approximate Pool capacity=426,610 bytes; zero build failures, invalid adds, resource exhaustion or validation budget stops.
+- Baseline and capture both reproduced the five-wave preferred Root prefix and the full primary output remained unchanged.
+- One additive `NO_CANDIDATE` Reason drift remains on Root wave 4. Geometry, pivot sequence, validation state and Root prefix are unchanged, but exact ReasonMask equality is false. This is explicitly recorded as additive Reason drift, not exact Reason parity.
+
+### Full-Root timing
+
+Five paired baseline/capture runs on Snapshot A produced:
+- Baseline median=8.233218 ms.
+- Capture median=18.528440 ms.
+- Median added Root replay time=12.830667 ms; range=10.036125..24.530104 ms. The fifth repetition was a slower outlier; median is used as the central estimate.
+
+This is the extra time of the isolated whole-Root replay, not a claim that the whole engine is slowed by this percentage. In Snapshot A the main analysis elapsed about 287.28 ms; the measured added replay is about 3.0% of that elapsed time. Normal analysis does not incur this cost because the Probe is disabled by default.
+
+### Verification
+
+- GCC 14.2 Release build: PASS.
+- CTest: 3/3 PASS (Dukascopy real-market, Registry C ABI real-market, Alternate Count model).
+- Foundation tests: PASS.
+- C ABI tests: PASS.
+- Standalone Alternate Count model ASan/UBSan with leak detection: PASS.
+- Two positive full-history snapshots have exact Reason match and identical Root-prefix/primary-output guards. Snapshot C has the additive `NO_CANDIDATE` Reason drift described above; no exact ReasonMask match is claimed for it.
+- C ABI remains `0x00020007`; no MQL5 source/bridge or `source_reference/` content was changed.
+- The closed three-profile Parity Suite was not rerun.
+
+### Next steps
+
+1. Define the production-facing retention/output contract using structural identity plus multi-segment memberships.
+2. Keep provisional and in-progress Candidates separate from any display/archive surface that implies structural confirmation; no provisional Candidate may become a Root or Trade permission.
+3. Evaluate other competing Root candidates and lower degrees separately, preserving degree/parent identity boundaries.
+4. Only after those contracts are tested should a display-only Registry publication be considered. Keep Trade Advisor input primary-selected-only.
+5. Do not repeat the closed three-profile Parity suite. A fresh Windows x64 DLL build is needed for this C++ package; the MQL5 sources were not changed.
+
+### Synchronization
+
+This append-only entry is saved in the Library in both the project folder and the Library root. The canonical GitHub `PROJECT_WORKLOG.md` is not updated by this operation; no GitHub commit or push is claimed because the runtime still lacks the required network/write access.
+
+
+## 2026-12-21 — Final Alternate-vs-Preferred membership classification and Offer score capture
+
+- Added `preferredSelected` to each `SEWAlternateSegmentMembership`. This flag is membership-specific, not Candidate-global: one structural count can be selected as the preferred primary in one Root segment and remain a genuine Alternate membership in another.
+- `CEWChainRunner::AppendLeaf` builds the canonical identity of the actual selected Count for each segment. The isolated capture replay matches that identity against the Offer pool and marks only the corresponding membership as selected-primary. The probe fails closed if it cannot mark exactly one selected membership per selected Root segment.
+- The `CEWCountOfferer` observer now runs after final Quality/Coverage calculation and validation penalties/bonuses, but before best/second ranking. Candidate CSVs therefore include the final Offer quality and score, rather than preliminary values.
+- Model tests cover marking one membership preferred-selected while retaining two other Alternate memberships, as well as idempotent re-marking.
+- Final Snapshot A/B: 1,325 accepted Offers -> 952 unique structural identities; 949 identities have at least one true Alternate membership, and three are selected-only. The 1,134 segment memberships comprise 1,131 Alternate memberships plus three selected-primary memberships. Of 949 Alternate identities, 912 are structurally confirmed and 37 provisional. The three selected-only identities are two confirmed and one provisional. A and B match exactly in every identity key, segment association and selected flag.
+- Final Snapshot C: 548 accepted Offers -> 509 unique identities; 508 true Alternates and one selected-only Preferred identity. Among the Alternates, 488 are confirmed and 20 provisional. The one selected-only identity is provisional. Root/primary output remains unchanged, but the previously reported additive `NO_CANDIDATE` Reason drift on Root wave 4 remains; exact ReasonMask parity is not claimed for C.
+- Updated five paired whole-Root timings on final code: baseline median=8.233218 ms, capture median=18.528440 ms, median added replay=12.830667 ms, range=10.036125..24.530104 ms. This is the isolated diagnostic replay overhead; normal engine runs do not execute it because the feature remains opt-in and disabled by default.
+- Final GCC 14.2 Release build PASS, CTest 3/3 PASS, standalone Alternate Count ASan/UBSan with leak detection PASS. `source_reference/`, MQL5 bridge/Indicator/EA sources and C ABI remain unchanged (`0x00020007`).
+- No parity suite was repeated. Current stage still does not publish these candidates to public Alternate output, Registry or Trade Advisor; the next step is to design that output contract around validated Alternatives, selected-primary membership, provisional separation and stable parent/degree identity.
+
+
+## 2026-12-21 — Final Preferred-selected identity marking and post-validation Offer scores
+
+- Added `preferredSelected` to `SEWAlternateSegmentMembership`. This is membership-scoped rather than Candidate-scoped: a structural count can be selected as the primary Count in one Root segment and remain a true Alternate in another.
+- `CEWChainRunner::AppendLeaf` now builds the same canonical Alternate Count identity for the exact selected Count and marks the corresponding group/segment membership. The isolated Probe verifies exactly one selected-primary membership per selected Root segment; failure to map an identity fails the Probe closed.
+- `CEWCountOfferer` invokes the diagnostic observer after final `Quality`, `Coverage` and validation penalty/bonus calculation, immediately before best/second ranking. Candidate CSVs therefore carry final Offer quality/score values.
+- The model regression test verifies three segment memberships on one Candidate, marking only one Preferred-selected, leaving the other two as Alternates, and idempotent repeated marking.
+- Final Snapshot A/B totals: 1,325 accepted Offers, 952 unique identities, 949 true Alternate identities and three Preferred-only identities. Segment memberships: 1,131 Alternate and three selected-primary. Of 949 true Alternates, 912 are structurally confirmed and 37 provisional. The three Preferred-only identities are two confirmed and one provisional. The full identity keys, segment relationships and selected flags match exactly across both snapshots.
+- Snapshot C totals: 548 accepted Offers, 509 unique identities, 508 true Alternates and one selected-only provisional Preferred. Of the true Alternates, 488 are confirmed and 20 provisional. The additive `NO_CANDIDATE` Reason drift on Root wave 4 remains and is not claimed as exact ReasonMask parity.
+- Five final-Code paired whole-Root timings: baseline median 4.758618 ms (range 4.480056..7.317647 ms), capture median 21.070253 ms (range 18.115154..65.403579 ms), median added replay 16.590197 ms (range 11.588444..58.085932 ms). The first timing repetition was a slower outlier; median is used. Probe remains opt-in and disabled by default.
+- Final CTest 3/3 PASS and standalone Alternate Count ASan/UBSan PASS. No MQL5 source, bridge, Indicator/EA, C ABI layout or `source_reference/` content changed; C ABI remains `0x00020007`.
+- Current stage still does not publish the captured candidates to public Alternate output, Registry or Trade Advisor. Next engineering task is the production retention/display contract, keeping provisional candidates separate and Trade Advisor input selected-primary-only.
