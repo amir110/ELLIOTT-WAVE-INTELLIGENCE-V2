@@ -2418,3 +2418,51 @@ This append-only entry is saved in the Library in both the project folder and th
 - Five final-Code paired whole-Root timings: baseline median 4.758618 ms (range 4.480056..7.317647 ms), capture median 21.070253 ms (range 18.115154..65.403579 ms), median added replay 16.590197 ms (range 11.588444..58.085932 ms). The first timing repetition was a slower outlier; median is used. Probe remains opt-in and disabled by default.
 - Final CTest 3/3 PASS and standalone Alternate Count ASan/UBSan PASS. No MQL5 source, bridge, Indicator/EA, C ABI layout or `source_reference/` content changed; C ABI remains `0x00020007`.
 - Current stage still does not publish the captured candidates to public Alternate output, Registry or Trade Advisor. Next engineering task is the production retention/display contract, keeping provisional candidates separate and Trade Advisor input selected-primary-only.
+
+
+## 2026-12-21 — Alternate Count Registry archive and lower-degree Parent capture
+
+### Scope and design contract
+
+- Continued from the verified whole-selected-Root collection stage. The archive uses two separate layers: a unique Count Node containing full multi-pivot identity, lifecycle, validation evidence and version lineage; and a separate Segment Membership carrying degree, group/segment, parent reference, stable Parent identity, active/historical state and Alternate/selected-primary classification.
+- A multi-pivot Count is not coerced into a single `SEWWaveStructureNode`. Stable Parent identity is separate from session-local `parent_node_id`, preventing equal-looking child counts under different parents/degrees from being merged.
+- Confirmed structural changes are versioned as successor nodes; provisional evidence may update before confirmation. Historical confirmed nodes remain readable. Provisional, in-progress and selected-primary-only records are not presented as confirmed Alternate history.
+- C ABI is now `0x00020008`. Read-only Count Node and Membership records are 388 and 88 bytes respectively. The MQL5 bridge mirrors the packed records and exposes size/count/copy functions. The Indicator reads the committed archive and draws only complete, structurally confirmed records with a true Alternate membership. The chart draw cap is display-only and does not truncate Registry/API storage.
+- Trade Advisor remains primary-only. No Alternate or provisional record is passed into its input. The three-profile Parity suite was not repeated.
+
+### Lower-degree capture
+
+- The existing selected-Root archive is extended by a passive observer during ordinary hierarchy search. It captures only Offers that survive the normal production ranking filters; it does not bypass the child `best/second` filters. Therefore the lower-degree capture is an observed subset and is explicitly non-exhaustive.
+- Every lower-degree Count carries a stable structural Parent identity, Parent node reference, child degree and its own segment membership. Root D0, child D1 and grandchild D2 are kept separate.
+- Primary-selected Count membership is not published as a true Alternate membership. Selected-only records are excluded from the public Alternate archive; an identity with a valid Alternate membership remains eligible for the archive under that relationship.
+
+### Real broker verification
+
+Source: raw MT5 Broker XAUUSD/M15, 40,869 closed bars. Original OHLC, timestamps, spread and volume were preserved; no synthetic bars, resampling, interpolation or gap filling was used.
+
+Final C ABI real-market output:
+
+`bars=40869 nodes=407 active=170 archived_validated=9 archived_primary_validated=9 archived_alternate_validated=0 alternates=0 versioned=0 alt_count_nodes=2609 alt_count_memberships=2609 alt_count_confirmed=2076 alt_count_provisional=533 alt_count_historical=1375 alt_count_active=1040 alt_count_lower_degree=411 alt_count_parent_identity_missing=0 alt_membership_alternate=2609 alt_membership_selected=0 alt_membership_active=1040 alt_membership_historical=1569 degree_counts=D2:299,D1:112,D0:2198 alt_count_revision=3 revision=3 checks=9497 failures=0`
+
+- 2,198 archived Count nodes are D0/Root-chain records, 112 are D1 and 299 are D2. All 411 lower-degree records have non-zero stable Parent identities and every Membership resolves to the matching Parent identity on its Node.
+- 2,076 nodes are structurally confirmed and 533 remain provisional. 1,040 are active in the current snapshot and 1,375 are historical. Membership state totals are 1,040 active and 1,569 historical.
+- All 2,609 exported Memberships in this archive are explicitly classified as Alternate; selected-only records are not falsely published as Alternates.
+- The C ABI integration test executes the same three real-history checkpoints in two sessions, one with the Alternate archive enabled and one with it disabled. Summary, Trade payload, Preferred Waves, existing public Wave Alternates, Targets and primary Wave Registry nodes are compared byte-for-byte and remain equal. The final real-broker suite performs 9,497 checks with zero failures.
+
+### Build and regression verification
+
+- GCC 14.2 Release build: PASS.
+- CTest: 3/3 PASS (Dukascopy real-market, Registry/C ABI real-market, Alternate Count model).
+- ABI regression fixes exact C/MQL record sizes at Node=388 bytes and Membership=88 bytes for ABI `0x00020008`.
+- Full broker Registry/C ABI test: 9,497 checks, zero failures.
+- All 16 files in `source_reference/` were compared with the previous canonical package; zero changed, missing or extra files.
+- A full project ASan/UBSan build did not complete within this environment's execution limit; no project-wide sanitizer PASS is claimed.
+- MetaEditor compile and live MT5 chart rendering for the new ABI/Indicator integration remain to be verified in the user's Windows terminal.
+
+### Delivery and remaining scope
+
+- Canonical package filename and internal root remain unchanged. This source stage updates the C++ engine/registry, C ABI, MQL5 bridge, production Indicator, ABI real-market tests, package version notes and documentation.
+- Competing Root-chain collection is not included in the 2,609 Count archive results. The 411 D1/D2 records are descendants of the selected Root lineage, not competing Roots. A separate Root-challenger inventory/retention stage remains open.
+- Further work: review competing Root candidates with independent identity/score/validation provenance; extend lower-degree coverage without losing Parent/Degree boundaries; then compare production display/archive retention and any later Indicator changes while keeping Trade Advisor primary-only.
+- User already confirmed that the previous DLL and Indicator compiled successfully. Because this delivery updates C ABI and the production Indicator bridge/source, a fresh Windows x64 DLL build and MetaEditor compile are needed for this package. No compile-error details are part of this Worklog.
+
