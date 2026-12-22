@@ -1,3 +1,16 @@
+## 2026-12-22 — Fix duplicate UTF-8 BOM in MQL5 bridge
+
+- User reported MetaEditor error: `unknown symbol '﻿' (0xFEFF) EWCoreAnalysisBridge.mqh 1:1`.
+- Inspected canonical Library ZIP v38 and confirmed `mql5/Include/ElliottWave/EWCoreAnalysisBridge.mqh` began with two consecutive UTF-8 BOM byte sequences (`EF BB BF EF BB BF`), which explains the unknown-symbol error.
+- Removed exactly one redundant leading BOM. Preserved the remaining single UTF-8 BOM and all source text; no functional MQL5/C++ code changes were made.
+- Scanned every `.mq5`, `.mqh`, and `.mq4` file in the package: no remaining repeated leading UTF-8 BOMs.
+- Rebuilt the official ZIP under the unchanged canonical filename. ZIP integrity PASS; 129 entries. Confirmed `CPP_Migration_v1.70.14/build-windows.ps1` remains present (1,242 bytes). All archive entries other than the bridge file are byte-identical to the pre-fix package.
+- Rebuilt the delivery ZIP with the repaired official ZIP nested at its original path. Outer ZIP and nested ZIP integrity PASS; nested bridge bytes match the repaired standalone package.
+- Canonical Library package and delivery bundle overwritten in place successfully; canonical paths and filenames retained.
+- Standalone repaired bridge file SHA-256: `0ec16e83dff4d2ecce29806d9bba62d3e4668cedc0d77b89c140c30bf5f4a70e`. Official ZIP SHA-256: `30f725fd63d0af1d3a8db5cf6e52d45b971f28f0ef706c8a7cc87573aad2b69c`. Delivery ZIP SHA-256: `bee7a7cd85847da9dd7ffeb01d009c22534e8f791bba9c0645caa9e49fabb221`.
+- No Windows/MetaEditor compile was run here. User must recompile the Indicator/bridge to confirm the reported encoding error is cleared.
+- No compiler-error details are recorded in this Worklog, per project rule.
+
 # ELLIOTT WAVE INTELLIGENCE V2 — Project Work Log
 
 > Central, append-only working record. Update this file after every meaningful action, decision, test, delivery, or repository change. Do not overwrite historical findings; append dated entries and correct mistakes with an explicit correction note.
