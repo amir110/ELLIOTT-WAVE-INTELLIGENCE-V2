@@ -2652,3 +2652,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - New package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.130.zip`, SHA-256 `ad3d65df375d35178fd535962c94d1aa4f869f1067713a06faa6555ba38d7063`; ZIP integrity PASS. Delivery bundle: `ElliottWave_v0.2.130_Delivery_20261222.zip`, SHA-256 `c5601eb960043eec3cfbb8001eeb5e35cdfef2dc1173164184bc1db1c3e5fed6`; ZIP integrity PASS and contains standalone PowerShell build script and nested project ZIP.
 - Detailed implementation report: `docs/REGISTRY_DISPLAY_FILTERS_20261222_FA.md`; detailed chart observations: `docs/INDICATOR_CHART_REVIEW_20261222_1731.md`.
 - Still open: diagnose M15/M5 one-pivot seeds with exact raw broker bars; complete uncapped MDF search; extend Target/Projection coverage to the new chart endpoint; diagnose missing MN1 MTF bars; verify EA order lifecycle separately. The submitted M5 profile remains capped at 3,000 sub-tests with truncation enabled and is not an Exhaustive acceptance result.
+
+
+## 2026-12-22 — v0.2.130 Library upload status
+
+- The v0.2.130 package and delivery bundle were built and verified in the active work container. Direct conversation download artifacts were created.
+- Upload attempts for the v0.2.130 project package, delivery bundle, implementation report and worklog append were rejected by the Library file-upload rate limit; the returned retry window was 19 hours. No Library upload is claimed and the existing v0.2.129 Library package remains unchanged.
+- The verified v0.2.130 package SHA-256 is `ad3d65df375d35178fd535962c94d1aa4f869f1067713a06faa6555ba38d7063`; delivery bundle SHA-256 is `c5601eb960043eec3cfbb8001eeb5e35cdfef2dc1173164184bc1db1c3e5fed6`.
+- GitHub implementation report: [docs/REGISTRY_DISPLAY_FILTERS_20261222_FA.md](docs/REGISTRY_DISPLAY_FILTERS_20261222_FA.md). GitHub project worklog contains the implementation and verification entry.
