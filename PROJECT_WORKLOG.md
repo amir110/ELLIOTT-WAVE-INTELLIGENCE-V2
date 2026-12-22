@@ -2676,3 +2676,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - GCC 14.2 Release build PASS; CTest 3/3 PASS; MQL delimiter/BOM scan 28 files/zero issues; 91 Indicator inputs/no duplicates; ABI 0x00020008 unchanged; C++ production sources unchanged vs v0.2.130; source_reference 16/16 byte-identical. Windows/MSVC and MetaEditor build for v0.2.131 were not run here.
 - Full package: ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.131.zip SHA-256 83da3c4bfc945b0e6de361b24b5019077c097aa01101580dacf987c76c34a39d. Delivery bundle SHA-256 d4129a78dbb622f6f8757ef1e800ecf9e571c591a66a54fd51b5d89a0f42ab45. Evidence ZIP SHA-256 6924a6f670cd431b4bc66c6184a6b506502ded38f899a48b790b3179d052987a.
 - Detailed report: docs/VALIDATION_FOLLOWUP_20261222_FA.md. No production C++ engine, ABI or original v1.70.14 reference source changes.
+
+## 2026-12-22 — User confirmed v0.2.131 C++ and MQL5 compilation
+- User confirmed in this conversation that both the C++ DLL/build and the MQL5 sources for the delivered v0.2.131 package compiled successfully.
+- This closes the user-side Windows C++ build and MetaEditor compile acceptance items previously marked not run in this environment. It does not by itself establish correct live chart rendering, complete long-history MDF execution, Target/Projection coverage through the 2026-12-22 chart endpoint, or the EA order lifecycle.
+- The user plans to provide a fresh ten-timeframe chart set in the next conversation using `MT5_XAUUSD_EXHAUSTIVE_CHART_PROFILE_v0.2.131.set`; compare those charts against the v0.2.131 baseline and keep the chart pack distinct from the earlier `elliottwaveanalyzer_charts_2612221731` run.
+- Preset purpose: consistent MT5 Indicator inputs across the XAUUSD chart set, especially `InpMaxSubTests=0` (no artificial sub-test cap) and the configured 1,600-bar lookback. Zero removes this configured budget cap; it does not guarantee completion under all runtime/resource constraints.
+- The GitHub `PROJECT_WORKLOG.md` is updated. No file on the user's own computer is modified by this repository update.
