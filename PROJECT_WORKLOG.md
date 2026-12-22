@@ -2466,3 +2466,58 @@ Final C ABI real-market output:
 - Further work: review competing Root candidates with independent identity/score/validation provenance; extend lower-degree coverage without losing Parent/Degree boundaries; then compare production display/archive retention and any later Indicator changes while keeping Trade Advisor primary-only.
 - User already confirmed that the previous DLL and Indicator compiled successfully. Because this delivery updates C ABI and the production Indicator bridge/source, a fresh Windows x64 DLL build and MetaEditor compile are needed for this package. No compile-error details are part of this Worklog.
 
+
+## 2026-12-22 — Competing Root chains and lower-degree Alternate retention
+
+### Resolver preservation of second Counts
+
+- The lower-degree hierarchy path previously received only the winning `SEWCount` in `SEWSubResolveResult`; eligible per-mode `best/second` alternatives were dropped at the resolver boundary before the Parent append callback.
+- `SEWSubResolveResult` now carries `alternateCandidates`, each with its own Count, exact winning swing vector, scale, mode and metric. Eligible mode winners and policy-accepted `second` Counts are retained; rejected pattern/kind/endpoint states remain excluded. The global Resolver winner is removed from its own Alternate list.
+- Hierarchy archives the selected child Count with a selected-primary membership, then archives the remaining eligible mode/second Counts with the same stable Parent identity, Degree and Segment descriptor. No second search is executed, no best/second ranking or selected winner is changed, and the existing Trade Advisor input stays primary-only.
+- Added a deterministic Foundation test with two different impulse Counts: the original best remains the Resolver winner, while the second Count and its own eight-swing vector are preserved in `alternateCandidates`. Foundation test executable PASS.
+
+### Competing Root capture
+
+- Successful non-selected Root chains are collected under independent identity keys derived from symbol/timeframe, scale/threshold, absolute Anchor time/price/side and neighboring structure. Each chain owns its Count identity and Segment membership; memberships are tagged with `COMPETING_ROOT`.
+- A Root candidate's locally selected Count can still be a competing Root relative to the globally selected Root. The membership-level flag therefore remains distinct from `preferredSelected`; the global selected Root continues as the public Preferred output.
+- Root challenger collection is observational and bounded to successful chains and structurally accepted Offer candidates. It does not enumerate rejected/raw Anchor combinations exhaustively. Invalid/non-count Offer states are not promoted to archive candidates, and a Root build-failure counter remains diagnostic rather than bypassing validation.
+
+### Real broker results
+
+Source: raw MT5 Broker XAUUSD/M15, 40,869 closed bars, broker-server timestamps and original OHLC/Spread/volume; no synthetic bars, resampling, interpolation or gap filling.
+
+Final C ABI result:
+
+`bars=40869 nodes=407 active=170 archived_validated=9 archived_primary_validated=9 archived_alternate_validated=0 alternates=0 versioned=0 alt_count_nodes=19073 alt_count_memberships=19514 alt_count_confirmed=9421 alt_count_provisional=9652 alt_count_historical=6312 alt_count_active=5440 alt_count_lower_degree=128 alt_count_competing_root_anchors=113 alt_count_parent_identity_missing=0 alt_membership_alternate=19301 alt_membership_competing_root=17188 alt_membership_classified=19514 alt_membership_selected=213 alt_membership_active=5446 alt_membership_historical=14068 degree_counts=D2:99,D1:29,D0:18945 alt_count_revision=3 revision=3 checks=59703 failures=0`
+
+- 19,073 unique Count Nodes and 19,514 Segment Membership records.
+- 18,945 D0/Root-chain Count Nodes, 29 D1 and 99 D2 lower-degree Alternate Count Nodes (128 lower-degree Alt records in total).
+- 113 independently identified observed competing Root anchors and 17,188 `COMPETING_ROOT` memberships.
+- 9,421 structurally confirmed and 9,652 provisional nodes; 5,440 active and 6,312 historical nodes.
+- All 128 lower-degree Nodes have a stable non-zero Parent identity; no Parent identity was missing.
+- 213 selected-primary memberships are separately represented; Alternate and Competing-Root roles are membership-scoped.
+
+### Preservation of primary analysis and trade
+
+The real-market C ABI regression runs identical history checkpoints in two sessions, with Alternate archive enabled and disabled. Summary, Preferred Waves, pre-existing public Wave Alternates, Targets, Trade Advisor payload and primary Wave Registry records remain byte-for-byte identical. The archive does not feed Root selection or Trade Advisor.
+
+### Verification and delivery
+
+- GCC 14.2 Release build: PASS.
+- CTest: 3/3 PASS.
+- Standalone Foundation tests: PASS.
+- Legacy real-market Dukascopy D1 test: PASS, 263 checks, zero failures.
+- Broker Registry/C ABI integration: 59,703 checks, zero failures.
+- All 16 `source_reference/` files compared against canonical Library V36: zero differences.
+- ABI remains `0x00020008`; Count Node=388 bytes, Membership=88 bytes.
+- Full project ASan/UBSan was not completed within the available execution limit; no project-wide sanitizer pass is claimed.
+- The package keeps the canonical filename and internal root. 128 files, ZIP integrity PASS. 17 existing files changed, two documentation files added, none removed; all original `source_reference/` files are byte-identical.
+- No compiler-error details are recorded in this Worklog, per the project rule.
+
+### Remaining scope
+
+- Competing Root inventory is based on observed successful Root chains and accepted Offer candidates; it is not exhaustive over all raw/rejected Anchor candidates.
+- Lower-degree inventory retains per-mode winning candidates and policy-accepted second Counts. Counts rejected by normal hard rules/policies are not surfaced.
+- User must run the new Windows x64 DLL build and MetaEditor compile for this package because the C++ Resolver and production archive/Indicator bridge changed; previous successful compile confirmation applies to the previous source package, not this one.
+- Live MT5 chart rendering for ABI `0x00020008` remains to be verified. The already-closed three-profile Parity suite is not repeated.
+
