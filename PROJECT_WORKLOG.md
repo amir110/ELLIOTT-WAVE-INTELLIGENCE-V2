@@ -2695,3 +2695,9 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Full review: `docs/INDICATOR_CHART_REVIEW_20261222_1905_FA.md` (created in commit `10d4927c4be18c84c6199e069b03196b30918043`).
 - Next engineering work: (1) improve transparent Trade Advisor blocking diagnostics; (2) trace M5/M15 provisional/unvalidated structures and M2 difference on exact broker bars; (3) improve Fibonacci ladder identity/anchor/price/status labels and overlap handling; (4) diagnose missing MN1/D1 MTF bars; (5) verify EA order lifecycle with dedicated diagnostic/test-account logs. Target/Projection through this chart endpoint remains NOT VERIFIED without matching raw broker bars or Probe output. No closed Parity suite or redundant Smoke test was repeated.
 
+### M15 user annotation: manually drawn wave not reproduced
+- The M15 screenshot contains a white user-drawn wave path, a circle around one section, and a Persian question asking why the Indicator did not identify/draw the same count.
+- This remains an unresolved structural trace. The screenshot panel says Search COMPLETE, LEGACY pivot source and validation 2/49 PARTIAL; it does not expose the per-candidate trace or exact manual anchor times/prices.
+- Follow-up must map every manual turning point to exact raw broker bar/time/price, inspect Pivot Ledger membership, determine whether pivot merge/scale filtered it, check whether a Root/Count/Alternate was enumerated, record exact Elliott validation rejection if applicable, and finally inspect renderer filtering. Do not assume it was hidden or rejected by a particular rule without evidence; do not lower Elliott hard rules or pass it to TradeAdvisor unless independently validated.
+- Updated chart review with this unresolved case in commit `1c8b41e98d0ad69e97b6a0d4bdff3bd679718d5b`.
+
