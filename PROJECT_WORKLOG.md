@@ -1,3 +1,11 @@
+## 2026-12-22 — User confirmed MetaEditor compilation after BOM repair
+
+- User confirmed that the production Indicator now compiles successfully after replacing the repaired `EWCoreAnalysisBridge.mqh` (duplicate UTF-8 BOM removed).
+- This closes the reported MetaEditor source-encoding/compile blocker for the repaired package.
+- This confirmation does not by itself establish that the new Windows x64 DLL was rebuilt from this package or that the production Indicator renders correctly at runtime.
+- Next acceptance steps remain: (1) run the package's `build-windows.ps1 -Configuration Release` on Windows and retain the actual result, if not already run; (2) load the updated DLL and production Indicator on a real broker chart and verify initialization, API ABI `0x00020008`, wave/pivot/alternate/archive presentation and absence of runtime errors. Do not rerun the already-closed three-profile Parity suite.
+- After runtime rendering is verified, continue the planned Target / forward-projection / Trade Geometry acceptance review on real broker data.
+
 ## 2026-12-22 — Fix duplicate UTF-8 BOM in MQL5 bridge
 
 - User reported MetaEditor error: `unknown symbol '﻿' (0xFEFF) EWCoreAnalysisBridge.mqh 1:1`.
