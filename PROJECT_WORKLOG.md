@@ -2554,3 +2554,62 @@ The real-market C ABI regression runs identical history checkpoints in two sessi
 - Rebuilt the delivery bundle with the repaired project ZIP nested at the same path. Outer ZIP and nested project ZIP integrity PASS; nested script presence and bytes verified. Delivery bundle size=762,786 bytes; SHA-256=`28397144c63a6a7d0d8543952b4662164a35a15a060ef4af486f82c34f0d12ca`.
 - Canonical Library package was overwritten in place using the same stable Library file ID `libfile_cf06e708fa108191be4dedbfca942632`; operation succeeded and version advanced from 37 to 38. The delivery bundle was also overwritten at `/ElliottWave_v0.2.129_Delivery_20261222.zip`.
 - No C++/MQL5 source, algorithm, ABI, market data, tests, or source_reference content was changed. No build or CTest was run during this packaging-only repair; prior test results remain the results documented for the recovered script/package. Windows/MSVC remains unverified until the user runs the script.
+
+
+## 2026-12-22 — Chart review, Target/Trade coverage, Root diagnostics, MDF and EA follow-up
+
+### User acceptance received
+
+- User confirmed Windows x64 DLL build and MetaEditor compile for the preceding package, and supplied seven XAUUSD chart images (Weekly, Daily, H4, H1, M30, M15, M5) plus the matching `.set` file.
+- The charts confirm actual Indicator initialization/drawing, but do not imply that every structure is fully validated. M5 explicitly blocks Trade output while validation is incomplete.
+- User authorized continuing Registry/display, Target/Forward Projection, Trade Advisor and EA work.
+
+### Competing Root Renderer and capture diagnostics
+
+- Updated the production Indicator renderer so `COMPETING_ROOT` Membership is rendered independently of `ALTERNATE`; a Count selected within its own competing Root is no longer omitted. Challenger Root gets distinct color/label, Anchor ID/time tooltip and priority under the existing draw cap. Global Preferred selection and Trade Advisor inputs are unchanged.
+- Added precise materialization failure reasons (invalid Count/context/pattern, swing index, time order, price, confirmation/observation, resource failure). In-progress one-pivot seeds are counted separately and not reported as Count materialization failures.
+- In a replay of the last 1,600 raw bars available in the Broker CSV: M15 had 14 incomplete single-pivot seeds and no multi-pivot materialization failures; M5 had 59 incomplete single-pivot seeds and 43 successive same-candle extremes. Same-candle extremes remain rejected because assigning them chronological order would fabricate a wave sequence.
+- The supplied screenshots extend through 2026-12-22, but original Broker CSVs available in the repository end on 2026-12-18; exact chart-panel counts after that date cannot be reproduced from these shorter CSVs.
+
+### Raw-broker Target / Forward Projection / Trade evidence
+
+No synthetic bars, aggregation, interpolation, resampling, or gap-fill were used. Raw inputs:
+- XAUUSD M5: 139,357 rows, through 2026-12-18 13:30 broker-server time; SHA-256 `bc1d58d10d9d3391333c662b6b6c56005af42494be94cef28c3111f9ff62a8eb`.
+- XAUUSD M15: 46,504 rows, through 2026-12-18 13:15 broker-server time; SHA-256 `5d8bf040ef12c0f030dffc223515816293f645a3dafa4b85447a6e1ab481e499`.
+
+30-day cadence / 120-day warm-up results:
+- M15 LEGACY: 21/21 snapshots complete; 3 snapshots with Targets; 12 Target records; 7 actual-price anchors accepted and 5 still Forward Projections; 5 Trade-available snapshots; 1 valid Trade Setup.
+- M15 RANGE_FRACTION: 21/21 complete; 2 Target snapshots / 8 records; 2 actual anchors and 6 projections; 2 Trade-available snapshots; 1 valid pending Setup.
+- M5 LEGACY latest 120 days: 4/4 complete; no Target or Trade records.
+
+M15 LEGACY endpoint (2026-12-18 13:15 broker-server time): one W2 38.2% actual-price anchor accepted at 3854.25 (Projection 3865.33895977); 50%, 61.8% and 78.6% remain projections. Trade Advisor outputs a valid Pending SELL LIMIT: Entry 4163.9742226, Stop 4703.50718665, TP1 3037.78463185, TP2 2499.89190806, TP3 1823.7704687, RR1 2.0873, RR2 3.0843. This is a historical pending setup, not an EA-submitted order or a current 22 December signal.
+
+LogScale target-tolerance re-review: the reference-leg length is also in transformed log coordinates, so the existing comparison is dimensionally consistent. The earlier suspicion of a unit mismatch was incorrect. Added a Foundation regression covering an in-tolerance log-price match and an out-of-tolerance projection; no Target acceptance rule was changed.
+
+### MDF child-hierarchy performance
+
+- MDF window High/Low rescans now use monotonic sliding deques. Canonical sorting uses a stable comparator equivalent to the prior ordering; same-bar ambiguity is grouped; side/bar cluster and pivot-ID lookups are indexed.
+- Raw MDF child swings are cached per Analyze by exact key `(degree, from, to)`; replay Snapshot/Restore includes the cache and Fractal archive. No Count/Candidate/Validation/selected output is cached.
+- Baseline/Candidate on actual XAUUSD M5 and M15 last-1,600-bar CSVs with archive enabled: full Probe output byte-identical.
+- M15 7,877 bars with explicit `maxSubTests=3000` completes in 3.77s but is explicitly validation-incomplete; 1,742 pivots and 162 waves (69 confirmed, 93 provisional, one in-progress), no Target/Trade. M5 23,609 bars with the same cap is also validation-incomplete; 5,225 pivots and 99 waves (76 confirmed, 23 provisional, one in-progress), no Target/Trade.
+- Uncapped large-window MDF did not produce a final result within the available run window; exhaustive Child Hierarchy performance remains open. No incomplete result is accepted as PASS.
+- Target Coverage Probe now accepts an explicit `--max-sub-tests N`; default 0 remains unlimited/exhaustive, and budget stops are visible rather than silently truncating candidates.
+
+### EA corrections
+
+- MTF analysis is attempted once per new higher-timeframe bar even when that analysis fails/is incomplete; no repeated analysis on every lower-timeframe Tick/Timer.
+- MTF gate checks every configured higher timeframe and requires all required slots to match the Setup direction; previously only slot zero was checked.
+- Setup re-evaluation key includes search/validation/trade eligibility and both MTF states. A separate stable execution-geometry key prevents status/progress/MTF changes from causing duplicate submissions for the same order geometry.
+- `InpEnableTrading=false` remains the default; no real order was submitted.
+
+### Verification and delivery
+
+- GCC Release build: PASS; CTest 3/3 PASS; standalone Foundation and Alternate Count model tests PASS.
+- MQL5 static delimiter scan: 28 files, PASS; no duplicate leading UTF-8 BOM.
+- All 16 `source_reference/` files remain byte-identical to the prior canonical package.
+- ABI remains `0x00020008`; no ABI layout change. Three-profile Parity suite was not rerun and remains closed; no redundant Smoke Test; no project-wide ASan/UBSan result is claimed.
+- The updated Indicator, EA and C++ source require a new Windows x64 build and MetaEditor compile. The user's preceding successful Build/Compile applies to the preceding source snapshot.
+- Updated canonical package retains name `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`; ZIP integrity PASS, 132 entries, build script present, original source_reference unchanged. SHA-256 `e431a109396cfa7080ad63d9bbb507af0a6ed3ff2ebf3688a97106e4946f6b04`.
+- Delivery bundle retains name `ElliottWave_v0.2.129_Delivery_20261222.zip`; outer and nested ZIP integrity PASS, 10 entries, standalone and nested `build-windows.ps1` present. SHA-256 `f8074c8c6156e690225da1207ba47e61feebed87cd228678a88d814e65c7b62f`.
+- Evidence ZIP SHA-256 `e8d7bfdec04e883f8b31340a08663287cdc8a7417c01cc38e769911ff494f1fc`.
+- Full report: `docs/CHART_ROOT_TARGET_TRADE_EA_REVIEW_20261222_FA.md`.
