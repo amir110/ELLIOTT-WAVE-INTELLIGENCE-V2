@@ -2613,3 +2613,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Delivery bundle retains name `ElliottWave_v0.2.129_Delivery_20261222.zip`; outer and nested ZIP integrity PASS, 10 entries, standalone and nested `build-windows.ps1` present. SHA-256 `f8074c8c6156e690225da1207ba47e61feebed87cd228678a88d814e65c7b62f`.
 - Evidence ZIP SHA-256 `e8d7bfdec04e883f8b31340a08663287cdc8a7417c01cc38e769911ff494f1fc`.
 - Full report: `docs/CHART_ROOT_TARGET_TRADE_EA_REVIEW_20261222_FA.md`.
+
+
+## 2026-12-22 — Artifact delivery status after Library throttle
+
+- The updated official project ZIP was rebuilt and verified locally: 132 entries, no removals, ZIP integrity PASS, build-windows.ps1 present, 16/16 original source_reference files byte-identical. SHA-256: e431a109396cfa7080ad63d9bbb507af0a6ed3ff2ebf3688a97106e4946f6b04; size 784,792 bytes.
+- The complete delivery ZIP was rebuilt and verified: 10 entries, outer and nested ZIP integrity PASS, PowerShell script available both standalone and within the project ZIP. SHA-256: f8074c8c6156e690225da1207ba47e61feebed87cd228678a88d814e65c7b62f; size 926,931 bytes.
+- Evidence ZIP SHA-256: e8d7bfdec04e883f8b31340a08663287cdc8a7417c01cc38e769911ff494f1fc.
+- GitHub report added at docs/CHART_ROOT_TARGET_TRADE_EA_REVIEW_20261222_FA.md in commit 771d6e94132b21820c87ec6dc1d5a1d6f677daca.
+- Library upload attempts for the updated project ZIP, delivery ZIP, report, evidence and worklog append were rejected by the platform upload-rate limit (message: 21 hours until retry). Therefore no new Library version is claimed; local verified artifacts are available in the current conversation, and previous Library snapshots remain unchanged until the upload quota resets.
+- No new source or test result was introduced by this delivery-status entry.
+
