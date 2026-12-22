@@ -2624,3 +2624,19 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Library upload attempts for the updated project ZIP, delivery ZIP, report, evidence and worklog append were rejected by the platform upload-rate limit (message: 21 hours until retry). Therefore no new Library version is claimed; local verified artifacts are available in the current conversation, and previous Library snapshots remain unchanged until the upload quota resets.
 - No new source or test result was introduced by this delivery-status entry.
 
+
+
+## 2026-12-22 — New v0.2.129 Indicator chart review (execution folder 2612221731)
+
+- User supplied a separate newer chart folder, `elliottwaveanalyzer_charts_2612221731`; it was reviewed independently from `elliottwaveanalyzer_charts_2612220314`.
+- Received 10 XAUUSD screenshots: W1, D1, H12, H4, H1, M30, M15, M5, M2 and M1, plus the applied `.set`. User confirmed C++ and MQL5 compile succeeded for v0.2.129.
+- Settings: Lookback 1,600; `InpMaxValidationDepth=3`; `InpMaxSubTests=3000`; `InpAllowTruncation=true`; Registry history and Alternate Count Archive both enabled; archive draw cap 80; MTF require-valid/filter enabled.
+- Panel snapshot: W1 0/24 NONE; D1 0/71 NONE; H12 1/48 PARTIAL; H4 1/61 PARTIAL; H1 1/35 PARTIAL; M30 1/44 PARTIAL; M15 2/46 PARTIAL; M5 1/53 PARTIAL; M2 2/43 PARTIAL; M1 1/32 PARTIAL. Search COMPLETE in all except M5, which is BOUNDED/TRUNCATED/UNRESOLVED.
+- Competing Root renderer behavior is visible: distinct `Root D1 v0` labels and purple dashed branches appear on the new charts, including H4. However, Registry history plus Alternate Count Archive with draw cap 80 creates substantial visual clutter on D1/H4/H1/M15. Follow-up should separate active competitors from historical/archive rendering and deduplicate labels; do not delete or truncate the stored Registry data to solve a display problem.
+- One-pivot observations are shown as a separate diagnostic, not as failed Count materializations: W1=5, D1=5, H12=1, H4=4, H1=11, M30=11, M15=56, M5=39, M2=15, M1=12. M15/M5 seeds need targeted trace against exact broker bars; do not invent chronology or turn single-pivot seeds into Counts.
+- M5's supplied configuration explicitly caps sub-tests at 3,000 with truncation enabled. Panel confirms bounded/truncated/unresolved search, validation-incomplete status and suppressed Trade output. This run is not exhaustive and cannot pass M5 Target/Trade acceptance. The safety gate is behaving conservatively.
+- M1 says W1 is in progress and waits for W2; no trade is permitted. Other panels show no trade-eligible in-progress wave. No EA screenshot, Experts/Journal log or broker-order evidence was present; EA order lifecycle is not verified by this pack.
+- W1/D1 panels report `PERIOD_MN1: not enough bars / C++ analysis failed`; monthly MTF context is unavailable in those screenshots.
+- The screenshots extend through 2026-12-22, beyond the earlier raw M5/M15 CSV coverage ending 2026-12-18. Cross-run count differences are not a controlled regression comparison.
+- Detailed review: [docs/INDICATOR_CHART_REVIEW_20261222_1731.md](docs/INDICATOR_CHART_REVIEW_20261222_1731.md).
+- No source code changed, no build/test was run, and no full validation, exhaustive M5 search, new-window Target coverage or EA order execution is claimed by this chart-only review.
