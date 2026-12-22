@@ -2521,3 +2521,15 @@ The real-market C ABI regression runs identical history checkpoints in two sessi
 - User must run the new Windows x64 DLL build and MetaEditor compile for this package because the C++ Resolver and production archive/Indicator bridge changed; previous successful compile confirmation applies to the previous source package, not this one.
 - Live MT5 chart rendering for ABI `0x00020008` remains to be verified. The already-closed three-profile Parity suite is not repeated.
 
+
+
+## 2026-12-22 — Restore missing Windows build script in delivery archives
+
+- User identified that the delivered migration ZIP did not contain the documented `build-windows.ps1` although `README_CPP_MIGRATION_STAGE3_FA.md` instructs running it and the 2026-12-21 CTest correction report says it was modified to build all three registered test executables.
+- Inspected the delivered canonical ZIP: 128 entries, ZIP integrity PASS, but no `.ps1`, `.psm1` or `.psd1` entries. The required path `CPP_Migration_v1.70.14/build-windows.ps1` was absent.
+- Recovered the exact script bytes from the earlier corrected 2026-12-21 archive in Library (718,461 bytes; script size 1,242 bytes). The recovered script validates Release/Debug, configures CMake x64, explicitly builds `ElliottWaveCore`, `ew_legacy_real_market_tests`, `ew_registry_abi_real_market_tests`, and `ew_alternate_count_model_tests`, runs CTest expecting 3/3, verifies `ElliottWaveCore.dll`, and prints the DLL path.
+- Compared the previous corrected archive to the current delivered archive before repair: the prior archive had 26 path entries not present in the latest, primarily directory entries plus the missing build script; the current archive had three newly added docs not present in the prior archive. No older project payload was substituted. The repair adds only the recovered build script to the current archive, retaining all current package files and all three latest documentation files.
+- Rebuilt the canonical project ZIP using its unchanged name and internal root. ZIP integrity PASS; 129 entries; the restored script is present and byte-identical to the recovered script. Size=761,569 bytes; SHA-256=`1c3a7d66b330d2e98204c95dcaf945e97e5577947d124b472382579b4c18b9d2`.
+- Rebuilt the delivery bundle with the repaired project ZIP nested at the same path. Outer ZIP and nested project ZIP integrity PASS; nested script presence and bytes verified. Delivery bundle size=762,786 bytes; SHA-256=`28397144c63a6a7d0d8543952b4662164a35a15a060ef4af486f82c34f0d12ca`.
+- Canonical Library package was overwritten in place using the same stable Library file ID `libfile_cf06e708fa108191be4dedbfca942632`; operation succeeded and version advanced from 37 to 38. The delivery bundle was also overwritten at `/ElliottWave_v0.2.129_Delivery_20261222.zip`.
+- No C++/MQL5 source, algorithm, ABI, market data, tests, or source_reference content was changed. No build or CTest was run during this packaging-only repair; prior test results remain the results documented for the recovered script/package. Windows/MSVC remains unverified until the user runs the script.
