@@ -91,3 +91,10 @@ H8، H6 و H2 در بستهٔ قبلی وجود نداشتند؛ مبنای مق
 4. بررسی MN1/D1 history availability و وضعیت MTF context.
 5. اجرای مستقل EA در حالت غیرفعال/diagnostic یا Strategy Tester با حساب آزمایشی، ثبت Experts/Journal، request/retcode/order/deal؛ بدون فعال کردن معاملهٔ واقعی.
 
+## 7) User-marked manual count on M15 — unresolved trace
+- The M15 screenshot includes a white hand-drawn wave path, a white circle around one section, and a Persian annotation asking why the Indicator did not identify/draw the same count.
+- This is a structural question, not merely a display-style issue. The panel reports Search COMPLETE, LEGACY pivot source, and structural validation 2/49 PARTIAL. The visible engine drawing therefore represents only the engine's generated/selected/retained counts; it does not prove that the manually selected path was enumerated or validated.
+- The screenshot alone does not provide machine-readable timestamps/prices for every hand-drawn turning point or the engine's per-candidate rejection reason. It is not possible to responsibly attribute the mismatch to a specific Elliott rule from this image alone.
+- Required trace: map each user-marked turning point to exact broker bar time/price; check whether it exists in the Legacy pivot ledger (or alternate scale); if absent, determine whether Pivot detection/merge/coarse-fine settings filtered it; if present, determine whether the path was generated as a Root/Count/Alternate; if generated, capture the exact validation rule/reason and degree/parent context; finally verify whether the renderer hid it because it is non-selected/historical or because it never entered the public registry.
+- Do not force the manual pattern into TradeAdvisor or weaken a hard Elliott rule simply to make the drawing match. Preserve it as a traceable alternate hypothesis until structural validation independently passes.
+
