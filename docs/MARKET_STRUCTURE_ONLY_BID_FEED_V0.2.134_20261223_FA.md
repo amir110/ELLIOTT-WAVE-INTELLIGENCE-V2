@@ -52,3 +52,6 @@ Validator در scripts/validate_dukascopy_ohlc.py metadata صریح BID-only/UTC
 The latest user chart set elliottwaveanalyzer_charts_2612231308 was reviewed separately in docs/INDICATOR_CHART_REVIEW_20261223_1308_FA.md. Fourteen visible panels reported Search COMPLETE; M5 panel was OFF and was not inferred. No trade-ready Setup appeared. H3/H2 Wait-for-W2 behavior remains appropriate. User-marked H6 alternate, H1 impulse and M1 impulse hypotheses remain open for pivot/count trace; no screenshot-only rejection rule is guessed.
 
 The package v0.2.134 includes the preceding v0.2.133 Wave-Fibonacci label fix: Wave labels show degree, RET/EXT, reference level and observed endpoint price; this price is not described as a forward projection.
+
+## Additional real Dukascopy D1 fixture regression
+The Probe CLI was also executed on the repository's existing real XAUUSD D1 Dukascopy fixture (82 observed candles). Result: Search COMPLETE, success=1, time basis UTC_EPOCH_SECONDS, no spread/Ask, Trade Advisor suppressed, aggregate tradeAvailable=0 and tradeValid=0. This verifies D1 timeframe parsing and UTC-seconds handling; it is not the six-year full-history result.
