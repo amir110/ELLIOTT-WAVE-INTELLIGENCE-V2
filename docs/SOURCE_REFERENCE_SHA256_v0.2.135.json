@@ -1,0 +1,86 @@
+{
+  "count": 16,
+  "baseline": "v0.2.134 source_reference manifest; all files verified byte-identical",
+  "files": [
+    {
+      "path": "source_reference/EWEngine.mqh",
+      "sha256": "6e081598fa4c2a4db0453166c8c1f6894395c24acc0adbaba026deb192f11eff",
+      "bytes": 351920
+    },
+    {
+      "path": "source_reference/EWFibonacci.mqh",
+      "sha256": "15eb34c1a32d0c6c2c16cdb195544aa7321cd6754deb2940fd1dfa139a30461f",
+      "bytes": 2545
+    },
+    {
+      "path": "source_reference/EWMultiDegreeFractal.mqh",
+      "sha256": "d461ffecaadac7d6290422beae765ad290c060630063f172b1bfb85dd1f2208c",
+      "bytes": 19086
+    },
+    {
+      "path": "source_reference/EWPatternEligibilityPolicy.mqh",
+      "sha256": "24970aa91c9c122e1927a57213a0c64c3e628d332d54b2576af8af7764166dd7",
+      "bytes": 17481
+    },
+    {
+      "path": "source_reference/EWPivotLedger.mqh",
+      "sha256": "f9d6ad1a8ba12c1d771fa73208d770fa88aae7f69ee33973b7a35e069e66dae9",
+      "bytes": 5244
+    },
+    {
+      "path": "source_reference/EWSwingStream.mqh",
+      "sha256": "d8b262b0fac87c1757decffcc254aab75c505fe5d62b82fef77e9c24b36d631b",
+      "bytes": 30311
+    },
+    {
+      "path": "source_reference/EWSwings.mqh",
+      "sha256": "17bf6a2310a97bdcdb68f51e6d9ef16a3ff2f0ff24ec584c0ba66b7bee0ab730",
+      "bytes": 9483
+    },
+    {
+      "path": "source_reference/EWTypes.mqh",
+      "sha256": "4c0bc562fa575bd07c77de63e9319d23262a7e2a5c07478f57a316743f2dd6b5",
+      "bytes": 28573
+    },
+    {
+      "path": "source_reference/EWWaveStructureRegistry.mqh",
+      "sha256": "9f201a6cdb5378605bdcd83dea46e3031c2da706c61967f173043269c9fb552d",
+      "bytes": 30529
+    },
+    {
+      "path": "source_reference/ElliottWave_README.md",
+      "sha256": "cbdc6bad128cc822ab20d3e73f1591b4b2d769f7a7e11effb72d42d2aed7409a",
+      "bytes": 15258
+    },
+    {
+      "path": "source_reference/Indicators/ElliottWaveAnalyzer_v1.70.14.mq5",
+      "sha256": "6fecd969e46d05527975e39086714810c99eaf9739a3448702c65b9100ff0155",
+      "bytes": 66454
+    },
+    {
+      "path": "source_reference/V1.70.14_BUILD_REPORT.md",
+      "sha256": "c34e72ed3a578b645602e572266bed843371766317ae5cee9d8f23fe1855a7f6",
+      "bytes": 5846
+    },
+    {
+      "path": "source_reference/V1.70.14_SHA256_MANIFEST.txt",
+      "sha256": "8978685ea08f33184c7e8ec2d67655bcd847eb16ac91c3bad6088edf9c68de72",
+      "bytes": 18113
+    },
+    {
+      "path": "source_reference/V1.70.14_SOURCE_CHANGES.diff",
+      "sha256": "a01a47965206054a887662a24c2750a5813a1fe75798779d87001e91e38641e0",
+      "bytes": 18598
+    },
+    {
+      "path": "source_reference/V1.70.14_STATIC_VALIDATION.md",
+      "sha256": "539ef01f0c8de998a2553c1478d9d5bd9a86060132a24264f4c26838e8f2d357",
+      "bytes": 2086
+    },
+    {
+      "path": "source_reference/V1.70.14_TEST_GUIDE.md",
+      "sha256": "974cbeff621a0d70a8a884acd8208624a086946f87fcc36393101fb22e81042a",
+      "bytes": 3672
+    }
+  ]
+}
