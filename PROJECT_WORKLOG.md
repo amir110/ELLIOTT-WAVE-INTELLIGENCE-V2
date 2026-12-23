@@ -2829,3 +2829,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Raw Parquet stayed in the ephemeral GitHub runner and was deleted. Artifact contains only aggregate JSON metadata and partition hashes; no price dataset or derived OHLC was published.
 - Converter and C++ Probe are still NOT RUN on this data. No Target, Projection or Trade coverage is asserted yet. This feed is separate from the user's MT5 broker.
 - This section supersedes the earlier v0.2.135 note saying the HF file had not yet been downloaded; that earlier note accurately described the pre-workflow state.
+
+## 2026-12-23 — HF Tick to C++ Probe path review (no new user integration)
+- Reviewed the v0.2.135 converter, runner, C++ CSV parser, and TradeAdvisor quote construction against the actual source.
+- Confirmed timestamp ms -> seconds conversion in C++ parser; converter emits UTC epoch-ms buckets.
+- Confirmed spread semantics: exact Ask-Bid from final observed Tick in each candle; the Probe reconstructs the snapshot Ask as Bid Close + spread*Point. This matches the quote of the final Tick because Bid Close is also taken from that Tick. It is not a mean spread.
+- Confirmed Bid OHLC is the engine structure input; Ask OHLC and both-side volumes remain in the derived CSV for audit, while current snapshot quote uses the final Tick spread.
+- Confirmed runner rejects non-increasing output bars, M5/M15 windows under 500 bars and other TF windows under 50 bars; only labels a result COMPLETE when process exit=0, PROBE_COMPLETE exists, incomplete=0, success=engineRuns and searchComplete=engineRuns; timeout explicitly INCOMPLETE_TIMEOUT.
+- Confirmed preset `InpMaxSubTests=0`; Probe applies no artificial exhaustive-search override and reports live limits in CONFIG output.
+- Re-ran py_compile of both HF scripts PASS; rebuilt minimal Probe target PASS; reran full existing GCC Release CTest PASS 3/3; project ZIP CRC PASS with 170 entries, both HF scripts and build-windows.ps1 present, zero raw Parquet/BI5 files.
+- Actual C++ Probe on derived Hugging Face OHLC remains NOT RUN: validation Action retained aggregate metadata only and deleted all Parquet; local container has no direct network/DNS. No new tool/connector was installed or requested. Do not claim HF Target/Projection/Trade coverage.
