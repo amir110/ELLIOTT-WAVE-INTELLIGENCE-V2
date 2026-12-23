@@ -1,0 +1,114 @@
+{
+  "source": "CarlosSilva1/xauusd-ticks",
+  "revision": "d14fc64dc3b0452732e60662d94b500a6bb3d534",
+  "dataset_card_license": "CC-BY-4.0",
+  "raw_ticks": {
+    "rows": 286823542,
+    "parquet_partitions": 174,
+    "parquet_bytes": 2652343193,
+    "point": 0.001,
+    "digits": 3,
+    "start_utc": "2021-05-24T00:00:00.256Z",
+    "end_utc": "2026-05-22T20:59:59.132Z",
+    "manifest_root_sha256": "62e7fe78593504a6c785826b692890f88bc9bcf6e6f9354565caa9e531defbf8"
+  },
+  "derived_ohlc": {
+    "M5": {
+      "bars": 354790,
+      "sha256": "ed25e04ec0e58ab08028564d83e72b1c5af26720b3a126deb824b9b1b4ff44d8"
+    },
+    "M15": {
+      "bars": 118272,
+      "sha256": "6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086"
+    },
+    "H1": {
+      "bars": 29586,
+      "sha256": "dae1f291652ccf793ec18ae253a8087bdc07ae41015f1913f295f10745d4e148"
+    },
+    "H4": {
+      "bars": 8002,
+      "sha256": "4071c421fe774d8e4c43291a1188cc6f2f3178f20ec34d07aca821e019c4531c"
+    },
+    "D1": {
+      "bars": 1555,
+      "sha256": "c74750213007393edd5fa63d2516bfbe3dbb3c05557fab545fd40aceeee32fa0"
+    },
+    "MN1": {
+      "bars": 61,
+      "sha256": "0cdff661b582290f6c775c697a0b8fceec38e5f6ef233e402a79e5e6e5eea0c6"
+    }
+  },
+  "probe": {
+    "M15_1Y_ROLLING30": {
+      "LEGACY": {
+        "snapshots": 10,
+        "complete": 10,
+        "elapsed_seconds": 30.912,
+        "target_snapshots": 3,
+        "target_records": 12,
+        "trade_valid_snapshots": 3
+      },
+      "RANGE_FRACTION": {
+        "snapshots": 10,
+        "complete": 10,
+        "elapsed_seconds": 0.663,
+        "target_snapshots": 0,
+        "target_records": 0,
+        "trade_valid_snapshots": 0
+      }
+    },
+    "M15_2025_11_19": {
+      "LEGACY": {
+        "waves": 219,
+        "validated": 25,
+        "provisional": 194,
+        "in_progress": 1,
+        "targets": 4,
+        "rootVerificationStatus": "ATTEMPT_RESULT_SELECTED",
+        "tradeValid": 1,
+        "entry": 4019.50728623,
+        "stop": 3881.5391539,
+        "tp1": 4390.53866439,
+        "rr1": 2.6892541914,
+        "rr2": 4.47390906058
+      },
+      "RANGE_FRACTION": {
+        "waves": 72,
+        "validated": 3,
+        "provisional": 69,
+        "in_progress": 1,
+        "targets": 0,
+        "rootVerificationStatus": "ATTEMPT_RESULT_NOT_SELECTED",
+        "tradeValid": 0,
+        "unresolved_root_legs": [
+          "G1:B",
+          "G1:C"
+        ]
+      }
+    },
+    "timeouts": [
+      "M5 ATR/SMC/MDF controlled runs",
+      "M15 ATR/SMC/MDF controlled runs",
+      "H1 ATR/SMC/MDF controlled runs",
+      "H4 ATR/MDF controlled runs",
+      "M5 6-snapshot rolling hard timeout without complete logs"
+    ]
+  },
+  "engineering": {
+    "gcc_release_build": "PASS",
+    "ctest": "3/3 PASS",
+    "abi": "0x00020008 unchanged",
+    "source_reference": "16/16 byte-identical to v0.2.135",
+    "mn1_real_boundary_regression": "PASS",
+    "windows_msvc": "NOT RUN",
+    "metaeditor": "NOT RUN"
+  },
+  "retention": {
+    "raw_archives_downloaded_locally": 10,
+    "all_archive_crc": "PASS",
+    "private_library_upload": "BLOCKED_BY_DAILY_UPLOAD_LIMIT",
+    "git_raw_data_committed": false,
+    "github_actions_artifacts_expiry": "2027-03-23",
+    "temporary_workflows_removed": true
+  }
+}
