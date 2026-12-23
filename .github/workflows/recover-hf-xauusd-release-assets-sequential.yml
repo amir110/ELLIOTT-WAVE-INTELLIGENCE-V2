@@ -1,4 +1,4 @@
-name: Recover and publish XAUUSD Release assets sequentially
+name: Complete published XAUUSD Release and clean temporary copies
 
 'on':
   push:
@@ -14,28 +14,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  recover-and-publish:
+  finish-release:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - name: Checkout manifest and attribution
+      - name: Checkout manifest
         uses: actions/checkout@v4
 
-      - name: Stop the stalled parallel Release uploader
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/51340054693/cancel" || true
-          for attempt in $(seq 1 36); do
-            status="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51340054693" --jq .status)"
-            echo "PREVIOUS_RELEASE_WORKFLOW_STATUS=$status"
-            if [ "$status" = "completed" ]; then break; fi
-            sleep 5
-          done
-
-      - name: Download the ten retained raw Tick artifacts
+      - name: Download original retained shard artifacts
         uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
@@ -44,78 +30,43 @@ jobs:
           pattern: hf-xauusd-ticks-part-*
           path: downloaded-artifacts
 
-      - name: Re-verify all original ZIP shards
+      - name: Verify the original ten ZIP files and stage assets
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
           import hashlib, json, shutil, zipfile
           from pathlib import Path
-          manifest = json.loads(Path(
-              "EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json"
-          ).read_text(encoding="utf-8"))
+          manifest_path = Path("EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           if manifest["revision"] != "d14fc64dc3b0452732e60662d94b500a6bb3d534":
               raise SystemExit("Pinned revision mismatch")
           if len(manifest["shards"]) != 10:
               raise SystemExit("Expected ten shards")
-          out = Path("release-assets")
-          out.mkdir(exist_ok=True)
-          downloads = Path("downloaded-artifacts")
+          download_root = Path("downloaded-artifacts")
+          release_root = Path("release-assets")
+          release_root.mkdir(exist_ok=True)
           for item in manifest["shards"]:
-              matches = list(downloads.rglob(item["file"]))
+              matches = list(download_root.rglob(item["file"]))
               if len(matches) != 1:
-                  raise SystemExit(f"Expected one copy of {item['file']}, found {len(matches)}")
+                  raise SystemExit(f"Expected exactly one {item['file']}, found {len(matches)}")
               src = matches[0]
               size = src.stat().st_size
               digest = hashlib.sha256(src.read_bytes()).hexdigest()
               if size != item["bytes"] or digest != item["sha256"]:
-                  raise SystemExit(f"Manifest mismatch for {item['file']}")
+                  raise SystemExit(f"Size/SHA-256 mismatch: {item['file']}")
               with zipfile.ZipFile(src) as z:
                   bad = z.testzip()
                   if bad:
-                      raise SystemExit(f"CRC error in {item['file']}: {bad}")
-              shutil.copy2(src, out / item["file"])
-              print(f"SHARD_PASS {item['file']} {size} {digest}")
-          shutil.copy2(
-              "EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json",
-              out / "HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
-          )
+                      raise SystemExit(f"ZIP CRC failed: {item['file']}:{bad}")
+              shutil.copy2(src, release_root / item["file"])
+              print(f"LOCAL_SHARD_PASS {item['file']} bytes={size} sha256={digest}")
+          inventory = release_root / "HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
+          shutil.copy2(manifest_path, inventory)
+          print("TEN_RAW_SHARDS_AND_INVENTORY_REVERIFIED")
           PY
 
-      - name: Recreate a clean draft Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="hf-xauusd-ticks-2021-2026-v1"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release delete "$TAG" --yes --cleanup-tag
-          fi
-          cat > release-notes.md <<'EOF'
-          ## XAUUSD historical Tick snapshot
-
-          **Original dataset:** [CarlosSilva1/xauusd-ticks](https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks)  
-          **Dataset attribution:** CarlosSilva1  
-          **License declared by the source dataset card:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)  
-          **Pinned source revision:** `d14fc64dc3b0452732e60662d94b500a6bb3d534`
-
-          Original Parquet partitions are packaged byte-for-byte inside ten ZIP shards. The underlying Tick rows and Parquet payloads were not transformed; this project adds ZIP packaging and a SHA-256 inventory.
-
-          - 286,823,542 Tick rows across 174 Parquet partitions
-          - 2,652,343,193 Parquet bytes
-          - UTC coverage: 2021-05-24T00:00:00.256Z to 2026-05-22T20:59:59.132Z
-          - Fields: millisecond UTC timestamp, Bid/Ask prices and Bid/Ask volumes
-          - Validation Point: 0.001 / 3 digits
-
-          This public aggregated feed is not the user's MT5 broker history. Retain the source attribution and CC-BY-4.0 license reference when redistributing.
-          EOF
-          gh release create "$TAG" --draft \
-            --title "HF XAUUSD Tick snapshot (2021-05-24 to 2026-05-22)" \
-            --notes-file release-notes.md \
-            --target "$GITHUB_SHA"
-
-      - name: Upload each shard sequentially and verify it before continuing
+      - name: Upload missing assets to the existing draft one at a time
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -123,55 +74,98 @@ jobs:
           set -euo pipefail
           TAG="hf-xauusd-ticks-2021-2026-v1"
           REPO="$GITHUB_REPOSITORY"
+          RELEASE_ID="494608222"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Expected existing draft Release $TAG was not found; refusing to create a duplicate."
+            exit 1
+          fi
+          is_draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)"
+          if [ "$is_draft" != "true" ]; then
+            echo "Release already published; no re-upload needed."
+            exit 0
+          fi
+
+          get_assets() {
+            gh api "repos/$REPO/releases/$RELEASE_ID/assets?per_page=100" > assets.json
+          }
 
           verify_asset() {
-            local expected_name="$1"
-            local expected_digest="$2"
-            local release_id
-            release_id="$(gh api "repos/$REPO/releases/tags/$TAG" --jq .id)"
-            gh api "repos/$REPO/releases/$release_id/assets?per_page=100" > assets.json
-            python - "$expected_name" "$expected_digest" <<'PY'
+            local name="$1"
+            local digest="$2"
+            get_assets
+            python - "$name" "$digest" <<'PY'
           import json, sys
-          expected_name, expected_digest = sys.argv[1:]
+          name, digest = sys.argv[1:]
           assets = json.load(open("assets.json", encoding="utf-8"))
-          matches = [a for a in assets if a["name"] == expected_name]
-          if len(matches) != 1 or matches[0].get("state") != "uploaded":
-              raise SystemExit(f"{expected_name} is not uploaded")
-          if matches[0].get("digest") != "sha256:" + expected_digest:
-              raise SystemExit(f"{expected_name} digest mismatch")
+          matches = [a for a in assets if a["name"] == name]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one Release asset named {name}")
+          asset = matches[0]
+          if asset.get("state") != "uploaded":
+              raise SystemExit(f"{name} upload state is {asset.get('state')}")
+          if asset.get("digest") != "sha256:" + digest:
+              raise SystemExit(f"{name} Release SHA-256 does not match local manifest")
+          print(f"REMOTE_ASSET_PASS {name} sha256={digest}")
           PY
           }
 
-          python - <<'PY'
+          while read -r filename digest; do
+            get_assets
+            existing="$(python - "$filename" <<'PY'
+          import json, sys
+          name=sys.argv[1]
+          xs=[a for a in json.load(open("assets.json",encoding="utf-8")) if a["name"]==name]
+          print(xs[0].get("digest","") if len(xs)==1 else "")
+          PY
+          )"
+            if [ -n "$existing" ]; then
+              if [ "$existing" != "sha256:$digest" ]; then
+                echo "Existing asset has an unexpected digest: $filename"
+                exit 1
+              fi
+              verify_asset "$filename" "$digest"
+              echo "ASSET_ALREADY_VERIFIED $filename"
+            else
+              gh release upload "$TAG" "release-assets/$filename"
+              verify_asset "$filename" "$digest"
+            fi
+          done < <(python - <<'PY'
           import json
           from pathlib import Path
           x=json.loads(Path("EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json").read_text())
-          Path("shards.txt").write_text("\n".join(
-              f'{item["file"]} {item["sha256"]}' for item in x["shards"]
-          )+"\n")
+          for item in x["shards"]:
+              print(item["file"], item["sha256"])
           PY
-          while read -r filename digest; do
-            gh release upload "$TAG" "release-assets/$filename"
-            verify_asset "$filename" "$digest"
-            echo "RELEASE_SHARD_CONFIRMED $filename sha256=$digest"
-          done < shards.txt
+          )
 
           INVENTORY="HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
           INVENTORY_SHA="$(sha256sum "release-assets/$INVENTORY" | awk '{print $1}')"
-          gh release upload "$TAG" "release-assets/$INVENTORY"
+          get_assets
+          INVENTORY_PRESENT="$(python - "$INVENTORY" <<'PY'
+          import json,sys
+          xs=[x for x in json.load(open("assets.json",encoding="utf-8")) if x["name"]==sys.argv[1]]
+          print(xs[0].get("digest","") if len(xs)==1 else "")
+          PY
+          )"
+          if [ -z "$INVENTORY_PRESENT" ]; then
+            gh release upload "$TAG" "release-assets/$INVENTORY"
+          elif [ "$INVENTORY_PRESENT" != "sha256:$INVENTORY_SHA" ]; then
+            echo "Existing inventory digest mismatch."
+            exit 1
+          fi
           verify_asset "$INVENTORY" "$INVENTORY_SHA"
 
-          release_id="$(gh api "repos/$REPO/releases/tags/$TAG" --jq .id)"
-          gh api "repos/$REPO/releases/$release_id/assets?per_page=100" > assets.json
+          get_assets
           python - <<'PY'
           import json
-          names=sorted(x["name"] for x in json.load(open("assets.json",encoding="utf-8")))
+          assets=json.load(open("assets.json",encoding="utf-8"))
+          actual=sorted(x["name"] for x in assets)
           expected=sorted([f"HF_XAUUSD_TICKS_part-{i:02d}.zip" for i in range(1,11)]+[
               "HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
           ])
-          if names != expected:
-              raise SystemExit(f"Release asset list mismatch: {names}")
-          print("ALL_11_RELEASE_ASSETS_VERIFIED")
+          if actual != expected or any(x.get("state")!="uploaded" for x in assets):
+              raise SystemExit(f"Release asset list/state mismatch: {actual}")
+          print("ALL_11_RELEASE_ASSETS_UPLOADED_AND_VERIFIED")
           PY
 
       - name: Publish the verified Release
@@ -181,10 +175,13 @@ jobs:
         run: |
           set -euo pipefail
           TAG="hf-xauusd-ticks-2021-2026-v1"
-          gh release edit "$TAG" --draft=false
+          is_draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)"
+          if [ "$is_draft" = "true" ]; then
+            gh release edit "$TAG" --draft=false
+          fi
           gh release view "$TAG" --json url,isDraft --jq '{url,isDraft}'
 
-      - name: Delete temporary copies only after Release is published
+      - name: Verify published Release and remove expiring Actions artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -192,10 +189,19 @@ jobs:
           set -euo pipefail
           TAG="hf-xauusd-ticks-2021-2026-v1"
           is_draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)"
-          if [ "$is_draft" != "false" ]; then
-            echo "Release is still draft; preserving all Actions artifacts."
-            exit 1
-          fi
+          test "$is_draft" = "false"
+          gh api "repos/$GITHUB_REPOSITORY/releases/494608222/assets?per_page=100" > assets.json
+          python - <<'PY'
+          import json
+          assets=json.load(open("assets.json",encoding="utf-8"))
+          expected=sorted([f"HF_XAUUSD_TICKS_part-{i:02d}.zip" for i in range(1,11)]+[
+              "HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
+          ])
+          actual=sorted(x["name"] for x in assets)
+          if actual != expected or any(x.get("state")!="uploaded" for x in assets):
+              raise SystemExit("Published Release is not complete; preserving temporary Actions copies.")
+          print("PUBLISHED_RELEASE_VERIFIED_11_ASSETS")
+          PY
           for artifact_id in \
             17658118086 17659306510 17659826285 17660120323 \
             17659781523 17658154294 17658473757 17659447700 \
@@ -205,15 +211,17 @@ jobs:
             echo "TEMP_ARTIFACT_REMOVED $artifact_id"
           done
 
-      - name: Write final Release URL
+      - name: Report final status
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          TAG="hf-xauusd-ticks-2021-2026-v1"
-          URL="$(gh release view "$TAG" --json url --jq .url 2>/dev/null || true)"
+          URL="$(gh release view "hf-xauusd-ticks-2021-2026-v1" --json url --jq .url 2>/dev/null || true)"
           {
-            echo "## XAUUSD retained Tick data"
+            echo "## XAUUSD raw Tick data retention"
             echo
-            echo "GitHub Release: $URL"
+            echo "Release URL: $URL"
+            echo "Pinned HF revision: d14fc64dc3b0452732e60662d94b500a6bb3d534"
+            echo "Ten original Parquet archive shards plus SHA-256 inventory."
           } >> "$GITHUB_STEP_SUMMARY"
