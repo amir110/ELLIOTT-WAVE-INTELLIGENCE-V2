@@ -1,0 +1,6 @@
+{
+  "status": "NOT_PUBLISHED",
+  "reason": "Dukascopy public-feed terms restrict automated access and redistribution. No raw market-data CSVs are stored or published in this repository.",
+  "notice": "This is a distribution notice, not a market-data manifest. Do not treat this directory as containing an available dataset.",
+  "permitted_path": "Use Dukascopy data locally only after obtaining any required written permission; do not upload the raw feed to a public repository."
+}
