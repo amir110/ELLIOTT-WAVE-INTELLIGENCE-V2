@@ -1,0 +1,257 @@
+name: Hugging Face XAUUSD source validation
+
+'on':
+  push:
+    paths:
+      - '.github/workflows/hf-xauusd-source-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-xauusd-source-validation
+  cancel-in-progress: false
+
+jobs:
+  validate-public-ticks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout workflow
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download and validate every public Tick partition
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: |
+          python -m pip install --upgrade pip numpy pyarrow huggingface_hub
+          python - <<'PY'
+          import hashlib, json, os, shutil, traceback
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import numpy as np
+          import pyarrow as pa
+          import pyarrow.parquet as pq
+          from huggingface_hub import HfApi, snapshot_download
+
+          summary_path = Path("hf_tick_validation_summary.json")
+          raw_root = Path(os.environ["RUNNER_TEMP"]) / "hf-xauusd-raw"
+          result = {
+              "source": "CarlosSilva1/xauusd-ticks",
+              "license": "CC-BY-4.0",
+              "time_basis": "UTC milliseconds",
+              "point": 0.001,
+              "digits": 3,
+              "raw_data_published": False
+          }
+
+          def iso(ms):
+              return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).isoformat()
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          try:
+              repo_id = "CarlosSilva1/xauusd-ticks"
+              api = HfApi()
+              info = api.dataset_info(repo_id=repo_id)
+              result["dataset_revision"] = info.sha
+              snapshot = snapshot_download(
+                  repo_id=repo_id,
+                  repo_type="dataset",
+                  revision=info.sha,
+                  allow_patterns=["year=*/month=*/*.parquet"],
+                  local_dir=str(raw_root),
+                  max_workers=8
+              )
+              files = sorted(Path(snapshot).rglob("*.parquet"))
+              if not files:
+                  raise RuntimeError("No year/month Parquet partitions found in dataset snapshot")
+
+              required = ("timestamp", "bid_price", "ask_price", "bid_volume", "ask_volume")
+              schema_types = None
+              previous_ms = None
+              first_ms = None
+              last_ms = None
+              total_rows = 0
+              total_bytes = 0
+              max_point_error = 0.0
+              file_hashes = []
+              point = 0.001
+              tolerance = 1e-5
+
+              for file_index, path in enumerate(files, 1):
+                  parquet = pq.ParquetFile(path)
+                  schema = parquet.schema_arrow
+                  missing = [name for name in required if name not in schema.names]
+                  if missing:
+                      raise RuntimeError(f"{path.name}: missing fields {missing}")
+                  timestamp_type = schema.field("timestamp").type
+                  if not pa.types.is_timestamp(timestamp_type) or timestamp_type.unit != "ms":
+                      raise RuntimeError(f"{path.name}: expected timestamp[ms], got {timestamp_type}")
+                  if timestamp_type.tz not in (None, "UTC", "utc"):
+                      raise RuntimeError(f"{path.name}: unexpected timezone metadata {timestamp_type.tz}")
+                  current_types = {name: str(schema.field(name).type) for name in required}
+                  if schema_types is None:
+                      schema_types = current_types
+                  elif current_types != schema_types:
+                      raise RuntimeError(f"{path.name}: schema changed between partitions")
+
+                  local_rows = 0
+                  for batch in parquet.iter_batches(columns=list(required), batch_size=250_000):
+                      columns = {
+                          name: batch.column(batch.schema.get_field_index(name))
+                          for name in required
+                      }
+                      if any(column.null_count for column in columns.values()):
+                          raise RuntimeError(f"{path.name}: nulls in required Tick columns")
+                      ts = columns["timestamp"].cast(pa.int64()).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
+                      bid = columns["bid_price"].to_numpy(zero_copy_only=False).astype(np.float64, copy=False)
+                      ask = columns["ask_price"].to_numpy(zero_copy_only=False).astype(np.float64, copy=False)
+                      bid_vol = columns["bid_volume"].to_numpy(zero_copy_only=False).astype(np.float64, copy=False)
+                      ask_vol = columns["ask_volume"].to_numpy(zero_copy_only=False).astype(np.float64, copy=False)
+                      if len(ts) == 0:
+                          continue
+                      if np.any(np.diff(ts) < 0):
+                          raise RuntimeError(f"{path.name}: decreasing timestamps inside batch")
+                      if previous_ms is not None and int(ts[0]) < previous_ms:
+                          raise RuntimeError(f"{path.name}: dataset partitions are not globally chronological")
+                      previous_ms = int(ts[-1])
+                      if not (np.isfinite(bid).all() and np.isfinite(ask).all() and
+                              np.isfinite(bid_vol).all() and np.isfinite(ask_vol).all()):
+                          raise RuntimeError(f"{path.name}: non-finite prices/volumes")
+                      if np.any(bid <= 0) or np.any(ask < bid):
+                          raise RuntimeError(f"{path.name}: invalid Bid/Ask quote")
+                      if np.any(bid_vol < 0) or np.any(ask_vol < 0):
+                          raise RuntimeError(f"{path.name}: negative quote volume")
+
+                      bid_err = np.abs(bid / point - np.rint(bid / point))
+                      ask_err = np.abs(ask / point - np.rint(ask / point))
+                      spread = ask - bid
+                      spread_err = np.abs(spread / point - np.rint(spread / point))
+                      error = float(max(
+                          bid_err.max(initial=0.0),
+                          ask_err.max(initial=0.0),
+                          spread_err.max(initial=0.0)
+                      ))
+                      max_point_error = max(max_point_error, error)
+                      if error > tolerance:
+                          raise RuntimeError(
+                              f"Point={point} rejected in {path.name}; "
+                              f"max fractional-point error={error:.9g}; no rounding applied"
+                          )
+
+                      n = len(ts)
+                      total_rows += n
+                      local_rows += n
+                      if first_ms is None:
+                          first_ms = int(ts[0])
+                      last_ms = int(ts[-1])
+
+                  file_hash = sha256(path)
+                  file_bytes = path.stat().st_size
+                  total_bytes += file_bytes
+                  file_hashes.append({
+                      "path": path.relative_to(Path(snapshot)).as_posix(),
+                      "rows": parquet.metadata.num_rows,
+                      "bytes": file_bytes,
+                      "sha256": file_hash
+                  })
+                  print(f"VALIDATED_PARTITION {file_index}/{len(files)} rows={local_rows} sha256={file_hash}")
+
+              if total_rows == 0:
+                  raise RuntimeError("No Tick rows validated")
+              if first_ms < 1621814400000 or last_ms >= 1779667200000:
+                  raise RuntimeError("Tick timestamps fall outside the documented dataset period")
+
+              root_hash = hashlib.sha256(
+                  "".join(item["path"] + item["sha256"] for item in file_hashes).encode("utf-8")
+              ).hexdigest()
+              result.update({
+                  "status": "PASS",
+                  "point_grid_checked_ticks": total_rows,
+                  "point_grid_max_fractional_error": max_point_error,
+                  "point_grid_tolerance": tolerance,
+                  "partitions": len(file_hashes),
+                  "total_rows": total_rows,
+                  "total_bytes": total_bytes,
+                  "first_tick_utc": iso(first_ms),
+                  "last_tick_utc": iso(last_ms),
+                  "partition_manifest_root_sha256": root_hash,
+                  "partition_hashes": file_hashes
+              })
+              print(
+                  f"HF_TICK_VALIDATION_PASS rows={total_rows} partitions={len(files)} "
+                  f"point={point} digits=3 max_grid_error={max_point_error}"
+              )
+          except Exception as exc:
+              result.update({
+                  "status": "FAIL",
+                  "error_type": type(exc).__name__,
+                  "error": str(exc),
+                  "traceback": traceback.format_exc()
+              })
+              summary_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+              raise
+          finally:
+              if raw_root.exists():
+                  shutil.rmtree(raw_root, ignore_errors=True)
+
+          summary_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print("SUMMARY_JSON_WRITTEN")
+          PY
+
+      - name: Add aggregate result to workflow summary
+        if: always()
+        run: |
+          if [ -f hf_tick_validation_summary.json ]; then
+            python - <<'PY'
+          import json, os
+          x = json.load(open("hf_tick_validation_summary.json", encoding="utf-8"))
+          lines = [
+              "## Hugging Face XAUUSD Tick validation",
+              "",
+              "Raw Parquet was held only in the ephemeral runner and removed after processing.",
+              "",
+              "- Status: " + str(x.get("status")),
+              "- Dataset revision: " + str(x.get("dataset_revision", "not resolved")),
+              "- License: " + str(x.get("license")),
+              "- Partitions: " + str(x.get("partitions", "not completed")),
+              "- Tick rows validated: " + str(x.get("total_rows", "not completed")),
+              "- First Tick UTC: " + str(x.get("first_tick_utc", "not available")),
+              "- Last Tick UTC: " + str(x.get("last_tick_utc", "not available")),
+              "- Point: " + str(x.get("point")) + " / " + str(x.get("digits")) + " digits",
+              "- Ticks checked against the Point grid: " + str(x.get("point_grid_checked_ticks", "not completed")),
+              "- Maximum fractional Point error: " + str(x.get("point_grid_max_fractional_error", "not available")),
+              "- Partition-manifest root SHA-256: " + str(x.get("partition_manifest_root_sha256", "not available"))
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+          else
+            echo "Validation summary JSON is missing. Inspect the download/validation logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload aggregate manifest only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hf-xauusd-tick-validation-summary
+          path: hf_tick_validation_summary.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Delete summary file from runner workspace
+        if: always()
+        run: rm -f hf_tick_validation_summary.json
