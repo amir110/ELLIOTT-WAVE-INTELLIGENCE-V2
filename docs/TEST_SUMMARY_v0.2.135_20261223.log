@@ -1,0 +1,21 @@
+Elliott Wave C++ Migration v0.2.135 — Verification Summary
+Date: 2026-12-23
+
+GCC 14.2.0; CMake 3.31.6; Release
+PASS: complete existing Release build
+PASS: explicit ew_target_coverage_probe target build
+PASS: CTest 3/3 (ew_legacy_real_market_tests, ew_registry_abi_real_market_tests, ew_alternate_count_model_tests)
+PASS: py_compile for both Hugging Face scripts
+PASS: CLI --help for both scripts
+PASS: source_reference 16/16 byte-identical against v0.2.134 manifest
+PASS: ABI 0x00020008 unchanged
+
+NOT RUN: Hugging Face Parquet download (container network/DNS unavailable)
+NOT RUN: real Parquet row validation or all-tick Point validation
+NOT RUN: C++ Probe on Hugging Face-derived bars
+NOT RUN: Windows/MSVC build
+NOT RUN: MetaEditor compile (MQL5 production sources unchanged)
+
+Important: CTest verifies only the pre-existing v0.2.134 real-market fixtures/domain/ABI contracts; it is not Hugging Face dataset acceptance evidence. Point=0.001 / Digits=3 is an initial grid suggested by the source Viewer preview and is not accepted until checked against every downloaded tick. No synthetic price data used or introduced.
+
+Raw Parquet and derived OHLC files are not included in the repository or release packages.
