@@ -55,3 +55,15 @@ The package v0.2.134 includes the preceding v0.2.133 Wave-Fibonacci label fix: W
 
 ## Additional real Dukascopy D1 fixture regression
 The Probe CLI was also executed on the repository's existing real XAUUSD D1 Dukascopy fixture (82 observed candles). Result: Search COMPLETE, success=1, time basis UTC_EPOCH_SECONDS, no spread/Ask, Trade Advisor suppressed, aggregate tradeAvailable=0 and tradeValid=0. This verifies D1 timeframe parsing and UTC-seconds handling; it is not the six-year full-history result.
+
+
+## Correction: Dukascopy data publication is withheld
+The previously described automated downloader was removed from the public repository after reviewing the official Dukascopy Terms of Use. Those terms restrict automated collection without prior express written consent and limit the material to personal, non-commercial use; redistribution/transfer/publication is restricted without prior written consent. Accordingly:
+- the GitHub Actions downloader workflow has been deleted from main;
+- no raw Dukascopy CSV or public artifact is published;
+- the dataset folder README and manifest.json are a WITHHELD/NOT_PUBLISHED notice only, not a data manifest;
+- an already-running Action may finish its download/validation in an ephemeral runner, but its main-branch rebase will encounter the NOT_PUBLISHED manifest path and must not push the raw CSVs; final Action status is still to be checked;
+- the validator/window slicer/matrix runner are local-file tools only and do not fetch data.
+Official terms: https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/
+
+For reusable multi-year broker-specific testing, the repository now includes `tools/Export-Broker-XAUUSD-M5-M15_5Y_v1.10.mq5`, which exports the user's own MT5 broker BID OHLC plus historical spread and timestamps without synthetic bars or gap filling. The user must run it locally and share the produced files through a private channel only if their broker's terms permit.
