@@ -2817,3 +2817,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - ZIPها تست CRC شدند؛ Project شامل build-windows.ps1 و هر دو اسکریپت HF است؛ هیچ Parquet/Bi5 یا OHLC تولیدشده از HF در ZIPها وجود ندارد.
 - تلاش برای آپلود فایل‌های نسخهٔ جدید به Library با محدودیت یک‌روزهٔ بارگذاری رد شد. فولدر `/ElliottWave Project/v0.2.135` ساخته شد، اما هیچ فایل جدیدی در آن upload نشده است. فایل‌های قابل دانلود فعلی در این گفتگو ارائه می‌شوند.
 - Windows/MSVC و MetaEditor اجرا نشدند. هیچ کد تولیدی C++ یا MQL5 تغییر نکرده است.
+
+
+## 2026-12-23 — نتیجهٔ واقعی HF Tick Source Validation
+- GitHub Actions Run 51314562193 completed SUCCESS; exact workflow: .github/workflows/hf-xauusd-source-validation.yml.
+- Entire pinned revision d14fc64dc3b0452732e60662d94b500a6bb3d534 downloaded and checked: 174 Parquet partitions, 286,823,542 Ticks, 2,652,343,193 bytes.
+- Earliest Tick 2021-05-24T00:00:00.256Z; latest Tick 2026-05-22T20:59:59.132Z; timestamps are millisecond UTC.
+- Point=0.001 / Digits=3 PASS on every Bid, Ask and observed spread. Maximum fractional Point error 9.313225746154785e-10 <= 1e-5; no rounding or repair.
+- All required schema/time/order/null/finite/quote/volume checks PASS. Partition row and byte totals independently reconciled.
+- Manifest root SHA-256: 3403ffe3ca8ecefa68eea17da3f9ac5df8759c69fb701f11fafd7fd707df38f7. Summary artifact id 17654153365; artifact ZIP SHA-256 f48abda834bff4cce824a5161bed32c562c79c0f900116f5ba5f2d7a8dc16661.
+- Raw Parquet stayed in the ephemeral GitHub runner and was deleted. Artifact contains only aggregate JSON metadata and partition hashes; no price dataset or derived OHLC was published.
+- Converter and C++ Probe are still NOT RUN on this data. No Target, Projection or Trade coverage is asserted yet. This feed is separate from the user's MT5 broker.
+- This section supersedes the earlier v0.2.135 note saying the HF file had not yet been downloaded; that earlier note accurately described the pre-workflow state.
