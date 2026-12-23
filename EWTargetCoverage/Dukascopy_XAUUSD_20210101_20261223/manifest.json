@@ -1,6 +1,12 @@
 {
-  "status": "NOT_PUBLISHED",
-  "reason": "Dukascopy public-feed terms restrict automated access and redistribution. No raw market-data CSVs are stored or published in this repository.",
-  "notice": "This is a distribution notice, not a market-data manifest. Do not treat this directory as containing an available dataset.",
-  "permitted_path": "Use Dukascopy data locally only after obtaining any required written permission; do not upload the raw feed to a public repository."
+  "repository_status": "RAW_DATA_NOT_PUBLISHED",
+  "purpose": "Private, non-commercial project research only",
+  "data_source": "Dukascopy Historical Price Data S3 interface documented by Dukascopy",
+  "official_access_guide": "https://wiki.dukascopy.com/en/development/data-export/",
+  "bucket": "cfg-public-proper-wallaby",
+  "region": "eu-west-1",
+  "billing": "Requester Pays; requires AWS credentials and may incur AWS request/transfer charges",
+  "storage_policy": "Raw ticks and derived OHLC remain in ephemeral private runtime only; no public GitHub commit or artifact",
+  "decoding_guard": "XAUUSD point scaling must be independently verified before prices are trusted",
+  "note": "This is a repository privacy/handling notice, not a market-data manifest. No raw market data is included."
 }
