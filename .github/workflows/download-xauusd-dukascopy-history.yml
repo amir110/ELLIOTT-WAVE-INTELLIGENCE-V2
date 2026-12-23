@@ -1,0 +1,127 @@
+name: Download long-history XAUUSD OHLC from Dukascopy
+
+on:
+  push:
+    paths:
+      - ".github/workflows/download-xauusd-dukascopy-history.yml"
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "UTC start date, inclusive (YYYY-MM-DD)"
+        required: true
+        default: "2021-01-01"
+        type: string
+      to_exclusive:
+        description: "UTC end date, exclusive (YYYY-MM-DD)"
+        required: true
+        default: "2026-12-23"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    name: Download, validate and commit six XAUUSD timeframes
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      FROM_DATE: ${{ inputs.from_date || '2021-01-01' }}
+      TO_EXCLUSIVE: ${{ inputs.to_exclusive || '2026-12-23' }}
+      DUKASCOPY_NODE_VERSION: "1.52.0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare output directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          FROM_TAG="${FROM_DATE//-/}"
+          TO_TAG="${TO_EXCLUSIVE//-/}"
+          echo "DATA_DIR=EWTargetCoverage/Dukascopy_XAUUSD_${FROM_TAG}_${TO_TAG}" >> "$GITHUB_ENV"
+          echo "FROM_TAG=$FROM_TAG" >> "$GITHUB_ENV"
+          echo "TO_TAG=$TO_TAG" >> "$GITHUB_ENV"
+
+      - name: Download BID candles from Dukascopy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$DATA_DIR" "$RUNNER_TEMP/dukascopy-cache"
+          for timeframe in m5 m15 h1 h4 d1 mn1; do
+            echo "=== XAUUSD ${timeframe^^}: ${FROM_DATE} inclusive to ${TO_EXCLUSIVE} exclusive, UTC, BID ==="
+            npx --yes "dukascopy-node@${DUKASCOPY_NODE_VERSION}" \
+              -i xauusd \
+              -from "$FROM_DATE" \
+              -to "$TO_EXCLUSIVE" \
+              -t "$timeframe" \
+              -p bid \
+              -f csv \
+              -dir "$DATA_DIR" \
+              -fn "XAUUSD_${timeframe^^}_DUKASCOPY_BID_${FROM_TAG}_${TO_TAG}" \
+              --batch-size 5 \
+              --batch-pause 2000 \
+              --retries 3 \
+              --rate-limit-retries 6 \
+              --cache \
+              --cache-path "$RUNNER_TEMP/dukascopy-cache"
+          done
+
+      - name: Validate raw OHLC and write manifest/checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/validate_dukascopy_ohlc.py \
+            --directory "$DATA_DIR" \
+            --from-date "$FROM_DATE" \
+            --to-exclusive "$TO_EXCLUSIVE" \
+            --tool-version "dukascopy-node@${DUKASCOPY_NODE_VERSION}"
+          oversized="$(find "$DATA_DIR" -type f -name '*.csv' -size +90M -print -quit)"
+          if [[ -n "$oversized" ]]; then
+            echo "Refusing to commit a CSV over 90 MiB (GitHub's per-file limit is 100 MiB): $oversized" >&2
+            exit 1
+          fi
+          cat "$DATA_DIR/SHA256SUMS.txt"
+
+      - name: Commit verified dataset to main branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DATA_DIR"
+          if git diff --cached --quiet; then
+            echo "No dataset changes to commit."
+          else
+            git commit -m "Add long-history Dukascopy XAUUSD OHLC dataset"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Bundle dataset for local probe runs
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/xauusd-dukascopy-long-history.tar.gz" -C EWTargetCoverage "$(basename "$DATA_DIR")"
+
+      - name: Upload reusable dataset artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-dukascopy-ohlc-2021-2026
+          path: ${{ runner.temp }}/xauusd-dukascopy-long-history.tar.gz
+          if-no-files-found: error
+          retention-days: 30
