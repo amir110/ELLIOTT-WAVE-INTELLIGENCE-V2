@@ -96,3 +96,25 @@ Preset پروژه استفاده شد. در خروجی‌های CONFIG، maxSubT
 تمرکز بعدی باید روی تفاوت Count lineage و Target coverage در M15 LEGACY در مقابل RANGE_FRACTION، سپس profile دقیق هزینهٔ ATR/SMC/MDF در M5/M15/H1/H4 باشد. هیچ timeout را با Candidate cap یا خاموش‌کردن validation دور نمی‌زنیم.
 
 این feed یک منبع عمومی مستقل است و به‌هیچ‌وجه Parity با تاریخچهٔ بروکر کاربر محسوب نمی‌شود.
+
+
+## تکمیل بررسی اختلاف Count Lineage در M15 — Snapshot مورخ 2025-11-19
+
+مقایسه از همان Snapshot، همان پنجره و همان داده انجام شد:
+
+| شاخص | LEGACY | RANGE_FRACTION |
+|---|---:|---:|
+| Waves | 219 | 72 |
+| Completed | 218 | 71 |
+| Structural Validated | 25 | 3 |
+| Provisional | 194 | 69 |
+| In-progress | 1 | 1 |
+| Target records | 4 | 0 |
+| rootVerificationStatus | ATTEMPT_RESULT_SELECTED | ATTEMPT_RESULT_NOT_SELECTED |
+| TradeValid | 1 | 0 |
+
+در LEGACY، Root منتخب شامل زنجیرهٔ G1:A/B/C و G2:W1/W2/W3/W4 تأییدشده بود؛ G2:W5 و بعدی‌های G3 هنوز unresolved بودند. Setup تاریخی از W2 به W3 در یک توالی صعودی آمده بود و Trade geometry آن BUY LIMIT با Entry=4019.50728623، Stop=3881.53915390، TP1=4390.53866439 و RR1=2.68925419140 بود. وضعیت ثبت‌شده active / entry reached است.
+
+در RANGE_FRACTION، Root انتخاب نشد. ساختار بالایی G1:A و G1:D تأیید شده بود، اما G1:B و G1:C با CANDIDATE_UNRESOLVED باقی مانده بودند؛ بنابراین target/trade gate به شکل قابل توضیحی باز نشد. این مشاهده، به‌تنهایی اثبات نمی‌کند LEGACY شمارش درست‌تری دارد. باید pivot lineage، degree mapping و سازگاری قواعد هر شمارش با ساختار بالادستی مستقل بازبینی شود.
+
+**نتیجهٔ موقت:** اختلاف Target Coverage با تفاوت Root selection و اعتبارسنجی زنجیرهٔ بالادستی هم‌راستاست؛ آن را به‌عنوان finding برای بازبینی الگوریتم نگه می‌داریم، نه defect قطعی یا برتری روش.
