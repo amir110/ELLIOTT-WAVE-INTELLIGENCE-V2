@@ -2773,3 +2773,9 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Added user-owned-broker alternative: `tools/Export-Broker-XAUUSD-M5-M15_5Y_v1.10.mq5`, commit `0d62454bbee4fc11a2cdbe0b88edc6fa01f5a58b`, with documentation `docs/EXPORT_MT5_BROKER_XAUUSD_5Y_FA.md`, commit `5161bdc45eec4a2328c748312235104e1a05c8b2`. Starts 2021-01-01 on MT5 broker-server time; exports closed M5/M15 BID OHLC plus historical spread, tick and real volume; no synthetic bars, interpolation or gap-fill; refuses under-sized exports (<340,000 M5 or <113,000 M15) or a first bar more than 31 days after requested start.
 - Export script received static delimiter/quote balance scan: PASS, no unbalanced delimiters or BOM. MetaEditor compile has not been run here. The exact standalone file is also available as a conversation artifact; Library upload was throttled for one day.
 
+### Export script v1.11 run-log refinement
+- Final standalone exporter is `tools/Export-Broker-XAUUSD-M5-M15_5Y_v1.11.mq5`, commit `4c33a4c5e2db9e5572201d5c91d6e09413fd4418`. It adds a per-run `.log` under `MQL5/Files/EWI_Broker_Export_2021_2026`, in addition to two CSVs and two per-timeframe metadata files.
+- README: `docs/EXPORT_MT5_BROKER_XAUUSD_5Y_FA.md`, final v1.11 guide commit `bb63459e6c3bc9a8a1f088edf87c0961c513fd61`.
+- Local static delimiter/string/BOM scan: PASS. No MetaEditor compile was performed; user must compile this stand-alone script before running.
+- Library upload of this script/README is currently blocked by a 1-day upload throttle; direct artifact links are in the conversation.
+
