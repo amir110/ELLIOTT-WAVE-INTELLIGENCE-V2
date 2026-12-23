@@ -1,0 +1,170 @@
+name: Publish retained XAUUSD Tick data as GitHub Release assets
+
+'on':
+  push:
+    paths:
+      - '.github/workflows/publish-hf-xauusd-release-assets.yml'
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: publish-hf-xauusd-release-assets
+  cancel-in-progress: false
+
+jobs:
+  publish-release-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout manifest and attribution
+        uses: actions/checkout@v4
+
+      - name: Download the ten already-retained raw Tick artifacts
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51324937604
+          pattern: hf-xauusd-ticks-part-*
+          path: downloaded-artifacts
+
+      - name: Verify shard bytes, SHA-256, ZIP integrity, and prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          manifest_path = Path("EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          downloads = Path("downloaded-artifacts")
+          release_dir = Path("release-assets")
+          release_dir.mkdir(exist_ok=True)
+
+          if manifest["revision"] != "d14fc64dc3b0452732e60662d94b500a6bb3d534":
+              raise SystemExit("Pinned source revision changed; refusing release publication.")
+          if len(manifest["shards"]) != 10:
+              raise SystemExit("Expected exactly ten source shard records.")
+
+          for shard in manifest["shards"]:
+              source_name = shard["file"]
+              matches = list(downloads.rglob(source_name))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one artifact payload for {source_name}, got {len(matches)}")
+              source_path = matches[0]
+              size = source_path.stat().st_size
+              digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
+              if size != shard["bytes"]:
+                  raise SystemExit(f"Size mismatch for {source_name}: {size} != {shard['bytes']}")
+              if digest != shard["sha256"]:
+                  raise SystemExit(f"SHA-256 mismatch for {source_name}")
+              with zipfile.ZipFile(source_path) as archive:
+                  bad_member = archive.testzip()
+                  if bad_member is not None:
+                      raise SystemExit(f"ZIP CRC failure in {source_name}: {bad_member}")
+                  parquet_count = sum(name.endswith(".parquet") for name in archive.namelist())
+                  if parquet_count == 0:
+                      raise SystemExit(f"No original Parquet files found in {source_name}")
+              shutil.copy2(source_path, release_dir / source_name)
+              print(f"RELEASE_ASSET_VALIDATED {source_name} bytes={size} sha256={digest}")
+
+          inventory = release_dir / "HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"
+          inventory.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print("TEN_RAW_SHARDS_AND_INVENTORY_READY")
+          PY
+
+      - name: Write attribution and release notes
+        shell: bash
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## XAUUSD historical Tick snapshot
+
+          **Original dataset:** [CarlosSilva1/xauusd-ticks](https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks)  
+          **Dataset attribution:** CarlosSilva1  
+          **License declared by the source dataset card:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)  
+          **Pinned source revision:** `d14fc64dc3b0452732e60662d94b500a6bb3d534`
+
+          This release contains the original Parquet partitions packaged byte-for-byte inside ten ZIP shards. The underlying Tick rows and Parquet payloads were not transformed; this project adds ZIP packaging and a SHA-256 inventory for reproducibility.
+
+          - 286,823,542 Tick rows
+          - 174 original Parquet partitions
+          - 2,652,343,193 bytes of Parquet payload
+          - UTC coverage: 2021-05-24T00:00:00.256Z to 2026-05-22T20:59:59.132Z
+          - Fields: millisecond UTC timestamp, Bid/Ask prices and Bid/Ask volumes
+          - Project validation Point: 0.001 / 3 digits
+
+          This is a public aggregated feed and is **not** the user's MT5 broker history. It is intended for reproducible, non-commercial Elliott Wave engine research. Please retain the attribution and license reference when redistributing.
+          EOF
+
+      - name: Create or verify the immutable data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="hf-xauusd-ticks-2021-2026-v1"
+          TITLE="HF XAUUSD Tick snapshot (2021-05-24 to 2026-05-22)"
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" release-assets/* \
+              --title "$TITLE" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA"
+          fi
+
+          gh release view "$TAG" --json assets --jq '[.assets[].name] | sort' > release-assets-remote.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          actual = json.loads(Path("release-assets-remote.json").read_text(encoding="utf-8"))
+          expected = sorted(
+              [f"HF_XAUUSD_TICKS_part-{i:02d}.zip" for i in range(1, 11)]
+              + ["HF_XAUUSD_TICKS_RAW_ARCHIVE_INDEX_20261223.json"]
+          )
+          if actual != expected:
+              raise SystemExit(f"Release asset verification failed. expected={expected}; actual={actual}")
+          print(f"RELEASE_ASSETS_VERIFIED count={len(actual)}")
+          PY
+          echo "HF_XAUUSD_RELEASE_URL=$(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_ENV"
+
+      - name: Remove temporary Actions copies only after verified Release publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for artifact_id in \
+            17658118086 \
+            17659306510 \
+            17659826285 \
+            17660120323 \
+            17659781523 \
+            17658154294 \
+            17658473757 \
+            17659447700 \
+            17659936089 \
+            17659348050 \
+            17654153365 \
+            17660137684
+          do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+            echo "TEMP_ARTIFACT_REMOVED id=$artifact_id"
+          done
+
+      - name: Publish release URL and retention status to job summary
+        if: always()
+        run: |
+          {
+            echo "## XAUUSD raw Tick data Release"
+            echo
+            echo "Release URL: ${{ env.HF_XAUUSD_RELEASE_URL }}"
+            echo
+            echo "Raw source rows: 286,823,542 across 174 Parquet partitions."
+            echo "Release assets are used instead of Git source history or expiring Actions artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
