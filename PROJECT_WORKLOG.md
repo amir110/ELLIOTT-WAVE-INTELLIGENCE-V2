@@ -2851,3 +2851,25 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Main historical coverage result: M15 1Y LEGACY rolling30, 10/10 successful complete snapshots in 30.912 sec, 3 target snapshots, 12 target records, 3 valid trade geometry snapshots (2025-10-20, 2025-11-19, 2026-05-18). RANGE_FRACTION with the same 10 snapshots completed in 0.663 sec but produced zero targets and zero trades. This is diagnostic divergence, not a superiority/profitability claim. All historical trade geometries are public-feed research only, not current signals or user-broker parity.
 - M5 1Y six-snapshot Rolling hit the external 240-second runner limit before a complete Probe log could be persisted; mark RUNNER_TIMEOUT_NO_RESULT, not PASS/FAIL.
 - Reports: docs/HF_XAUUSD_RETAINED_DATA_PROBE_RESULTS_V0.2.136_20261223_FA.md; docs/HF_MN1_BATCH_BOUNDARY_FIX_20261223_FA.md; docs/HF_XAUUSD_RETAINED_DATA_SUMMARY_20261223.json; docs/M15_1Y_ROLLING30_LEGACY_SNAPSHOTS_20261223.csv.
+
+
+## تکمیل بررسی اختلاف Count Lineage در M15 — Snapshot مورخ 2025-11-19
+
+مقایسه از همان Snapshot، همان پنجره و همان داده انجام شد:
+
+| شاخص | LEGACY | RANGE_FRACTION |
+|---|---:|---:|
+| Waves | 219 | 72 |
+| Completed | 218 | 71 |
+| Structural Validated | 25 | 3 |
+| Provisional | 194 | 69 |
+| In-progress | 1 | 1 |
+| Target records | 4 | 0 |
+| rootVerificationStatus | ATTEMPT_RESULT_SELECTED | ATTEMPT_RESULT_NOT_SELECTED |
+| TradeValid | 1 | 0 |
+
+در LEGACY، Root منتخب شامل زنجیرهٔ G1:A/B/C و G2:W1/W2/W3/W4 تأییدشده بود؛ G2:W5 و بعدی‌های G3 هنوز unresolved بودند. Setup تاریخی از W2 به W3 در یک توالی صعودی آمده بود و Trade geometry آن BUY LIMIT با Entry=4019.50728623، Stop=3881.53915390، TP1=4390.53866439 و RR1=2.68925419140 بود. وضعیت ثبت‌شده active / entry reached است.
+
+در RANGE_FRACTION، Root انتخاب نشد. ساختار بالایی G1:A و G1:D تأیید شده بود، اما G1:B و G1:C با CANDIDATE_UNRESOLVED باقی مانده بودند؛ بنابراین target/trade gate به شکل قابل توضیحی باز نشد. این مشاهده، به‌تنهایی اثبات نمی‌کند LEGACY شمارش درست‌تری دارد. باید pivot lineage، degree mapping و سازگاری قواعد هر شمارش با ساختار بالادستی مستقل بازبینی شود.
+
+**نتیجهٔ موقت:** اختلاف Target Coverage با تفاوت Root selection و اعتبارسنجی زنجیرهٔ بالادستی هم‌راستاست؛ آن را به‌عنوان finding برای بازبینی الگوریتم نگه می‌داریم، نه defect قطعی یا برتری روش.
