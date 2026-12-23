@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TIMEFRAMES = ("m5", "m15", "h1", "h4", "d1", "mn1")
+TIMEFRAME_MINUTES = {"m5": 5, "m15": 15, "h1": 60, "h4": 240, "d1": 1440, "mn1": 43200}
 HEADER = ["timestamp", "open", "high", "low", "close"]
 
 
@@ -114,11 +115,38 @@ def main() -> None:
 
         digest = sha256_file(path)
         checksum_lines.append(f"{digest}  {filename}")
+        meta_name = filename[:-4] + ".meta.txt"
+        meta_path = args.directory / meta_name
+        period = "PERIOD_" + timeframe.upper()
+        meta_lines = [
+            "export_status=PASS",
+            "source=DUKASCOPY_PUBLIC_BID",
+            "symbol=XAUUSD",
+            f"timeframe={period}",
+            f"timeframe_minutes={TIMEFRAME_MINUTES[timeframe]}",
+            "time_basis=UTC_UNIX_EPOCH_MILLISECONDS",
+            "price_basis=DUKASCOPY_BID_OHLC_ONLY",
+            "spread_available=false",
+            "ask_available=false",
+            "trade_mode=MARKET_STRUCTURE_ONLY",
+            f"rows={row_count}",
+            f"first_bar_utc={utc_iso(first_ts)}",
+            f"last_bar_utc={utc_iso(last_ts)}",
+            "synthetic_bars=0",
+            "interpolation=0",
+            "gap_filling=0",
+            "resampling=0",
+        ]
+        meta_path.write_text("\n".join(meta_lines) + "\n", encoding="utf-8")
+        meta_digest = sha256_file(meta_path)
+        checksum_lines.append(f"{meta_digest}  {meta_name}")
         manifest["timeframes"][timeframe.upper()] = {
             "file": filename,
+            "metadata_file": meta_name,
             "rows": row_count,
             "bytes": path.stat().st_size,
             "sha256": digest,
+            "metadata_sha256": meta_digest,
             "first_bar_utc": utc_iso(first_ts),
             "last_bar_utc": utc_iso(last_ts),
             "monthly_row_counts_utc": dict(sorted(monthly_counts.items()))
