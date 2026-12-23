@@ -1,40 +1,47 @@
 # راهنمای نگهداری دادهٔ Tick عمومی XAUUSD در GitHub
 
-## پیشنهاد ذخیره‌سازی
+## تصمیم نهایی: GitHub Release Assets
 
-برای این Snapshot عمومی Hugging Face، نگهداری یک نسخهٔ دقیق و ثابت در همان مخزن پروژه مفید است: دسترسی پایدار، checksum قابل راستی‌آزمایی، attribution و استفادهٔ دوباره در آزمایش‌ها.
+برای این Snapshot عمومی Hugging Face، نگهداری نسخهٔ ثابت در همان مخزن پروژه انتخاب شد؛ اما فایل‌های خام وارد Git source history نشدند. محل ماندگار آن‌ها GitHub Release Assets است.
 
-اما فایل‌های خام نباید وارد Git source history شوند:
-- مجموع دادهٔ Parquet حدود 2.65GB است.
-- GitHub به فایل‌های Git عادی بالای 100MiB اجازه نمی‌دهد و بالای 50MiB هشدار می‌دهد.
-- مخزن‌های کوچک سریع‌تر clone و نگهداری می‌شوند؛ GitHub ایده‌آل را زیر 1GB و کمتر از 5GB را قویاً توصیه می‌کند.
+Release منتشرشده:
+https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/hf-xauusd-ticks-2021-2026-v1
 
-مسیر منتخب: **GitHub Release Assets** در همین مخزن عمومی. این فایل‌ها از Git history جدا هستند و برای توزیع باینری‌های حجیم طراحی شده‌اند. هر Release asset باید زیر 2GiB باشد؛ مجموع اندازهٔ Release محدودیت ثابت ندارد. ده shard فعلی (حدود 166 تا 288MB) هر کدام در این حد جا می‌شوند.
+- Tag: `hf-xauusd-ticks-2021-2026-v1`
+- Release ID: `494608222`
+- Published: 2026-12-23T13:17:11Z
+- 10 ZIP shards + 1 SHA-256 inventory = 11 assets
+- همهٔ 11 دارایی state=uploaded دارند.
+- SHA-256 هر 10 ZIP با Manifest ثابت و Hashهای محلی برابر است.
+- پس از تأیید Release، تمام 12 Actions artifact موقت حذف شدند؛ شمار artifactهای Actions اکنون صفر است.
 
-GitHub Actions artifacts تنها برای انتقال/CI مناسب‌اند، نه مرجع نگهداری دائمی: برای مخزن عمومی retention بین 1 تا 90 روز است؛ artifactهای فعلی raw تا 2027-03-23 و فایل‌های کمکی تا 2026-12-30 expiry دارند.
+## چرا Release، نه Git history یا Actions artifacts؟
+
+- مجموع Parquet خام حدود 2.65GB است. قرار دادن چنین حجمی در Git source history، clone و نگهداری نسخه‌های پروژه را بی‌جهت سنگین می‌کند.
+- هر 10 shard جداگانه زیر 2GiB هستند و می‌توانند به‌عنوان Release Asset نگهداری شوند.
+- Actions artifacts برای انتقال/CI استفاده شدند؛ در مخزن عمومی تاریخ انقضای آن‌ها حداکثر 90 روز است و برای نگهداری بلندمدت مناسب نیستند.
+- فایل‌های خام در Git commit یا branch عادی قرار نگرفته‌اند؛ فقط Manifest و اسناد پژوهش در Git نگهداری می‌شوند.
 
 ## منبع و attribution
 
-Dataset: https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks
-Author/owner shown on source: CarlosSilva1
-Dataset card license declaration: CC-BY-4.0
-Pinned revision: d14fc64dc3b0452732e60662d94b500a6bb3d534
+Dataset: https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks  
+Attribution: CarlosSilva1  
+License declared by dataset card: CC-BY-4.0  
+License: https://creativecommons.org/licenses/by/4.0/  
+Pinned revision: `d14fc64dc3b0452732e60662d94b500a6bb3d534`
 
-Release notes should include:
-- Dataset title and source URL.
-- CarlosSilva1 as dataset attribution.
-- CC-BY-4.0 link: https://creativecommons.org/licenses/by/4.0/
-- Exact immutable revision above.
-- Statement that raw Parquet partitions are redistributed unchanged inside ZIP shards; only archive packaging/manifests are added by this project.
-- A note that this is a public aggregated feed, not the user's broker history.
+Release notes include the dataset title and source URL, attribution, CC-BY-4.0 link, exact revision, statement that original Parquet content was repackaged byte-for-byte inside ZIPs, and note that the public aggregated feed is not the user's MT5 broker.
 
-## Files and integrity
+## داده و یکپارچگی
 
-Ten shard ZIPs, 174 original Parquet files, 286,823,542 Tick rows, 2,652,343,193 Parquet bytes. Their exact sizes and SHA-256 values are maintained in:
+- 286,823,542 Tick rows
+- 174 Parquet partitions
+- 2,652,343,193 Parquet bytes
+- UTC: 2021-05-24T00:00:00.256Z تا 2026-05-22T20:59:59.132Z
+- Bid/Ask prices and Bid/Ask volumes
+- Point used for validation: 0.001 / 3 digits
+
+Inventory:
 `EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json`
 
-Do not replace an existing shard under the same name. A dataset update must use a new revision identifier, a new manifest and a new release tag.
-
-## Current status (2026-12-23)
-
-The ten raw shard artifacts exist in GitHub Actions but are temporary, expiring 2027-03-23. The two temporary download workflows have been removed. No Release asset release has yet been created. Therefore long-term GitHub Release retention is recommended but not yet completed.
+Do not replace an existing shard under the same name. A dataset update must use a new source revision, new manifest and new Release tag.
