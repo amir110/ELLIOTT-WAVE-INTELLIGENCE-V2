@@ -105,3 +105,7 @@ https://huggingface.co/datasets/fokan/xauusd-2009-2026
 ## وضعیت اجرای فعلی
 
 این سند نتیجهٔ بررسی صفحات و metadata منابع است؛ هیچ ادعایی مبنی بر دانلود، اعتبارسنجی سطر به سطر یا اجرای C++ probe روی این مجموعه‌ها ندارد. اجرای واقعی آزمون فقط پس از دریافت داده در runtime و ثبت log/checksum اعلام PASS خواهد شد.
+
+
+## v0.2.135 — آماده‌سازی مسیر C++ quote-aware
+در بستهٔ مهاجرت v0.2.135 دو اسکریپت اضافه شده‌اند: `convert_hf_xauusd_ticks_to_probe_ohlc.py` برای تبدیل batch-based Parquet و `run_hf_xauusd_probe_matrix.py` برای اجرای Probe. نمونه‌های Dataset Viewer با Point=0.001/Digits=3 سازگارند، اما این grid فقط زمانی پذیرفته است که روی تمام Tickهای فایل واقعی بدون خطا validate شود. Bid/Ask و حجم‌های دو طرف مجزا هستند؛ Spread از آخرین Tick هر کندل برداشت می‌شود. در این نشست Parquet دانلود نشده و اجرای واقعی Probe روی دیتاست انجام نشده است؛ فقط build و regression tests موجود بسته PASS شده‌اند. گزارش: `docs/HUGGINGFACE_TICK_INGEST_V0.2.135_20261223_FA.md`.
