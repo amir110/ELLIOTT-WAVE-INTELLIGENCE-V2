@@ -24,7 +24,7 @@ string SafeFilePart(string value)
    StringReplace(value, ":", "_");
    StringReplace(value, "*", "_");
    StringReplace(value, "?", "_");
-   StringReplace(value, "\" ", "_");
+   StringReplace(value, "\"", "_");
    StringReplace(value, "<", "_");
    StringReplace(value, ">", "_");
    StringReplace(value, "|", "_");
