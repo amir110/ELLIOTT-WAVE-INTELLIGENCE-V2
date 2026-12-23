@@ -1,0 +1,77 @@
+{
+  "source": "CarlosSilva1/xauusd-ticks",
+  "revision": "d14fc64dc3b0452732e60662d94b500a6bb3d534",
+  "license_declared_by_dataset_card": "CC-BY-4.0",
+  "tick_rows": 286823542,
+  "parquet_partitions": 174,
+  "parquet_bytes": 2652343193,
+  "time_range_utc": [
+    "2021-05-24T00:00:00.256000Z",
+    "2026-05-22T20:59:59.132000Z"
+  ],
+  "point": 0.001,
+  "digits": 3,
+  "note": "Shard files are not committed to this repository; this manifest records the ten downloaded original Parquet archive shards.",
+  "shards": [
+    {
+      "part": 1,
+      "file": "HF_XAUUSD_TICKS_part-01.zip",
+      "bytes": 266759522,
+      "sha256": "84294baee60cd2bc58341120e4406d53daf7e1c1a0d69b4c4f54c2e1ed52a335"
+    },
+    {
+      "part": 2,
+      "file": "HF_XAUUSD_TICKS_part-02.zip",
+      "bytes": 271517085,
+      "sha256": "36ad656c4368030c15f077aa935f5ceec97164012b19a8b7e9f2d04c87ef3187"
+    },
+    {
+      "part": 3,
+      "file": "HF_XAUUSD_TICKS_part-03.zip",
+      "bytes": 270770039,
+      "sha256": "2ebc9a078468979a4cba567bff7a9a358c6992bd9db7f6c992e8b70fa1467014"
+    },
+    {
+      "part": 4,
+      "file": "HF_XAUUSD_TICKS_part-04.zip",
+      "bytes": 268512831,
+      "sha256": "9a0f61c19521b6d032ec4ba91d0c81ec4005c6fc2eef68a780e1d3ff079cd58c"
+    },
+    {
+      "part": 5,
+      "file": "HF_XAUUSD_TICKS_part-05.zip",
+      "bytes": 287623601,
+      "sha256": "fc5ec797ca405d3241e26be7c48e4a33f3c589a8800d2fc9f51d64f4c208b71d"
+    },
+    {
+      "part": 6,
+      "file": "HF_XAUUSD_TICKS_part-06.zip",
+      "bytes": 280581507,
+      "sha256": "f1abd2e068992a3036a50cdc7e7f88a52b8c2a8522ed4a1ea9448f15e8da894e"
+    },
+    {
+      "part": 7,
+      "file": "HF_XAUUSD_TICKS_part-07.zip",
+      "bytes": 276689619,
+      "sha256": "9ab7aa5906cbd63cddf1d70835fd3e7e920478dc262995e901633c741e074490"
+    },
+    {
+      "part": 8,
+      "file": "HF_XAUUSD_TICKS_part-08.zip",
+      "bytes": 278532307,
+      "sha256": "eb494d8bdcaf9cf220f445637540ba4708e5d6c865259548b9838800c265910e"
+    },
+    {
+      "part": 9,
+      "file": "HF_XAUUSD_TICKS_part-09.zip",
+      "bytes": 284719420,
+      "sha256": "db358ee1262085375e78475b4cb7df60167e54535e801b9a1a195e945dada9d8"
+    },
+    {
+      "part": 10,
+      "file": "HF_XAUUSD_TICKS_part-10.zip",
+      "bytes": 166668106,
+      "sha256": "ca8c12cefb9eb98006aeb3ce25638d3ba18a81c67048de273f3b13b3c31f5ffc"
+    }
+  ]
+}
