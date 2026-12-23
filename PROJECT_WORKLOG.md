@@ -2715,3 +2715,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Remaining: exact manual M15 vertices; chart verification of new Trade/Fib labels; long-history uncapped MDF; broker raw bars through 2026-12-22 for Target/Projection endpoint; MN1/D1 MTF history gaps; EA order lifecycle with dedicated diagnostic/test-account logs.
 - Full report: `docs/TRADE_FIBONACCI_DIAGNOSTICS_V0.2.132_20261223_FA.md`.
 
+### v0.2.132 package hashes and Library upload status
+- Final canonical package `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.132.zip`: 812,189 bytes; ZIP integrity PASS; 145 entries; SHA-256 `7745b9765ad6fbf632c2270ebe8ae43d51518bd42c49aacf8b69890200d43ab6`.
+- Final Delivery `ElliottWave_v0.2.132_Delivery_20261223.zip`: 926,768 bytes; 10 entries; outer and nested ZIP integrity PASS; SHA-256 `ce697a1d3bf04869347178ff3756b512e555ca637176fc12b92a4979e411f4f8`.
+- Final Evidence `ElliottWave_v0.2.132_Evidence_20261223.zip`: 93,326 bytes; 16 entries; ZIP integrity PASS; includes raw broker M5/M15 CSV, pivot trace, logs, updated report and worklog append; SHA-256 `0ef93a0023b90e685949ebc17fa2a87090e215d2d9925f29a7ee4db563346d0c`.
+- Delivery has the standalone preset, Indicator, unchanged EA, build script, report, worklog append and test summary, as well as the nested project and evidence ZIPs. The main ZIP contains the full source tree and `build-windows.ps1`.
+- Final static MQL scan count corrected to 28 files across the full package; 16/16 `source_reference/` files remain byte-identical.
+- Library upload attempts for all new v0.2.132 package/artifact files returned the platform throttle response: retry after 24 minutes. No Library upload or Library version change is claimed. Verified files are available as direct artifacts in this conversation.
+- Report is on GitHub at `docs/TRADE_FIBONACCI_DIAGNOSTICS_V0.2.132_20261223_FA.md`, commit `f8e01bf6d93c49036f64eee44eb12a6ae1540069`. The current `PROJECT_WORKLOG.md` contains the implementation and test record.
+
