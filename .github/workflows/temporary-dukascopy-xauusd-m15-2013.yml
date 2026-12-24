@@ -1,0 +1,196 @@
+name: Temporary Dukascopy XAUUSD M15 Bid Ask research transfer
+
+on:
+  push:
+    branches:
+      - research/dukascopy-m15-2013-transfer
+    paths:
+      - .github/workflows/temporary-dukascopy-xauusd-m15-2013.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temporary-dukascopy-xauusd-m15-2013
+  cancel-in-progress: false
+
+jobs:
+  download-and-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout the research branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download observed M15 BID candles
+        run: |
+          mkdir -p research-data
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p bid -f csv -dir research-data -fn XAUUSD_M15_BID_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --retry-on-empty --batch-size 4 --batch-pause 1500
+
+      - name: Download observed M15 ASK candles
+        run: |
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p ask -f csv -dir research-data -fn XAUUSD_M15_ASK_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --retry-on-empty --batch-size 4 --batch-pause 1500
+
+      - name: Validate raw inputs and build exact timestamp intersection
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, math, zipfile
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          root = Path("research-data")
+          bid_path = root / "XAUUSD_M15_BID_20130101_20261224.csv"
+          ask_path = root / "XAUUSD_M15_ASK_20130101_20261224.csv"
+          paired_path = root / "XAUUSD_M15_BID_ASK_PAIRED_20130101_20261224.csv"
+          manifest_path = root / "DUKASCOPY_XAUUSD_M15_20130101_20261224_MANIFEST.json"
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def parse_rows(path, side):
+              required = {"timestamp", "open", "high", "low", "close"}
+              with path.open("r", encoding="utf-8-sig", newline="") as f:
+                  reader = csv.DictReader(f)
+                  if not required.issubset(set(reader.fieldnames or [])):
+                      raise RuntimeError(f"{side}: missing required columns: {required-set(reader.fieldnames or [])}")
+                  previous = -1
+                  for line_no, row in enumerate(reader, 2):
+                      try:
+                          ts = int(row["timestamp"])
+                          values = [float(row[k]) for k in ("open", "high", "low", "close")]
+                      except Exception as exc:
+                          raise RuntimeError(f"{side}:{line_no}: bad numeric field: {exc}")
+                      if ts <= previous:
+                          raise RuntimeError(f"{side}:{line_no}: timestamps are duplicate or non-increasing")
+                      previous = ts
+                      o,h,l,c = values
+                      if not all(math.isfinite(x) and x > 0 for x in values):
+                          raise RuntimeError(f"{side}:{line_no}: non-finite/non-positive OHLC")
+                      if h < max(o,c,l) or l > min(o,c,h):
+                          raise RuntimeError(f"{side}:{line_no}: invalid OHLC geometry")
+                      yield ts, values
+
+          bid_iter = iter(parse_rows(bid_path, "BID"))
+          ask_iter = iter(parse_rows(ask_path, "ASK"))
+          def nxt(it):
+              try: return next(it)
+              except StopIteration: return None
+
+          bid = nxt(bid_iter)
+          ask = nxt(ask_iter)
+          bid_rows = ask_rows = paired_rows = bid_only_rows = ask_only_rows = 0
+          cross_bad = 0
+          first_ts = last_ts = None
+          gap_count = 0
+          max_gap_seconds = 0
+          prev_pair_ts = None
+
+          with paired_path.open("w", encoding="utf-8", newline="") as f:
+              w = csv.writer(f)
+              w.writerow(["timestamp","open","high","low","close","ask_open","ask_high","ask_low","ask_close"])
+              while bid is not None and ask is not None:
+                  if bid[0] == ask[0]:
+                      ts = bid[0]
+                      bo,bh,bl,bc = bid[1]
+                      ao,ah,al,ac = ask[1]
+                      if ao + 1e-8 < bo or ah + 1e-8 < bh or al + 1e-8 < bl or ac + 1e-8 < bc:
+                          cross_bad += 1
+                      w.writerow([ts,bo,bh,bl,bc,ao,ah,al,ac])
+                      paired_rows += 1
+                      if first_ts is None: first_ts = ts
+                      last_ts = ts
+                      if prev_pair_ts is not None:
+                          gap = (ts-prev_pair_ts)//1000
+                          if gap > 900:
+                              gap_count += 1
+                              max_gap_seconds = max(max_gap_seconds,gap)
+                      prev_pair_ts = ts
+                      bid = nxt(bid_iter)
+                      ask = nxt(ask_iter)
+                      bid_rows += 1
+                      ask_rows += 1
+                  elif bid[0] < ask[0]:
+                      bid_only_rows += 1
+                      bid = nxt(bid_iter)
+                      bid_rows += 1
+                  else:
+                      ask_only_rows += 1
+                      ask = nxt(ask_iter)
+                      ask_rows += 1
+              while bid is not None:
+                  bid_only_rows += 1
+                  bid_rows += 1
+                  bid = nxt(bid_iter)
+              while ask is not None:
+                  ask_only_rows += 1
+                  ask_rows += 1
+                  ask = nxt(ask_iter)
+
+          if paired_rows < 100000:
+              raise RuntimeError(f"Too few exact Bid/Ask timestamp pairs: {paired_rows}")
+          if first_ts is None or last_ts is None:
+              raise RuntimeError("No exact Bid/Ask timestamp intersection")
+          # Do not silently hide a large mismatch. Retain the paired intersection
+          # and report both unmatched sides explicitly for downstream acceptance.
+          total_union = paired_rows + bid_only_rows + ask_only_rows
+          pair_fraction = paired_rows / total_union if total_union else 0.0
+          manifest = {
+              "source": "Dukascopy publicly available XAUUSD API via dukascopy-node 1.52.0",
+              "research_use": "historical study only; not user's broker feed",
+              "tool_disclaimer": "dukascopy-node is independent and not affiliated with or endorsed by Dukascopy Bank SA",
+              "symbol": "XAUUSD",
+              "timeframe": "M15",
+              "requested_from_utc_inclusive": "2013-01-01T00:00:00Z",
+              "requested_to_utc_exclusive": "2026-12-25T00:00:00Z",
+              "timestamp_units": "Unix epoch milliseconds UTC",
+              "prices": "separate observed BID and ASK OHLC downloads; no spread reconstruction, interpolation, resampling, or gap filling",
+              "flat_candles": "omitted by dukascopy-node default; timestamp gaps remain explicit",
+              "bid_rows": bid_rows,
+              "ask_rows": ask_rows,
+              "exact_timestamp_pairs": paired_rows,
+              "bid_only_timestamps": bid_only_rows,
+              "ask_only_timestamps": ask_only_rows,
+              "exact_pair_fraction_of_union": pair_fraction,
+              "ask_not_below_bid_ohlc_violation_rows": cross_bad,
+              "first_pair_utc": datetime.fromtimestamp(first_ts/1000,timezone.utc).isoformat(),
+              "last_pair_utc": datetime.fromtimestamp(last_ts/1000,timezone.utc).isoformat(),
+              "gaps_over_15m": gap_count,
+              "maximum_observed_pair_gap_seconds": max_gap_seconds,
+              "raw_bid": {"file": bid_path.name, "bytes": bid_path.stat().st_size, "sha256": sha256(bid_path)},
+              "raw_ask": {"file": ask_path.name, "bytes": ask_path.stat().st_size, "sha256": sha256(ask_path)},
+              "paired_csv": {"file": paired_path.name, "bytes": paired_path.stat().st_size, "sha256": sha256(paired_path)}
+          }
+          manifest_path.write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+          if cross_bad:
+              raise RuntimeError(f"{cross_bad} paired Ask OHLC rows were below corresponding Bid OHLC; see manifest")
+          print("DUKASCOPY_M15_BID_ASK_VALIDATION")
+          print(json.dumps(manifest,indent=2))
+
+          archive = Path("dukascopy_xauusd_m15_2013_2026_research_transfer.zip")
+          with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+              for p in (bid_path,ask_path,paired_path,manifest_path):
+                  z.write(p,p.name)
+          print(f"RESEARCH_ARCHIVE {archive} bytes={archive.stat().st_size} sha256={sha256(archive)}")
+          PY
+
+      - name: Upload temporary research artifact (one-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dukascopy-xauusd-m15-bid-ask-2013-2026
+          path: dukascopy_xauusd_m15_2013_2026_research_transfer.zip
+          if-no-files-found: error
+          retention-days: 1
