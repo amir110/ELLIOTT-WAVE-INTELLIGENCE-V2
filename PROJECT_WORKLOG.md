@@ -3351,3 +3351,17 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Candidate child CSV SHA-256 `f87548a51da460919c672093fbe32d83f0a085b9326cbb594e3162e7ec09be15`; resolver summary CSV SHA-256 `93fb5659d5a79bb956ad5ef1ca62f3ce39c6b000adbe7e0337a791d9c89c422e`; local threshold CSV SHA-256 `9415f2d09a9246ddb9fa85315ffc11c69f05cf3902b2642db1ccfffb5f1fa81c`.
 - Main next action: trace the older 5Y Root/Anchor lineage (2021-08-08) and compare the additional validated legs against the 4Y Root (2023-05-03), then inspect other C/E unresolved cases across dates and higher timeframes. Do not change minParentBars, subSens, topSens or Root ranking until the evidence shows a repeatable rule-level defect. After Count Lineage/coverage, proceed to MDF and ATR. SMC and Indicator/EA review remain out of scope.
 - Official v0.2.138 remains unchanged.
+
+### 2026-12-24 — Follow-up: five-year Root rank composition and sequential-correction grammar question
+
+- Inspected the selected 5Y Root WAVE rows and the exact v1.70.14/C++ RunChain and AppendLeaf mechanics.
+- The 5Y selected chain is not one single pattern with six validated legs. It has two consecutive degree-0 groups in one RunChain:
+  - G1 = Expanded Flat (pattern enum 6), A/B/C all validated from 2021-08-08 22:45 UTC to 2023-05-03 22:00 UTC. Prices: 1670.488 → 2070.358 → 1614.710 → 2079.778. Each of A/B has a validated D1 A/B/C; C has a validated D1 impulse 1–5.
+  - G2 = Running Triangle (pattern enum 12), beginning exactly where G1:C ends: 2023-05-03 22:00 UTC, price 2079.778. A/B/D validated, C unresolved over 2026-01-28 23:30–2026-02-02 06:30 UTC, E in progress through the 2026-05-18 Snapshot.
+- 4Y begins at the G1:C/G2:A shared boundary and contains only the triangle. Thus 4Y selected Root rank is 3/4, while 5Y is 6/7. This exactly explains the added 3 validated legs in the five-year rank.
+- Source mechanism: EWGetRootValidationRank() counts every completed non-alternate degree-0 wave across all groups (no group filter). AppendLeaf() increments the Group for each RunChain segment; RunChain() advances the next segment start to the prior segment endpoint. The MQL5 v1.70.14 source implements the same segment chaining. This is not introduced by the new diagnostic Candidate.
+- Open question: the two consecutive top-level groups are both corrective patterns (Expanded Flat then Running Triangle) and there is no independent degree-0 X leg between them; the shared endpoint is one pivot. This may be a valid sequence of separate root segments rather than a Double/Triple Three, but the intended Elliott grammar needs review before changing the cross-Group ranking policy. No algorithm/ranking change was made.
+- Updated detailed report COUNT_LINEAGE_ROOT_AUDIT_20261224_FA.md, now including Section 9 Root composition, shared boundary and grammar question; SHA-256 f548b094d930d5a8b1b3e7e979c570920a99743f772e2dc51489dcc513cdc4d9.
+- Updated Evidence ZIP COUNT_LINEAGE_ROOT_VALIDATION_FOCUSED_EVIDENCE_20261224.zip: 48 entries, ZIP integrity PASS, SHA-256 c40d6a672a52a25511292638d5a5978af912ea11eaf65655f47d0eced7ddd8a9.
+- Structured summary JSON now includes this two-group composition and the exact shared boundary; SHA-256 1f360d95217b2a9d4be44b5876137fd0e0867940627c742e134ef110fa6f604b.
+- Official v0.2.138 remains unchanged. Next: examine the rule/grammar around consecutive correction segments and compare more historical C/E cases before any Root policy change.
