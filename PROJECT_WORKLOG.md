@@ -3172,3 +3172,33 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - The ChatGPT conversation URL previously supplied as a pointer was not a v0.2.139 delivery reference; do not use it to identify or retrieve a v0.2.139 package.
 - Current delivery authority is therefore `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138.zip` (SHA-256 `41c3e4a3154436c459187352009b2e67e9dadefce74efd65d10bc0c2304f95cc`) and `ElliottWave_v0.2.138_Evidence_20261224.zip` (SHA-256 `a37eb6412689796f717fc4e62458f7b52dfa9b451e8b839bfb2faac961d6a7fe`). User confirmed both Windows DLL and MetaEditor compilation for v0.2.138 completed without problems.
 - All research notes in this worklog that use the recovered v0.2.138 package are now aligned with the actual latest delivered version. The local quote-aware/Target audit remains research work, not a separately delivered version.
+
+
+## 2026-12-24 — Bid/Ask historical Trade lifecycle research candidate and regression results
+
+- Release authority remains **v0.2.138**. The user confirmed both the Windows x64 DLL and MetaEditor compilation of this official package; no later official package is claimed in this entry.
+- Local candidate was branched from the exact recovered v0.2.138 source. It is not a new official delivery/version. The changes are limited to internal C++ Ask-OHLC data flow, TradeAdvisor quote-side selection, Probe CSV parsing/mode reporting, and Foundation regressions. Elliott Pivot/Swing/Count/Validation/Target code paths were not changed.
+- Historical execution semantics in the candidate:
+  - BUY entry trigger: Ask High/Low/Close.
+  - BUY Stop/TP: Bid High/Low.
+  - SELL entry trigger: Bid High/Low/Close.
+  - SELL Stop/TP and short liquidation close: Ask High/Low/Close.
+  - Missing historical Ask OHLC keeps diagnostic geometry but forces `trade.valid=false` and an explicit historical-Ask-unavailable / Trade-permission-suppressed status. Bid-only data cannot silently produce a valid/actionable historical Trade.
+- Engine input validates Ask OHLC as all-or-none and chronological arrays of equal size. It also checks finite values, OHLC ordering, and Ask not below Bid. Probe accepts observed `ask_high/ask_low/ask_close` columns and prints `QUOTE_AWARE_BID_ASK_OHLC` only when all three are present; otherwise the explicit mode is `BID_ONLY_HISTORICAL_NON_ACTIONABLE`.
+- Additional Foundation regressions added and passed:
+  - Bid-only history retains diagnostic setup geometry but suppresses Trade validity.
+  - Partial Ask OHLC arrays are rejected as `INVALID_INPUT`.
+  - BUY LIMIT does not fill merely because Bid reaches Entry while Ask stays above Entry.
+  - SELL Stop is evaluated against Ask High.
+  - SELL TP is evaluated against Ask Low, not Bid Low.
+- Local Linux Release verification for this candidate: GCC 14.2.0, CMake 3.31.6, Ninja 1.12.1. Final build completed for the production DLL, Target Coverage Probe, Foundation and test targets. CTest **3/3 PASS**; `ew_v17014_foundation_tests` PASS; optional `ew_analysis_abi_tests` PASS; `ew_bridge_stage1_smoke_tests` exited 0. No Windows/MSVC or MetaEditor build of this candidate was performed.
+- Same-input baseline/candidate comparison on three observed HF M15 windows, with identical LEGACY preset/settings:
+  - 2025-10-20: 9,707 bars; 3,854 pivots; 92 waves; 18 validated; 74 provisional; 1 in-progress; 4 Targets. WAVE+TARGET lines exactly equal (23/23), Trade geometry/status equal.
+  - 2025-11-19: 11,727 bars; 4,950 pivots; 219 waves; 25 validated; 194 provisional; 1 in-progress; 4 Targets. WAVE+TARGET lines exactly equal (30/30), Trade geometry/status equal.
+  - 2026-05-18: 23,179 bars; 8,935 pivots; 167 waves; 27 validated; 140 provisional; 1 in-progress; 4 Targets. WAVE+TARGET lines exactly equal (32/32), Trade geometry/status equal.
+  Candidate mode label now precisely reports `QUOTE_AWARE_BID_ASK_OHLC`; v0.2.138 baseline reported the less-specific `QUOTE_AWARE`.
+- **Production blocker remains open:** the v0.2.138 C ABI (`EW_AnalysisBar`, ABI `0x00020008`) and MQL5 Bridge carry Bid OHLC only. Thus MQL5 Indicator/EA callers do not currently populate Ask history in the new internal candidate API. When called from this existing C ABI path, the new safety gate suppresses Trade validity. This is safe but not a complete production Trade path. A separate, broker-time-correct Ask OHLC acquisition/transport design and ABI/Bridge update is required; do not infer Ask High/Low from bar Spread or synthesize it from the live quote.
+- Full five-year HF source could not be materialized into the current runtime in this session; the raw archive is held in GitHub Release Assets, and the available local evidence is the 32,818-bar M15 slice / 23,630-bar rolling year used by this pilot. Therefore this candidate evidence is not five-year Target/Trade acceptance. The corrected origin-direction Target audit remains 2 future crosses, 5 levels already passed at Snapshot, 5 not reached in the available data (12 total). Earlier 7/12 claim stays withdrawn. Three selected Trade cases remain too few for reliable probability/expectancy.
+- Research patch: `QUOTE_SIDE_LIFECYCLE_RESEARCH_CANDIDATE.patch`, SHA-256 `930d09bdc49732e87a646b5a96f00b58ea722e977beb156f416db5922459d5c6`; dry-run applied cleanly to the recovered v0.2.138 source tree.
+- Evidence archive: `QUOTE_SIDE_LIFECYCLE_EVIDENCE_20261224.zip`, SHA-256 `858e46521a9dcf8e1225cd5ddc58c0ab48c133d6bce47c6b600a8a221ed9823c`, 23 entries; ZIP integrity PASS. Contents include the patch, Persian report, three real M15 input windows, baseline/candidate Probe logs, and build/test logs.
+- Status: local C++ quote-side candidate verified for direct engine/Probe use; not production-ready through existing MQL5 ABI and not packaged as official v0.2.139. Keep Target/Projection/Trade acceptance OPEN. Next: design and test a robust MQL5 tick-history Ask OHLC transfer that respects broker UTC/server-time behavior and resource costs, then run broader/full HF forward lifecycle analysis; only after this phase move to Count Lineage/structural coverage, then MDF and ATR. SMC and Indicator review remain excluded.
