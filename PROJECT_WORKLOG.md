@@ -3202,3 +3202,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Research patch: `QUOTE_SIDE_LIFECYCLE_RESEARCH_CANDIDATE.patch`, SHA-256 `930d09bdc49732e87a646b5a96f00b58ea722e977beb156f416db5922459d5c6`; dry-run applied cleanly to the recovered v0.2.138 source tree.
 - Evidence archive: `QUOTE_SIDE_LIFECYCLE_EVIDENCE_20261224.zip`, SHA-256 `858e46521a9dcf8e1225cd5ddc58c0ab48c133d6bce47c6b600a8a221ed9823c`, 23 entries; ZIP integrity PASS. Contents include the patch, Persian report, three real M15 input windows, baseline/candidate Probe logs, and build/test logs.
 - Status: local C++ quote-side candidate verified for direct engine/Probe use; not production-ready through existing MQL5 ABI and not packaged as official v0.2.139. Keep Target/Projection/Trade acceptance OPEN. Next: design and test a robust MQL5 tick-history Ask OHLC transfer that respects broker UTC/server-time behavior and resource costs, then run broader/full HF forward lifecycle analysis; only after this phase move to Count Lineage/structural coverage, then MDF and ATR. SMC and Indicator review remain excluded.
+
+
+### Correction to the research-patch digest (2026-12-24)
+
+- The previous entry's Patch SHA-256 was captured before normalizing the diff paths to portable `a/` and `b/` paths. The verified final Patch file is `QUOTE_SIDE_LIFECYCLE_RESEARCH_CANDIDATE.patch`, 33,669 bytes, SHA-256 `575b51f6538d6b6f7eedd46e8ee268b729752a50ae762c46732d884a95459449`. Its `patch -p1 --dry-run` check against the recovered v0.2.138 source completed without rejected hunks.
+- The Evidence ZIP remains SHA-256 `858e46521a9dcf8e1225cd5ddc58c0ab48c133d6bce47c6b600a8a221ed9823c`, 2,186,540 bytes, 23 entries; ZIP `testzip` returned no errors.
+- The Persian standalone report is SHA-256 `a60cad55323986fdcc5bca094856fa5bd97de3b246d9fc9e038275eab8c9146c`.
