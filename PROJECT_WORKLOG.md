@@ -3365,3 +3365,23 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Updated Evidence ZIP COUNT_LINEAGE_ROOT_VALIDATION_FOCUSED_EVIDENCE_20261224.zip: 48 entries, ZIP integrity PASS, SHA-256 c40d6a672a52a25511292638d5a5978af912ea11eaf65655f47d0eced7ddd8a9.
 - Structured summary JSON now includes this two-group composition and the exact shared boundary; SHA-256 1f360d95217b2a9d4be44b5876137fd0e0867940627c742e134ef110fa6f604b.
 - Official v0.2.138 remains unchanged. Next: examine the rule/grammar around consecutive correction segments and compare more historical C/E cases before any Root policy change.
+
+### 2026-12-24 — Annual Root Group audit and clarification of X-linker grammar
+
+- Added an annual Group/Segment summary using complete as-of M15 Legacy Candidate logs from the same Hugging Face Bid/Ask-derived source:
+  - 2022-12-30 21:45Z: 5 Root Groups; 16/16 completed Root legs validated; current Group 5 B in progress.
+  - 2023-12-29 21:45Z: 4 Groups; 17/17 completed Root legs validated; current Group 4 impulse leg 3 in progress.
+  - 2024-12-31 21:45Z: 5 Groups; 13/13 completed Root legs validated; current Group 5 impulse leg 2 in progress.
+  - 2025-12-31 21:45Z: 3 Groups; 6/6 completed Root legs validated; current Group 3 W1 in progress.
+  - 2026-05-18 00:00Z (5Y): 2 Groups; 6/7 completed Root legs validated; Group 2 Running Triangle C unresolved and E in progress.
+- A separate 2022-12-30 00:00Z Root-candidate audit completed on 38,090 M15 bars: 14,399 pivots, 320 waves, 40 validated, 280 provisional, one in-progress; Root candidate audit examined 45 anchors and found 45 chains; selected Root rank=16/17, five Groups; Search/Validation complete; no budget stop.
+- The annual Group sequences are independent RunChain segments, each with its own Pattern. Examples: 2022 Triangle → Running Flat → Zigzag → Leading Diagonal → new correction; 2023 three Running Triangle groups → new Impulse; 2024 four correction groups → new Impulse; 2025 two correction groups → new Impulse. The same RunChain/AppendLeaf behavior exists in the v1.70.14 source.
+- **X-linker grammar clarification:** absence of an X leg between these separate Groups is not a malformed Double/Triple Three. X-linkers W-X-Y/Z are evaluated inside a single compound Count/Group through RefineGroup/RefineTriple; RunChain appends a separate Group for each completed top-level segment and begins the next segment from the previous terminal pivot. Do not invent an X wave between separate Root Groups.
+- Ranking distinction remains important: whole-Root chain validation aggregates completed validated waves across Groups; the active Group may still be unresolved. In 5Y 2026, chain-wide rank is 6/7 while active G2 is only 3/4 completed legs validated (C unresolved; E in-progress). Trade prerequisites are Group-local and correctly suppress the current E setup. No Root rank or Trade rule change is made.
+- A separate Root-candidate-audit execution for 2023-12-29 timed out at the 300-second environment ceiling before output; it is INCOMPLETE. The existing annual as-of output for that date is complete and used only for the Group summary.
+- New report COUNT_LINEAGE_ROOT_AUDIT_20261224_FA.md: SHA-256 f9fd13fb8f8dd5d563a7d25a0a411393d717146c5a92b803b89caa24ad107ea6.
+- New annual group CSV COUNT_LINEAGE_ANNUAL_ROOT_SEGMENTS_2022_2026.csv: SHA-256 5513fc84b7a9f98a82b68760548cbf55b8494abfecd2fc19a7e99928c994601b.
+- Updated summary JSON: SHA-256 d9f7c9d891a1faec8ee6f00a5993cce5c9bb9e092b06cc1f6bbe6fb2ed56bc07.
+- Updated Evidence ZIP: 54 entries, ZIP integrity PASS (testzip=None), SHA-256 4ee9ed770ba6f5419f1c8e1261e5da79758f7ad9ac8d5884911d39c6b3dd18ad.
+- Combined Count Lineage patch remains only optional Root audit/Focused Trace instrumentation on top of the Ask-history Candidate (ABI 0x00020009); no production Root/Group/Validation logic changed. Official v0.2.138 remains unchanged.
+- Next: assess chain-wide vs active-Group Root ranking using multiple independent dates and lookbacks; preserve active Group eligibility separately. Then continue 2011-2024 M1 structural coverage and, after Count Lineage/coverage, MDF and ATR. SMC and Indicator/EA review remain out of scope.
