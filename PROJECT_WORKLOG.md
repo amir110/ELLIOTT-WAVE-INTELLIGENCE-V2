@@ -3045,3 +3045,19 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 
 
 - GitHub publication follow-up (2026-12-24): the detailed correction report is also published at `docs/TRIANGLE_E_STOP_GEOMETRY_CORRECTION_20261224_FA.md` and the concise acceptance matrix at `docs/TEST_SUMMARY_v0.2.138_20261224_FA.md`; both are versioned in the repository after the v0.2.138 Library package upload.
+
+### 2026-12-24 — User confirmation and revised acceptance scope
+
+- User confirmed that the v0.2.138 compilation checks for both items completed without problems. Record this as user-reported compile confirmation only; do not infer further runtime or chart-rendering acceptance from it.
+- The user will not provide Indicator feedback until all remaining project work is complete. Do not request Indicator review, screenshots or runtime opinions prematurely. The user will report their MT5-side results by package version when ready.
+- Current release authority is v0.2.138: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138.zip`; the earlier v0.2.129 authority text in Sections 2/5 is historical and is superseded by this dated entry. Preserve the original MQL5 1.70.14 source/reference and all evidence.
+- Acceptance order confirmed by the user:
+  1. Complete Target, forward Projection and Trade Geometry acceptance.
+  2. Complete Elliott structural coverage and Count Lineage review without weakening Elliott rules or silently capping discovery.
+  3. Address long-history performance for the in-scope Elliott methods.
+- Risk/reward and the empirical likelihood of reaching targets are explicit acceptance concerns, not optional presentation metrics. Evaluate entry-to-stop risk, TP1/TP2/TP3 reward, target-before-stop rates, stop-before-target rates, time-to-hit, and relevant adverse/favourable excursion where the historical quote data supports them. Keep samples chronological/out-of-sample where feasible, prevent look-ahead, report sample sizes and incomplete windows, and distinguish geometric RR from observed target-hit probability. Do not claim profitability from a small or selected sample.
+- Historical research/acceptance should use the broader real Hugging Face XAUUSD history selected by the user as the primary research feed. Do not substitute the shorter broker exports for that broader research role, and do not splice feeds or assume identical quote/time/point conventions. Keep source, revision, licence, timezone, price/quote basis and bar derivation explicit.
+- SMC is out of current scope. Do not run SMC Elliott structure discovery, validation, coverage or performance work, and do not spend the current acceptance budget on SMC. The user may later consider SMC concepts for entry confirmation/tighter stops, but that is a separate future scope decision; do not alter or delete existing SMC source now.
+- Current in-scope method/performance work is LEGACY, MDF and ATR, subject to the acceptance order above. No artificial search/anchor/candidate caps, no weakening of Elliott validation, and no provisional/unconfirmed structure may become a trade-eligible setup.
+- Indicator runtime review remains pending and is user-owned; keep it separate from core analytical acceptance. Do not report the Indicator as accepted or rejected before the user provides the later version-specific evaluation.
+- Next concrete action for the engineering session: continue from the v0.2.138 source/evidence and the retained Hugging Face dataset, beginning with a complete Target/Projection/Trade Geometry audit. The v0.2.138 Triangle-E stop correction is a closed local correction, not completion of broad trade acceptance.
