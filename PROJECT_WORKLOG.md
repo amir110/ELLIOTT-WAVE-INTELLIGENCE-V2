@@ -35,7 +35,7 @@
 The user's current authoritative versions are:
 
 1. **Original MQL5 project:** version **1.70.14**. This is the source/reference implementation for the C++ migration.
-2. **Package delivered at the initial worklog baseline:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip`. This was superseded on 2026-12-24 by the current official delivery `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138.zip`; see the dated authority correction at the end of this file.
+2. **Latest package delivered to the user (user-confirmed 2026-12-24):** version `v0.2.139`. The exact v0.2.139 archive name, bytes and SHA-256 have not yet been independently recovered from the current Library/repository context. v0.2.138 remains a prior delivered package and is the source baseline used for the local quote-side pilot described below; do not relabel that pilot as a v0.2.139 build.
 
 Important:
 - The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`). The archive was renamed only; its contents were not modified.
@@ -3113,3 +3113,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Reproducible script added at `scripts/analyze_m15_target_forward.py`; Persian report added at `docs/M15_TARGET_FORWARD_AUDIT_20261224_FA.md`. This correction is deliberately appended rather than rewriting the earlier preliminary note.
 - Status: local quote-side candidate still not an official package/version. Its Linux Release build, Foundation and CTest 3/3 remain PASS. User's Windows DLL and MetaEditor confirmation applies to official v0.2.138 only. Full five-year HF Target/Projection/Trade acceptance remains OPEN; no probability or acceptance PASS is claimed.
 - Next: extend the same origin-aware Target and quote-aware Trade lifecycle audit to the full pinned HF span (2021-05-24 through 2026-05-22), using chronological rolling Snapshots. Then move to structural coverage/Count Lineage; MDF and ATR performance comes after that. SMC and Indicator review remain excluded.
+
+
+## 2026-12-24 — Authority correction: latest user delivery is v0.2.139
+
+- User explicitly corrected the assistant: the latest version already delivered to the user is **v0.2.139**, not v0.2.138. This user confirmation is authoritative for delivery tracking and supersedes the earlier assistant assumption.
+- The current Library listing (including recursive pagination) and inspected repository release/package inventory did not expose a v0.2.139 archive during this session. Therefore the exact archive filename, size, SHA-256 and source contents are **not independently verified here**; do not fabricate them and do not claim to have inspected v0.2.139 source.
+- v0.2.138 remains a prior package whose bytes were present and inspected in this session. The experimental Bid/Ask execution-side change and one-year M15 pilot were derived locally from that v0.2.138 source baseline. Their results are research findings only and must not be attributed to v0.2.139 unless a source diff proves the same implementation is included.
+- For future source modifications/release preparation, use v0.2.139 as the package/version authority. First recover its exact archive from the user's latest delivery/available Library attachment or repository artifact; compare it against v0.2.138 and the quote-side candidate before applying further changes. No new official version number is assigned by this audit.
