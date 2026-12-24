@@ -3422,3 +3422,30 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Final 54-entry Evidence ZIP SHA-256: `4cd91f133709c4a9f13cb6016663c3db920ead9873210fa4a031434ad0d1b1a6`; ZIP integrity verified (testzip=None).
 - Annual segment CSV SHA-256 remains `f3a47c3d90bac1fb3cb60ae748f0f7b0cd103f3e1455d0fc4691a5d7a7ca33f4`; summary JSON remains `f9a9d9fcef2e18c190b659934aaf97a045ba418353a9375a4c3e206509483eff`; Count instrumentation Patch remains `7ea2e677240f34c6d980b6ccc237a11769a5df462f755e039e317c6cca446449`.
 - Local official v0.2.138 package and user-confirmed Windows/MetaEditor build status are unchanged. This is diagnostic work only; no official release.
+
+
+## 2026-12-24 — Cross-timeframe Count Lineage trace for the same C/D market segment (M15/H1/H4/D1)
+
+- Extended the same as-of 2026-05-18 00:00 UTC Root audit to M15/H1/H4/D1 using the same pinned Hugging Face Bid/Ask feed, no future bars. All four active degree-0 Groups are Running Triangle (pattern enum 12); their current E is in progress, and none permits a Trade Setup because prior C is not fully validated.
+- Root chain vs active Group ranks:
+  - M15: chain 6/7; active G2 3/4; C unresolved, D validated.
+  - H1: chain 6/7; active G2 3/4; C unresolved, D validated.
+  - H4: chain 5/7; active G2 2/4; C NO_CANDIDATE, D unresolved.
+  - D1: chain 2/4; active G1 2/4; C SHORT (four daily bars), D unresolved.
+- The same C interval is represented by 212 M15 bars, 53 H1 bars, 15 H4 bars and 4 D1 bars; D thereafter spans 459 M15 bars, 459 H1 bars, 124 H4 bars and 24 D1 bars. Exact timeframe-specific UTC interval bounds are in report Section 11 and CSV.
+- Focused child resolver:
+  - M15 C: 465 recursive requests, 11 child Count candidates / 4 unique pivot sequences; no complete valid child Count; zero budget stops.
+  - H1 C: 46 requests; depth0=24 (9 no-candidate, 9 short, 6 unresolved), depth1=22 (16 short, 6 no-candidate); zero validated child Counts and zero budget stops.
+  - H4 C root-validation reason is NO_CANDIDATE; no Focused recursive trace records were captured for that exact Root interval (do not equate this with a global claim of no internal request).
+  - H4 D: 438 requests; depth0 44 (14 short,19 unresolved,11 no-candidate), depth1 207 (52 valid,92 short,63 no-candidate), depth2 187 valid; entire parent D remains unresolved; zero budget stops.
+  - D1 C is only four daily bars and returns SHORT before subdivision. D1 D: 101 requests; depth0=32 (25 short,7 unresolved), depth1=69 (66 short,3 no-candidate; none valid); zero budget stops.
+- With minParentBars=12, the nominal parent-span floor equals 3 hours (M15), 12 hours (H1), 48 hours (H4) or 12 trading days (D1). This affects which parent segments can be subdivided, but it is not the sole cause: H4 C has >12 bars but no candidate; H1/M15 parent C spans are longer but their internal child components frequently fail SHORT/NO_CANDIDATE or whole-count completeness; H4 D has many valid nested pieces but no complete parent structure. No threshold or Elliott rule changed.
+- Focused instrumentation did not change observable output. Exact baseline vs focused equality for SNAPSHOT/WAVE/TARGET/TRADE_GEOMETRY: H1 26/26, H4 9/9 (C and D focus runs), D1 4/4 (C and D focus runs). CTest 3/3, Foundation and C ABI tests remain PASS from the same diagnostic Candidate build. No Windows/MSVC or MetaEditor compile claimed.
+- Evidence logs: H1_G2C_FOCUSED_TRACE_20261224.log; H4_G2C_FOCUSED_TRACE_20261224.log; H4_G2D_FOCUSED_TRACE_20261224.log; D1_G1C_FOCUSED_TRACE_20261224.log; D1_G1D_FOCUSED_TRACE_20261224.log.
+- Cross-timeframe table CSV: COUNT_LINEAGE_MTF_C_D_VALIDATION_20261224.csv SHA-256 `2e3266a9fc5c77f0956cf3c1455a7a1f1e89e1e01a51757c1fa87c3426315f21`.
+- Updated Persian Report: COUNT_LINEAGE_ROOT_AUDIT_20261224_FA.md SHA-256 `47212748fc5221b78b321847dcc98d00ea99c2ee0d3aaaaba025a2406ec37082`.
+- Updated Summary JSON: SHA-256 `4bf919480ef7189c4dd565a2cf9d17cc638ef006838b339ca9847114f401f8ce`.
+- Updated Worklog append: SHA-256 `f739ad29f0c36ca5f57b70a98234aab3fe89c13a9d6c24dc57417ea1b18d594d`.
+- Updated 60-entry Evidence ZIP: ZIP integrity PASS (testzip=None), SHA-256 `043dbe80a07433513b9a479d7363df9ddcb2f8677eae401bb761d31507052726`.
+- M1 2011-2024 HF dataset re-verification: dataset card confirms CC-BY-4.0, 4,207,608 M1 rows from 2011-11-01 to 2024-01-03, 230MB CSV, no Spread and no specified timezone. HF converted Parquet page shows 93.2MB and SHA-256 f51a4b21567458a06732c8995ad17feb049ea3b205533a87ece414a189c59277. Container direct download still failed with DNS resolution for huggingface.co; no M1 bytes were processed and no 2013+ structural result is claimed. Sources: https://huggingface.co/datasets/ta4500/xauusd and https://huggingface.co/datasets/ta4500/xauusd/tree/refs%2Fconvert%2Fparquet/default/train .
+- Official v0.2.138 remains unchanged. Candidate and all Count/Ask diagnostics remain research only. Next: review the repeated minParentBars/subdivision pattern on independent historical C/E cases; continue 2011-2024 M1 structural coverage once file bytes are accessible; only after Count Lineage/coverage move to MDF and ATR. SMC and Indicator/EA review remain out of scope.
