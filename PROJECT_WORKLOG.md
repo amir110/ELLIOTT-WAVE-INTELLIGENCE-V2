@@ -3281,3 +3281,18 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
   - Persian report: `ASK_HISTORY_ABI_BRIDGE_RESEARCH_20261224_FA.md`, 12,515 bytes, SHA-256 `77ca8b107821fdb189496abce5dcb4d021c52f8964585ac910384bf900cbcf25`.
   - Evidence ZIP: `ASK_HISTORY_ABI_BRIDGE_EVIDENCE_20261224.zip`, 49 entries, ZIP integrity PASS, SHA-256 `58f7ae74d0aaa599cda25caae45e276c4cacd1830a5421cc3847951993ae4e69`.
 - Status remains Research Candidate, not official release. Actual MT5 Tick History/MetaEditor/Windows validation is still required. Next analytical task: build the per-degree in-progress Candidate/rejection diagnostic before making any change to Trade selection behavior.
+
+
+### 2026-12-24 — Opt-in Trade Candidate audit results and final artifact correction
+
+- Added `SEWConfig::enableTradeCandidateDiagnostics` (default false) and Probe flag `--trade-candidate-audit`. When enabled, it enumerates every in-progress primary/alternate candidate by internal degree and label, and reports selection eligibility, prerequisite-validation block, superseded A, deep A, and outside-degree-window reasons. It also reports the selected wave and whether BuildSetup actually produced an available/valid setup. It is diagnostic-only; it does not change Trade selection or validity rules. The flag is included in the config fingerprint.
+- Candidate audit completed for all 3 configured values (`InpTradeDegree=1,2,3`) across three observed Bid/Ask M15 snapshots:
+  - 2025-10-20: only `D1/G1/W3` selected; Setup existed but status=3 / TP1 reached, so valid=0. Same for all configured degree values.
+  - 2025-11-19: `D1/G2/W1` selected but `setupAvailable=0`; `D2/G6/W5` was blocked by prerequisite validation. Same for all configured degree values.
+  - 2026-05-18: only `D1/G1/W3` selected and produced a valid pending Setup (status=1). Same for all configured degree values.
+- This confirms that in these three snapshots the higher degree settings did not expose a distinct D2/D3 trade candidate. The W5 in D2 was not allowed because its prerequisite sequence was not fully validated. The D1 W1 did not create an entry. This is a limited three-snapshot diagnostic, not a full historical setup-frequency result. Next run the same audit on rolling windows and 2011-2024 structural data, then measure eligible/blocked candidates by degree and pattern without loosening Elliott rules.
+- Rebuilt after adding the diagnostic flag. Linux Release build PASS; CTest 3/3 PASS; C ABI tests PASS; Foundation PASS; Bridge smoke PASS. No MQL5/Windows/MT5 compile is claimed.
+- Final artifact hashes now supersede the immediately preceding Candidate hash list:
+  - Patch `ASK_HISTORY_ABI_BRIDGE_RESEARCH_CANDIDATE.patch`, 66,487 bytes, SHA-256 `5cc0341cbbe6a33cd7943997bcc03cf4a8e87631d27e55f2f9e54aa38b2d286b`.
+  - Persian report `ASK_HISTORY_ABI_BRIDGE_RESEARCH_20261224_FA.md`, 13,833 bytes, SHA-256 `7d2b576e2e0a7b931c0584d2b09852730b3d02e9e39a5e8278a172062dcd31d4`.
+  - Evidence ZIP `ASK_HISTORY_ABI_BRIDGE_EVIDENCE_20261224.zip`, 73 entries, ZIP integrity PASS, SHA-256 `2be13dc3e8d6838c82a367263385b5c00e4a2f421ae919463b72462a97f5aa72`.
