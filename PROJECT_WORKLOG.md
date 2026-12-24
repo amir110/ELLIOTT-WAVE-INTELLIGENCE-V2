@@ -1,3 +1,15 @@
+## وضعیت جاری پروژه — آخرین بازبینی 2026-12-24
+
+- **آخرین نسخهٔ رسمی تحویل‌شده:** `v0.2.138`. کاربر کامپایل Windows DLL و MetaEditor همین نسخه را بدون مشکل تأیید کرده است.
+- **Candidate جاری:** انتقال Ask OHLC تاریخی از MT5 Tick History به C++ با ABI آزمایشی `0x00020009`. Build و آزمون‌های Linux موفق‌اند؛ MetaEditor، Windows/MSVC و اجرای واقعی MT5 هنوز انجام نشده‌اند. این Candidate نسخهٔ رسمی نیست و با DLL قدیمی v0.2.138 قابل‌جایگزینی جزئی نیست.
+- **مرحلهٔ پذیرش باز:** Target/Projection/Trade lifecycle، بررسی علت کم بودن Setupها به تفکیک Degree/Label، سپس Count Lineage/پوشش ساختارها، و بعد MDF/ATR.
+- **دادهٔ تاریخی:** برای ساختار/Count، منبع M1 عمومی 2011–2024 با OHLC و بدون Spread شناسایی شده؛ هنوز دانلود/اجرا نشده است. برای پذیرش Quote-aware Trade فقط دادهٔ واقعی Bid/Ask استفاده می‌شود.
+- SMC فعلاً خارج از دامنه است. بازبینی Indicator/EA نیز تا تکمیل سایر مراحل به تعویق است. Parity سه‌پروفایل و Smoke Gate بسته‌شده تکرار نمی‌شوند.
+
+> هر اشارهٔ قدیمی‌تر در ادامهٔ این دفتر که نسخهٔ رسمی را `v0.2.139` معرفی می‌کند، با این وضعیت جاری و اصلاح نهایی کاربر superseded است؛ آن یادداشت‌ها فقط برای حفظ تاریخچهٔ مکالمه نگه داشته شده‌اند.
+
+---
+
 ## 2026-12-22 — User confirmed MetaEditor compilation after BOM repair
 
 - User confirmed that the production Indicator now compiles successfully after replacing the repaired `EWCoreAnalysisBridge.mqh` (duplicate UTF-8 BOM removed).
