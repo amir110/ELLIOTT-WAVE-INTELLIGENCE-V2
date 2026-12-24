@@ -35,7 +35,7 @@
 The user's current authoritative versions are:
 
 1. **Original MQL5 project:** version **1.70.14**. This is the source/reference implementation for the C++ migration.
-2. **Latest package delivered to the user (user-confirmed 2026-12-24):** version `v0.2.139`. The exact v0.2.139 archive name, bytes and SHA-256 have not yet been independently recovered from the current Library/repository context. v0.2.138 remains a prior delivered package and is the source baseline used for the local quote-side pilot described below; do not relabel that pilot as a v0.2.139 build.
+2. **Latest package delivered to the user (confirmed 2026-12-24):** version `v0.2.138`. Exact package and evidence hashes are recorded in the 2026-12-24 v0.2.138 delivery entry.
 
 Important:
 - The exact delivered ZIP exists in the user's ChatGPT Library at `/ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.129.zip` (466,993 bytes; library file ID `libfile_cf06e708fa108191be4dedbfca942632`). The archive was renamed only; its contents were not modified.
@@ -3164,3 +3164,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Treat this as the user's authoritative pointer to the prior delivery conversation and keep v0.2.139 as the latest delivered-version authority.
 - The private `chatgpt.com/c/...` conversation URL is not readable through the current session's file or browser access. The current Library inventory for ZIPs created on 2026-12-24 contains v0.2.137 and v0.2.138 but no v0.2.139 archive. Therefore do not state that the linked package itself was inspected or hash-verified. This is a retrieval/access limitation, not a dispute of the user's delivery confirmation.
 - Work performed with the locally recovered v0.2.138 source remains explicitly historical/pilot research only until v0.2.139 source is recovered and diffed. No source modifications or version labeling should be based on v0.2.138 while claiming to modify v0.2.139.
+
+
+## 2026-12-24 — Final delivery-version clarification (supersedes the v0.2.139 notes)
+
+- User has now explicitly clarified that the latest package delivered to them is **v0.2.138**. The earlier assistant inference/record that v0.2.139 was the latest delivery was mistaken and is superseded by this clarification.
+- The ChatGPT conversation URL previously supplied as a pointer was not a v0.2.139 delivery reference; do not use it to identify or retrieve a v0.2.139 package.
+- Current delivery authority is therefore `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138.zip` (SHA-256 `41c3e4a3154436c459187352009b2e67e9dadefce74efd65d10bc0c2304f95cc`) and `ElliottWave_v0.2.138_Evidence_20261224.zip` (SHA-256 `a37eb6412689796f717fc4e62458f7b52dfa9b451e8b839bfb2faac961d6a7fe`). User confirmed both Windows DLL and MetaEditor compilation for v0.2.138 completed without problems.
+- All research notes in this worklog that use the recovered v0.2.138 package are now aligned with the actual latest delivered version. The local quote-aware/Target audit remains research work, not a separately delivered version.
