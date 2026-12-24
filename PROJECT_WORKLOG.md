@@ -2946,3 +2946,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Exhaustive settings remained `maxSubTests=0`, `maxAnchors=0`, `maxCandidatesPerLeg=0`; `budgetStops=0`. No search/validation limit was introduced.
 - Since baseline did not produce a final snapshot on this exact window, analytical equality versus baseline cannot be claimed for the 2,184-bar case. Byte-for-byte equality is established on the other completed A/B windows recorded above.
 - This result supersedes only the earlier statement that no candidate comparison had yet been accepted for the 2,184-bar window. It does not resolve the separate 2,460-bar M5 timeout, and it does not yet justify promotion of the isolated candidate into canonical production source or a package/version bump.
+
+### Follow-up on the 2,460-bar M5 MDF window — candidate remains incomplete
+
+- Repeated the candidate run on the same M5/2,460-bar CSV (`32c68ea5a5db585b5b75370cdfbb4aa3a6d72e655e5bf09507ec8177f3b31bb8`) with a 300-second wall-clock ceiling. The Probe did not emit a final log or `PROBE_COMPLETE`; process exit was forced after the tool execution ceiling. The orphaned timeout/Probe processes were explicitly terminated and verified absent afterward.
+- This is still `INCOMPLETE_TIMEOUT`, not a structural FAIL and not a partial PASS. It confirms the current preview cache is not sufficient for this more difficult window.
+- The 2,184-bar candidate completion (20.09s and 18.68s, stable complete logs) remains a valid positive result for that exact window; it does not generalize to all price-window compositions.
+- No production source, package, or version was changed. Next work should instrument exact MDF cache request/hit/miss counts and profile the remaining Top-Level Discovery / Anchor evaluation path before proposing a second optimization.
