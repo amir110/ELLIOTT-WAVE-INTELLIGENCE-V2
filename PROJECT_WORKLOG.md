@@ -3385,3 +3385,28 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Updated Evidence ZIP: 54 entries, ZIP integrity PASS (testzip=None), SHA-256 4ee9ed770ba6f5419f1c8e1261e5da79758f7ad9ac8d5884911d39c6b3dd18ad.
 - Combined Count Lineage patch remains only optional Root audit/Focused Trace instrumentation on top of the Ask-history Candidate (ABI 0x00020009); no production Root/Group/Validation logic changed. Official v0.2.138 remains unchanged.
 - Next: assess chain-wide vs active-Group Root ranking using multiple independent dates and lookbacks; preserve active Group eligibility separately. Then continue 2011-2024 M1 structural coverage and, after Count Lineage/coverage, MDF and ATR. SMC and Indicator/EA review remain out of scope.
+
+
+### 2026-12-24 — Correction: Root validation attempts must be read from rootValidation, not emitted WAVE rows
+
+- A post-audit schema check found that the earlier Root Group summary counted only final emitted WAVE rows. This omits Root legs that were attempted by the Root validator but remained unresolved/provisional and therefore were not emitted as ordinary preferred WAVE records. The earlier WAVE-only summary is superseded; use the explicit `rootValidation` attempt ledger for whole-Root chain ranks, and use WAVE rows only to identify emitted/in-progress visible waves.
+- Corrected same-date M15 Lookback ranks at 2026-05-18:
+  - 1Y: 9/9 completed Root-leg attempts validated, 3 Groups; active G3 W1=1/1, W2 in progress.
+  - 2Y: 5/10 validated, 3 Groups; G1=5/5, G2=0/3 (all unresolved, reason mask 26), G3=0/2 (containing-pattern-in-progress); active G3 C in progress. This corrects the earlier WAVE-only 5/5 figure.
+  - 3Y: 3/4 validated, one Group; C unresolved, E in progress.
+  - 4Y: 3/4 validated, one Group; same active C unresolved/E in progress.
+  - 5Y: 6/7 validated, two Groups; G1=3/3, active G2=3/4; C unresolved, E in progress.
+- Corrected annual Root attempts from rootValidation:
+  - 2022: 16/17 across 5 Groups; active G5 A unresolved, B in progress.
+  - 2023: 17/17 across 4 Groups; active G4 W1/W2 valid, W3 in progress.
+  - 2024: 13/13 across 5 Groups; active G5 W1 valid, W2 in progress.
+  - 2025: 6/6 across 3 Groups; active G3 W1 in progress.
+  - 2026-05-18 5Y as above: 6/7 across 2 Groups; active G2=3/4.
+- This reinforces the separation between (a) historical Root-chain quality and (b) current active-Group Trade eligibility. A high whole-chain rank cannot grant Trade permission to an active Group whose prerequisite leg is unresolved. The current TradeAdvisor correctly blocks the D/E setup in the 3Y/4Y/5Y cases; no relaxation is warranted.
+- The focused C sub-validation remains invariant across 3Y/4Y/5Y: same 11 child candidates, same four pivot sequences, same outcome/reason distribution and zero budget stops. The C segment is the same absolute market interval 2026-01-28 23:30–2026-02-02 06:30 UTC.
+- Corrected report `COUNT_LINEAGE_ROOT_AUDIT_20261224_FA.md`: SHA-256 `ea802c7b3ec92fda050c95666cb0b80339e0ae2d8bfa10e5620d590bdee8dfed`.
+- Corrected annual Root Group/attempt CSV `COUNT_LINEAGE_ANNUAL_ROOT_SEGMENTS_2022_2026.csv`: SHA-256 `f3a47c3d90bac1fb3cb60ae748f0f7b0cd103f3e1455d0fc4691a5d7a7ca33f4`.
+- Corrected summary JSON `COUNT_LINEAGE_ROOT_VALIDATION_SUMMARY_20261224.json`: SHA-256 `f9a9d9fcef2e18c190b659934aaf97a045ba418353a9375a4c3e206509483eff`.
+- Focused validation Evidence ZIP `COUNT_LINEAGE_ROOT_VALIDATION_FOCUSED_EVIDENCE_20261224.zip`: 54 entries, ZIP integrity PASS (`testzip=None`), SHA-256 `33c40895a3e60208498b62ab364ab6eecad095f3fdafa68da0a30a1229cab566`.
+- Count instrumentation Patch remains `COUNT_LINEAGE_ROOT_VALIDATION_RESEARCH.patch`, SHA-256 `7ea2e677240f34c6d980b6ccc237a11769a5df462f755e039e317c6cca446449`; opt-in diagnostic-only, applied to the Ask-history Candidate base. It is not directly applicable to the official v0.2.138 package without the Ask-history base patch.
+- ZIP and all report/summary outputs are analysis/evidence only. No C++ structural-selection or Root-ranking behavior changed. Official v0.2.138 remains unchanged.
