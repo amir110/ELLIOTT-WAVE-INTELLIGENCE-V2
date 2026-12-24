@@ -3269,3 +3269,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
   - `ASK_HISTORY_ABI_BRIDGE_RESEARCH_20261224_FA.md`, SHA-256 `b6782eeef7d45c7620dbf6d7dea5b2640d713e8c8bfe2ac0e4b8d45fc4fb2c54`.
   - `ASK_HISTORY_ABI_BRIDGE_EVIDENCE_20261224.zip`, 41 entries, ZIP integrity PASS, SHA-256 `1cbee1311e648334e27c307e17a0cc091ab0a05af865d4f3938b12d16570652d`.
 - Status remains OPEN: complete actual MQL5/MT5 Ask transport verification; then add per-degree Candidate/Trade rejection diagnostics; retrieve and analyze 2011-2024 M1 for structural coverage only; retain Ask-aware Trade testing on actual Bid/Ask tick data. Then Count Lineage/coverage; then MDF and ATR. SMC and Indicator review remain excluded.
+
+
+### 2026-12-24 — Follow-up: native M1 structural Probe support and final Candidate artifact hashes
+
+- Added native M1 timeframe support to `ew_target_coverage_probe` (timeframe=1, no resampling). The new `scripts/convert_hf_m1_ohlc_to_probe.py` is a streaming converter for `ta4500/xauusd`, validates the pinned source SHA-256 `d13b414b59ac60bdf79c1e65ee10a4713003e9a1bbe58667721e06423db2d19b`, checks strict chronological order and OHLCV, preserves missing intervals, and writes explicit source-naive time metadata. It intentionally makes no UTC/server-time claim and has no Ask/Spread columns; it must only be run with `--market-structure-only`.
+- M1 Probe target build PASS; CLI accepts timeframe=1 and proceeds to CSV load (the expected test with a nonexistent path returned `LOAD_FAIL cannot open CSV`, confirming timeframe validation passed). Converter `py_compile` PASS. Full CTest 3/3, C ABI tests, Foundation, and bridge smoke were rerun after the M1 Probe change and PASS.
+- No M1 dataset bytes were downloaded or analyzed in this runtime. The 230MB HF file remained inaccessible, so there are no 2013 engine results yet. The converter is prepared but not executed on source data.
+- Final artifact hashes supersede the earlier preliminary hashes in the preceding Candidate entry:
+  - Patch: `ASK_HISTORY_ABI_BRIDGE_RESEARCH_CANDIDATE.patch`, 59,450 bytes, SHA-256 `59c5db42c6a24244bebd3cc4ceb96e73f1a03c8028e370f3526d2df5f9397f67`.
+  - Persian report: `ASK_HISTORY_ABI_BRIDGE_RESEARCH_20261224_FA.md`, 12,515 bytes, SHA-256 `77ca8b107821fdb189496abce5dcb4d021c52f8964585ac910384bf900cbcf25`.
+  - Evidence ZIP: `ASK_HISTORY_ABI_BRIDGE_EVIDENCE_20261224.zip`, 49 entries, ZIP integrity PASS, SHA-256 `58f7ae74d0aaa599cda25caae45e276c4cacd1830a5421cc3847951993ae4e69`.
+- Status remains Research Candidate, not official release. Actual MT5 Tick History/MetaEditor/Windows validation is still required. Next analytical task: build the per-degree in-progress Candidate/rejection diagnostic before making any change to Trade selection behavior.
