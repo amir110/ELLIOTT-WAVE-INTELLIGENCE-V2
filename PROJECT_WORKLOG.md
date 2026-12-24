@@ -2937,3 +2937,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - The baseline Release Probe did not complete within the 120-second controlled attempt and was terminated without a result. It remains INCOMPLETE_TIMEOUT; no partial engine records are treated as analytical output.
 - This window-specific timeout occurs with 2,184 bars, while the later-start 1,908-bar window completed in 28.16s. Thus MDF runtime is not explained by bar count alone; the placement/composition of price swings and generated Anchor/Count search work materially affects cost.
 - No candidate comparison was accepted for this 2,184-bar window. Do not infer the cache candidate resolves this case.
+
+### Update to the 2,184-bar M5 window — preview-cache candidate completion confirmed
+
+- The earlier baseline-only record remains accurate: baseline Release Probe did not complete within the controlled 120-second attempt and produced no final output.
+- After the isolated preview-path raw swing cache candidate was applied, the same exact 2,184-bar CSV (`33eb33f3f9db52c924ed218c1b0e98bc71938b36e34947a9d59a8da40e1ed7e6`) completed twice: 20.09s and 18.68s. Both candidate runs exited successfully with `success=1`, `searchComplete=1`, `incomplete=0`; their complete Probe logs were byte-for-byte identical.
+- Final candidate summary on both runs: 533 Pivots; 88 Waves; 86 completed; 19 structurally validated; 69 provisional; 2 in-progress; 0 Targets; Trade unavailable/invalid. Root status remains `ATTEMPT_RESULT_NOT_SELECTED`; this is a complete engine run with no selected Root, not a timeout.
+- Exhaustive settings remained `maxSubTests=0`, `maxAnchors=0`, `maxCandidatesPerLeg=0`; `budgetStops=0`. No search/validation limit was introduced.
+- Since baseline did not produce a final snapshot on this exact window, analytical equality versus baseline cannot be claimed for the 2,184-bar case. Byte-for-byte equality is established on the other completed A/B windows recorded above.
+- This result supersedes only the earlier statement that no candidate comparison had yet been accepted for the 2,184-bar window. It does not resolve the separate 2,460-bar M5 timeout, and it does not yet justify promotion of the isolated candidate into canonical production source or a package/version bump.
