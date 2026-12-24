@@ -35,11 +35,11 @@ jobs:
       - name: Download observed M15 BID candles
         run: |
           mkdir -p research-data
-          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p bid -f csv -dir research-data -fn XAUUSD_M15_BID_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --retry-on-empty --batch-size 4 --batch-pause 1500
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p bid -f csv -dir research-data -fn XAUUSD_M15_BID_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --batch-size 4 --batch-pause 1500
 
       - name: Download observed M15 ASK candles
         run: |
-          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p ask -f csv -dir research-data -fn XAUUSD_M15_ASK_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --retry-on-empty --batch-size 4 --batch-pause 1500
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2013-01-01 -to 2026-12-25 -t m15 -p ask -f csv -dir research-data -fn XAUUSD_M15_ASK_20130101_20261224 --cache --retries 3 --rate-limit-retries 5 --retry-pause 2000 --batch-size 4 --batch-pause 1500
 
       - name: Validate raw inputs and build exact timestamp intersection
         run: |
