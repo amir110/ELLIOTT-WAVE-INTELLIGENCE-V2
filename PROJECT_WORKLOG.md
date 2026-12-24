@@ -3410,3 +3410,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Focused validation Evidence ZIP `COUNT_LINEAGE_ROOT_VALIDATION_FOCUSED_EVIDENCE_20261224.zip`: 54 entries, ZIP integrity PASS (`testzip=None`), SHA-256 `33c40895a3e60208498b62ab364ab6eecad095f3fdafa68da0a30a1229cab566`.
 - Count instrumentation Patch remains `COUNT_LINEAGE_ROOT_VALIDATION_RESEARCH.patch`, SHA-256 `7ea2e677240f34c6d980b6ccc237a11769a5df462f755e039e317c6cca446449`; opt-in diagnostic-only, applied to the Ask-history Candidate base. It is not directly applicable to the official v0.2.138 package without the Ask-history base patch.
 - ZIP and all report/summary outputs are analysis/evidence only. No C++ structural-selection or Root-ranking behavior changed. Official v0.2.138 remains unchanged.
+
+
+### Final correction to the Count Lineage report wording and evidence hashes (2026-12-24)
+
+- The earlier “Open Elliott-grammar question” was a historical checkpoint. The later source-path inspection resolves it for this Root example: RunChain creates a new top-level Group for each completed segment; RefineGroup/RefineTriple handles W-X-Y/Z linkers inside one Group. The G1 Expanded Flat → G2 Running Triangle shared endpoint at 2023-05-03 22:00 UTC does not require an independent X wave, and no synthetic X should be inserted between separate Root Groups.
+- The remaining question is ranking/reporting policy: preserve the historical quality of the whole multi-Group Root chain while separately exposing the active Group's validation state for Trade permission. No Root ranking, Elliott grammar, or Trade rule changed.
+- Corrected one report phrase: the selected 4Y Root anchor begins at the shared boundary; this does not assert that the entire 4Y source file begins there.
+- Final Persian report SHA-256: `1afa092e7f3cfaedee535cc7e7373fda526553c2d17f9026c6ac94f87702439f`.
+- Final Worklog append SHA-256: `c63a5387ed7217ce22d6f047ad6bdb127a6eeaf71554317f51875002e680acc6`.
+- Final 54-entry Evidence ZIP SHA-256: `4cd91f133709c4a9f13cb6016663c3db920ead9873210fa4a031434ad0d1b1a6`; ZIP integrity verified (testzip=None).
+- Annual segment CSV SHA-256 remains `f3a47c3d90bac1fb3cb60ae748f0f7b0cd103f3e1455d0fc4691a5d7a7ca33f4`; summary JSON remains `f9a9d9fcef2e18c190b659934aaf97a045ba418353a9375a4c3e206509483eff`; Count instrumentation Patch remains `7ea2e677240f34c6d980b6ccc237a11769a5df462f755e039e317c6cca446449`.
+- Local official v0.2.138 package and user-confirmed Windows/MetaEditor build status are unchanged. This is diagnostic work only; no official release.
