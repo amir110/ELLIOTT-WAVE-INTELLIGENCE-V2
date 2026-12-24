@@ -17,6 +17,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          Set-Location CPP_Migration_v1.70.14
           .\build-windows.ps1 -Configuration Release 2>&1 | Tee-Object -FilePath windows-v0137-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload Windows verification evidence
@@ -27,9 +28,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
           path: |
-            windows-v0137-build.log
-            build-windows/Release/ElliottWaveCore.dll
-            build-windows/Release/ew_target_coverage_probe.exe
-            build-windows/Release/ew_legacy_real_market_tests.exe
-            build-windows/Release/ew_registry_abi_real_market_tests.exe
-            build-windows/Release/ew_alternate_count_model_tests.exe
+            CPP_Migration_v1.70.14/windows-v0137-build.log
+            CPP_Migration_v1.70.14/build-windows/Release/ElliottWaveCore.dll
+            CPP_Migration_v1.70.14/build-windows/Release/ew_target_coverage_probe.exe
+            CPP_Migration_v1.70.14/build-windows/Release/ew_legacy_real_market_tests.exe
+            CPP_Migration_v1.70.14/build-windows/Release/ew_registry_abi_real_market_tests.exe
+            CPP_Migration_v1.70.14/build-windows/Release/ew_alternate_count_model_tests.exe
