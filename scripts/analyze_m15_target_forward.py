@@ -107,7 +107,7 @@ def main() -> int:
 
         targets.append({
             "snapshotUTC": iso(snap), "index": int(target["index"]), "waveIndex": wi,
-            "waveLabel": wave.get("label), "ratio": float(target["ratio"]),
+            "waveLabel": wave.get("label"), "ratio": float(target["ratio"]),
             "projectionOriginPrice": origin, "snapshotBidClose": close,
             "projectedPrice": px, "directionFromProjectionOrigin": direction,
             "projectionBasisValidated": int(target.get("projectionBasisValidated", "0")),
