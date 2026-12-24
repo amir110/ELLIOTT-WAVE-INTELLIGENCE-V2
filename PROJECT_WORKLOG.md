@@ -3323,3 +3323,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Rolling limits: five-year 30-day rolling wrote 5 snapshots then stopped before PROBE_COMPLETE; 180-day wrote 3; one-year 30-day wrote 9. These are INCOMPLETE. M5 2022 final-only (114,528 bars) timed out at 300 seconds, INCOMPLETE_TIMEOUT. Annual and same-date final-only runs above completed.
 - Detailed Persian report, structured CSV/JSON summaries and Evidence ZIP are local artifacts in this conversation. Official v0.2.138 is unchanged; no new official version.
 - Next: (1) more independent Target/Projection/Trade lifecycle samples across neutral/bear regimes; (2) Count Lineage and horizon-stability investigation around 2026-05-18 and the unresolved C leg; (3) 2011-2024 M1 structure coverage once file bytes are materialized; (4) long-history MDF/ATR. SMC and Indicator/EA review remain out of scope.
+
+
+### Final artifact hashes — HF Candidate audit (2026-12-24)
+
+- Persian report `HF_FIVE_YEAR_TARGET_TRADE_CANDIDATE_AUDIT_20261224_FA.md`: SHA-256 `6c98aa6514cba947138f95a280eb1df380d58fb7a74a2d844b790c635a23b797`.
+- Evidence ZIP `HF_FIVE_YEAR_TARGET_TRADE_CANDIDATE_EVIDENCE_20261224.zip`: 57 entries, 20,507,546 bytes, ZIP integrity PASS (`testzip=None`), SHA-256 `c82c056b81f0a978d3c51ef8692d5fdb5054c9bd26defcda17046f3e3898fdfd`.
+- Candidate patch `ASK_HISTORY_ABI_BRIDGE_RESEARCH_CANDIDATE.patch`: SHA-256 `5cc0341cbbe6a33cd7943997bcc03cf4a8e87631d27e55f2f9e54aa38b2d286b`.
+- Local Worklog append `PROJECT_WORKLOG_APPEND_20261224_HF_FIVE_YEAR_AUDIT.md`: SHA-256 `09e61cdfc7c8fc95a4352e6b0e4a703db546e163f27043c8ecfcb9af7f40a920`.
+- Official v0.2.138 package and Evidence ZIP are unchanged. No new official release created.
