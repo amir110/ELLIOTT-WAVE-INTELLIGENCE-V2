@@ -1,0 +1,35 @@
+name: Temporary Windows x64 verification v0.2.137
+
+on:
+  push:
+    paths:
+      - ".github/workflows/temporary-windows-v0137.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build DLL and probes, run CTest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          .\build-windows.ps1 -Configuration Release 2>&1 | Tee-Object -FilePath windows-v0137-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Windows verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-v0137-verification
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            windows-v0137-build.log
+            build-windows/Release/ElliottWaveCore.dll
+            build-windows/Release/ew_target_coverage_probe.exe
+            build-windows/Release/ew_legacy_real_market_tests.exe
+            build-windows/Release/ew_registry_abi_real_market_tests.exe
+            build-windows/Release/ew_alternate_count_model_tests.exe
