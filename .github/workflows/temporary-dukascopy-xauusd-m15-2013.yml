@@ -1,4 +1,4 @@
-name: Temporary Dukascopy XAUUSD M15 Bid Ask research transfer
+name: Temporary Dukascopy XAUUSD M15 Bid Ask research transfer — trigger confirmation
 
 on:
   push:
