@@ -2953,3 +2953,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - This is still `INCOMPLETE_TIMEOUT`, not a structural FAIL and not a partial PASS. It confirms the current preview cache is not sufficient for this more difficult window.
 - The 2,184-bar candidate completion (20.09s and 18.68s, stable complete logs) remains a valid positive result for that exact window; it does not generalize to all price-window compositions.
 - No production source, package, or version was changed. Next work should instrument exact MDF cache request/hit/miss counts and profile the remaining Top-Level Discovery / Anchor evaluation path before proposing a second optimization.
+
+### MDF preview-cache hit-rate instrumentation — 2026-12-24
+
+- Added scratch-only read counters to the isolated candidate and Probe output. These counters do not participate in decisions; no production package/source was changed.
+- M5 / 1,908 bars: 303,533 exact `(degree,from,to)` cache requests; 302,353 hits; 1,180 misses/entries; 46,292 raw swings stored; hit rate 99.61124%. Run time 13.05s, peak RSS 5,420 KiB.
+- M5 / 2,184 bars: 430,578 requests; 429,261 hits; 1,317 misses/entries; 52,793 raw swings stored; hit rate 99.69413%. Run time 20.61s with counters enabled, peak RSS 5,768 KiB. The candidate's earlier two uninstrumented full runs were 20.09s and 18.68s.
+- On both sizes, removing only the one profiling line and normalizing the CONFIG `setFile` absolute path made the full remaining Probe output exactly equal to the prior candidate output. For the 2,184-bar run the two uninstrumented candidate logs themselves also have the same SHA-256 `e4fb73f9feee7d1a6dce2678f9785258a137b0944e5f2ed62b74afc5969db951`.
+- Full candidate build after adding counters succeeded; CTest 3/3 PASS. The counters and Probe line are temporary diagnostic instrumentation and will not be promoted.
+- Interpretation: approximately 99.6% of raw MDF sub-swing build requests on these two dense M5 windows were exact-interval cache hits. This strongly confirms repeated detector reconstruction in the preview path was a material cost. The 2,460-bar timeout is still unresolved, so the next target remains Top-Level Discovery / Anchor evaluation after the raw swing cache, not weakening validation or reducing the search space.
