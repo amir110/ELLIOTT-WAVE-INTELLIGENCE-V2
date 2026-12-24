@@ -2895,3 +2895,38 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - One-off workflows used for publication/recovery/finalization were removed after success. No download/release maintenance workflow remains enabled for this one-time snapshot.
 - Updated README at EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/README.md and storage policy at docs/HF_XAUUSD_GITHUB_RELEASE_STORAGE_POLICY_20261223_FA.md. This section supersedes earlier notes that said the Release had not yet been created or that temporary artifacts were still present.
 - Acceptance roadmap remains unchanged: first audit M15 Count/Pivot/degree/root lineage and Target gate differences; then separate broker-feed validation for execution-quality geometry; profile ATR/SMC/MDF timeouts on dense timeframes without candidate caps or silent drops; then complete Indicator integration, followed by EA integration. Closed three-timeframe parity suite is not repeated without a concrete reason.
+
+## 2026-12-24 — MDF preview-path raw swing cache experiment (real HF XAUUSD feed)
+
+### Why this path was profiled
+
+- The long-history MDF CPU profile had identified repeated `CEWMultiDegreeFractalDetector::Build` / `AddObservation` work as a major cost. The C++ coverage Probe calls `Analyze(input, false)`; this sets `previewOnly_ = true` because `commitRegistry=false`.
+- Before this experiment, `BuildDegreeSwings()` used `mdfSubSwingCache_` only when `!previewOnly_`. In preview/Probe mode it created a fresh local `CEWMultiDegreeFractalDetector` for every request and discarded it after building the raw swing vector.
+- `mdfSubSwingCache_` is cleared at the start of every `Analyze()`. The cached object is only the raw MDF swing vector keyed by exact `(degree, from, to)`; it does not cache Candidates, validation decisions, Root selection, Target or Trade. For a fixed `Analyze()` call the OHLC snapshot and MDF configuration are immutable. The preview detector remains local on cache misses, so committed detector archives are not mutated by a preview run.
+
+### Candidate change tested in an isolated source copy
+
+- Moved the existing cache lookup outside the `!previewOnly_` condition and stored the resulting raw swing vector after either the preview-local or committed detector build.
+- The candidate changes only `src/ew_analysis_engine.cpp` in an isolated working copy. It has NOT been promoted to the canonical project source, committed, packaged or assigned a new migration version. v0.2.136 remains unchanged.
+- No Candidate cap, search-budget change, Validation change, Elliott rule change, pivot/Root ranking change, ABI change, MQL5 change or `source_reference/` change was made.
+
+### Real-feed A/B measurements
+
+- Source: pinned `CarlosSilva1/xauusd-ticks` revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`; derived observed-only Bid/Ask OHLC from actual ticks. No synthetic bars, interpolation, resampling or gap filling. Point=0.001 / Digits=3. Quote-aware mode retained for all probe runs.
+- M5 / 1,632 bars (2026-05-15 through 2026-05-22 UTC), CSV SHA-256 `0dabab4b32485b69bad32b7f9f1f964c9ad1a99026694052b7df3facb2d08ee0`: baseline 1.46s and 1.63s (median 1.545s); candidate 0.72s and 1.07s (median 0.895s), approximately 42.1% lower median wall time. Both baseline repeats and both candidate repeats produced stable, byte-identical logs; baseline vs candidate analytical output was byte-for-byte identical.
+- M5 / 1,908 bars (2026-05-14 through 2026-05-22 UTC), CSV SHA-256 `623dc2f530f48d1fa18db06840e23f764c9009beec5d35e9ec3fd3eee7e4cba3`: one baseline run 28.16s; candidate runs 13.59s and 12.54s. Candidate output matched the baseline byte-for-byte on the complete Probe output. The second baseline timing attempt did not produce a trustworthy timing record, so the 1908-bar comparison is recorded as one baseline measurement plus two candidate measurements, not as a paired median.
+- M15 / 500 bars, CSV SHA-256 `2df66406c166326c72d741b94c0231f8189bff30860c25655b590090c3c504f1`: 0.02s baseline / 0.02s candidate; analytical output exact after excluding the CONFIG line that contains the different temporary absolute path of the same settings file.
+- H1 / 500 bars, CSV SHA-256 `c6c5597ddb2095d98ffd562ce61ffc89295eeb5baea69595d25351e4881a67f5`: 0.04s baseline / 0.03s candidate; complete output exact.
+- H4 / 500 bars, CSV SHA-256 `9d5af931ada46195796c301a1939b77f14c40f5249cabbd2e71d74cbe9456dfc`: 0.07s baseline / 0.04s candidate; complete output exact.
+- Candidate peak RSS on M5/1,908 was 5,448 KiB vs baseline 4,368 KiB (about +1.1 MiB); on M5/1,632, candidate runs were 4,688–4,836 KiB vs baseline 3,908–4,072 KiB. This is a small but measurable cache-memory cost.
+
+### Incomplete large-window result (not accepted)
+
+- M5 / 2,460 bars, CSV SHA-256 `32c68ea5a5db585b5b75370cdfbb4aa3a6d72e655e5bf09507ec8177f3b31bb8`: baseline did not complete in an attempt exceeding 300 seconds; candidate did not complete within the 80-second controlled attempt. Both remain INCOMPLETE_TIMEOUT; no partial Pivot/Wave/Target/Trade result is promoted as valid. This candidate does not yet solve the dense, larger M5 MDF timeout.
+
+### Verification and decision
+
+- GCC 14.2 Release candidate build succeeded.
+- CTest: 3/3 PASS (`ew_legacy_real_market_tests`, `ew_registry_abi_real_market_tests`, `ew_alternate_count_model_tests`).
+- M5/M15/H1/H4 A/B analytical outputs matched exactly on all completed runs. Configured limits remained `maxSubTests=0`, `maxAnchors=0`, `maxCandidatesPerLeg=0`; budgetStops=0 on the reported completed M5/1,908 run.
+- Decision: preserve this as a promising isolated optimization candidate, not an accepted production change yet. The larger M5 timeout remains open and further profiling is required before promotion/package/version bump. Closed three-profile Parity and Smoke suites were not repeated.
