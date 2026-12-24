@@ -3449,3 +3449,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Updated 60-entry Evidence ZIP: ZIP integrity PASS (testzip=None), SHA-256 `043dbe80a07433513b9a479d7363df9ddcb2f8677eae401bb761d31507052726`.
 - M1 2011-2024 HF dataset re-verification: dataset card confirms CC-BY-4.0, 4,207,608 M1 rows from 2011-11-01 to 2024-01-03, 230MB CSV, no Spread and no specified timezone. HF converted Parquet page shows 93.2MB and SHA-256 f51a4b21567458a06732c8995ad17feb049ea3b205533a87ece414a189c59277. Container direct download still failed with DNS resolution for huggingface.co; no M1 bytes were processed and no 2013+ structural result is claimed. Sources: https://huggingface.co/datasets/ta4500/xauusd and https://huggingface.co/datasets/ta4500/xauusd/tree/refs%2Fconvert%2Fparquet/default/train .
 - Official v0.2.138 remains unchanged. Candidate and all Count/Ask diagnostics remain research only. Next: review the repeated minParentBars/subdivision pattern on independent historical C/E cases; continue 2011-2024 M1 structural coverage once file bytes are accessible; only after Count Lineage/coverage move to MDF and ATR. SMC and Indicator/EA review remain out of scope.
+
+
+### 2026-12-24 — Independent historical C/A trace attempt timed out (no conclusion)
+
+- Attempted a focused sub-validation trace for the 2022-12-30 M15 G5:A parent (bars 37,044–37,203; as-of prefix 38,177 bars) using the same real Hugging Face Bid/Ask feed, LEGACY profile, and focused trace instrumentation.
+- The full engine run exceeded the 300-second execution ceiling before writing any stdout/log output. Result: INCOMPLETE_TIMEOUT; no resolver request counts, child Candidate counts, or validation diagnosis are available from this attempt.
+- The baseline 2022-12-30 annual Snapshot remains complete and unchanged: G5:A root attempt is blocked by CONTAINING_PATTERN_IN_PROGRESS and G5:B is in progress; whole Root validation attempt rank is 16/17. The failed trace does not alter or invalidate those baseline records.
+- No parameter, validation rule or production code changed. Do not infer this independent historical case has the same child-level failure signature as the 2026 C cases.
+- Candidate log file is empty due timeout and must not be used as evidence. This attempt is recorded only as an incomplete resource result.
