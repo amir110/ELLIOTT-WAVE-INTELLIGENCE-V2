@@ -2930,3 +2930,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - CTest: 3/3 PASS (`ew_legacy_real_market_tests`, `ew_registry_abi_real_market_tests`, `ew_alternate_count_model_tests`).
 - M5/M15/H1/H4 A/B analytical outputs matched exactly on all completed runs. Configured limits remained `maxSubTests=0`, `maxAnchors=0`, `maxCandidatesPerLeg=0`; budgetStops=0 on the reported completed M5/1,908 run.
 - Decision: preserve this as a promising isolated optimization candidate, not an accepted production change yet. The larger M5 timeout remains open and further profiling is required before promotion/package/version bump. Closed three-profile Parity and Smoke suites were not repeated.
+
+### Additional window-specific MDF timeout observed on 2026-12-24
+
+- A second real M5 window was extracted from the same pinned HF OHLC file: 2026-05-13 through 2026-05-22 UTC, 2,184 observed bars, SHA-256 `33eb33f3f9db52c924ed218c1b0e98bc71938b36e34947a9d59a8da40e1ed7e6`.
+- The baseline Release Probe did not complete within the 120-second controlled attempt and was terminated without a result. It remains INCOMPLETE_TIMEOUT; no partial engine records are treated as analytical output.
+- This window-specific timeout occurs with 2,184 bars, while the later-start 1,908-bar window completed in 28.16s. Thus MDF runtime is not explained by bar count alone; the placement/composition of price swings and generated Anchor/Count search work materially affects cost.
+- No candidate comparison was accepted for this 2,184-bar window. Do not infer the cache candidate resolves this case.
