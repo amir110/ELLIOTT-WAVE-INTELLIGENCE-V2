@@ -31,7 +31,16 @@
 - Parity سه‌پروفایل و Smoke gate بسته‌شده تکرار نشدند.
 
 ## بستهٔ واحد
-- `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` — 977,014 bytes.
-- SHA-256: `2b9477729812986c73bfc3120a2359cd230f4fa4753a13bca00b5b243f83c4a0`.
-- ZIP integrity PASS؛ 202/202 فایل داخل `SHA256SUMS.txt` تأیید شدند.
+- `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` — 964,467 bytes.
+- SHA-256: `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
+- ZIP integrity PASS؛ 203 فایل در آرشیو و 202/202 فایل دارای checksum در `SHA256SUMS.txt` تأیید شدند.
 - Build در Windows از Developer PowerShell for VS 2022 و ریشهٔ بسته: `powershell -NoProfile -ExecutionPolicy Bypass -File .\build-windows.ps1 -Configuration Release`.
+
+## اصلاح خطای کامپایل Indicator در همان Release — 2026-12-25
+
+- خطای گزارش‌شده: `undeclared identifier 'g_tf'` و `cannot convert enum` در خط فراخوانی `EW_BuildObservedAskOhlc` در `ElliottWaveAnalyzer.mq5`.
+- علت: `g_tf` فقط در EA تعریف شده است؛ Indicator تاریخچهٔ خود را با `CopyRates(_Symbol,(ENUM_TIMEFRAMES)_Period,...)` می‌گیرد و متغیر `g_tf` در فایل Indicator وجود ندارد.
+- اصلاح: آرگومان timeframe فراخوانی به `(ENUM_TIMEFRAMES)_Period` تغییر یافت؛ این دقیقاً تایم‌فریم همان آرایهٔ `rates[]` و نوع مورد انتظار تابع است. منطق Bid/Ask یا تحلیل تغییر نکرد.
+- Static scan پس از اصلاح: 18 فایل، صفر ایراد. ZIP CRC PASS؛ 203 فایل آرشیو؛ 202/202 checksum match.
+- فایل ZIP با همان نام `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` به‌روزرسانی شد؛ نسخه/ABI جدیدی ساخته نشد. SHA-256 جدید: `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
+- MetaEditor در محیط ساخت حاضر در دسترس نیست؛ بنابراین این اصلاح از سمت من MetaEditor-compiled اعلام نمی‌شود. نتیجهٔ کامپایل فایل اصلاح‌شده باید در MetaEditor کاربر تأیید شود.
