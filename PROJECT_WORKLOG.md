@@ -3723,3 +3723,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Pivot Time Index فعلاً پژوهشی و ادغام‌نشده باقی می‌ماند؛ توسعهٔ performance روی CHILD_HIERARCHY/Pivot fingerprint باید با exact output equivalence و مزیت بلندمدت اثبات شود.
 - Release رسمی همچنان `v0.2.139`, ABI `0x00020009`; هیچ Candidate/Release جدیدی ساخته نشد.
 - گزارش تفصیلی: `docs/COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md`.
+
+## 2026-12-25 — اصلاح جهت RCA: عامل اصلی حساسیت Count، پنجرهٔ کالیبراسیون Swing است
+
+- کاربر تصریح کرد مشکل اصلی از پنجره است. بررسی سورس رسمی v0.2.139 این تشخیص را تأیید کرد و RCA از Root ranking به Window-dependent Swing threshold منتقل شد.
+- در `src/ew_analysis_engine.cpp` خطوط 3391–3401، `averageRange_` و `averageLogRange_` از تمام کندل‌های ورودی محاسبه می‌شوند؛ خطوط 3403–3422، بالاترین High و پایین‌ترین Low کل پنجره و `windowRange=log(highest)-log(lowest)` را می‌سازند؛ خط 3459، `floorThresholdTop=minSwingBars*averageLogRange_`؛ و خطوط 3643–3646، `threshold=max(topSens*scaleFactor*windowRange,floorThresholdTop)` را اعمال می‌کنند. مقادیر پیش‌فرض `topSens=0.12` و `minSwingBars=2.5` در `include/ew_v17014/ew_types.hpp` هستند.
+- بنابراین تغییر ابتدای تاریخچه، قبل از Root ranking، آستانهٔ Top Swing و در پی آن Swing/Pivot set و Degree/Parent-Child lineage را تغییر می‌دهد. حذف Recency/High-Price bias یا score normalization downstream نمی‌تواند این اختلاف upstream را رفع کند.
+- این مسئله با Legacy recent-window truncation فرق دارد؛ truncation قدیمی در Production v0.2.139 خاموش است، ولی کالیبراسیون threshold همچنان به کل ورودی وابسته است.
+- برای همان بازهٔ مشترک 212 کندلی از 2026-01-28 23:30 تا 2026-02-02 06:30 UTC با قیمت 5596.805→4401.038، threshold ثبت‌شده در Candidate keys با Lookback تغییر کرد: 1Y=0.05451037، 2Y=0.08951177، 3Y=0.11287100، 4Y=5Y=0.12430405. در همان بازه، Candidate count به‌ترتیب 65،64،46،34،53 و Degree0/Degree1 به‌ترتیب 65/0،62/2،43/3،31/3،50/3 بود. Confirmed/Provisional نیز تغییر کرد. پس تغییرات فقط در score نیستند؛ خود Candidate universe در ناحیهٔ مشترک متفاوت است.
+- نتیجهٔ ablationهای پیشین نیز با این تبیین سازگار است: حذف Recency، High-Price Bias و score normalization در Lookbackهای تکمیل‌شده Root را عوض نکرد؛ چون عامل اصلی پیش از مرحلهٔ امتیازدهی و در Swing threshold است.
+- گزارش تفصیلی: `docs/WINDOW_SENSITIVITY_RCA_20261225_FA.md`.
+- گام بعد: ماتریس Lookback با انتهای ثابت (6M،9M،12M،18M،24M،36M،48M،60M)، ثبت windowRange/averageLogRange/Top threshold، مقایسهٔ Pivotهای مشترک و Parent/Child lineage؛ سپس مقایسهٔ کالیبراسیون مرجع ثابت، volatility rolling و multi-scale. تمام Counterfactualها فقط در کپی پژوهشی؛ بدون تغییر Production تا حفظ کامل ساختار/Validation/Trade gate ثابت شود.
+- Release رسمی v0.2.139، ABI 0x00020009 و ZIP رسمی بدون تغییر باقی ماندند. Parity سه‌پروفایلی و Smoke gate تکرار نشدند.
