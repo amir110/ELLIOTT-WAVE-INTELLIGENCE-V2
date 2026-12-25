@@ -3490,3 +3490,9 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Candidate-only `build-windows.ps1` now explicitly builds `ew_sub_resolver_chronology_tests` and expects CTest 4/4 PASS. The script in the official v0.2.138 baseline remains unchanged.
 - Regenerated Candidate ZIP, evidence ZIP, report, and patch. The patch dry-run against a fresh copy of the official v0.2.138 source reports all eight file patches applicable. ZIP integrity checks pass.
 - Windows execution is still NOT RUN in this environment; the updated script has not been validated under Visual Studio/Windows, and the MQL5 indicator still requires MetaEditor compile plus MT5 runtime validation.
+
+
+### 2026-12-25 — Clarification of the real-market pivot replay input
+
+- Clarification to the chart-fix entry above: the public source consists of observed Bid/Ask ticks and the derived M5 CSV contains both Bid OHLC and Ask OHLC columns, but the chronology replay parser supplied the **Bid OHLC columns only** to the swing engine. Ask OHLC was not used in this structural pivot test. This is a genuine quote-derived market OHLC replay, not an Ask-side execution or trade-lifecycle test.
+- The report and evidence metadata now state this explicitly. Do not use these chronology results as evidence of Ask-entry/exit performance or Bid/Ask trade expectancy.
