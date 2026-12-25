@@ -3643,3 +3643,33 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - تنها فایل Release همچنان `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` است و شمارهٔ نسخه یا ABI تغییر نکرده است. اندازهٔ ZIP=964,467 bytes؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
 - محدودیت راستی‌آزمایی: MetaEditor در محیط حاضر در دسترس نیست؛ بنابراین کامپایل MetaEditor برای فایل اصلاح‌شده ادعا نمی‌شود. نتیجه باید در MetaEditor با همین بسته تأیید شود. Build/CTest C++ به علت تغییر صرفاً MQL call-site تکرار نشد.
 - گزارش Release در `docs/RELEASE_REPORT_v0.2.139_FA.md` نیز با علت، اصلاح، محدودیت و هش جدید به‌روزرسانی شد.
+
+
+## 2026-12-25 — تکمیل مرحله‌ای سه محور Target/Trade، Count Lineage و MDF/ATR
+
+### تأیید Release
+- کاربر تأیید کرد Release اصلاح‌شدهٔ `v0.2.139` با ABI `0x00020009` بدون مشکل کامپایل و روی چارت MT5 اجرا شده است. گیت Build/MetaEditor/runtime این نسخه بسته شد؛ هیچ Build یا Smoke/Parity تکراری انجام نشد.
+- Release رسمی و ZIP تحویلی تغییر نکردند. هیچ کد آزمایشی به سورس رسمی منتقل و هیچ Candidate/Release جدیدی ساخته نشد.
+
+### Target / Projection / Trade
+- شش Snapshot یک‌سالهٔ اضافه در M15 از دادهٔ واقعی `CarlosSilva1/xauusd-ticks` (revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`, CC-BY-4.0) اجرا شدند: 2022-05-24، 2022-09-30، 2023-03-31، 2023-05-24، 2024-05-24 و 2025-05-24. هر شش اجرا searchComplete=1، validationComplete=1 و صفر Budget Stop داشتند.
+- در مجموع ۱۰ Snapshot، ۲۷ رکورد Target ممیزی شد: ۷ لمس/Anchor پذیرفته پیش از Snapshot؛ ۸ عبور پیش از Snapshot بدون range-touch دقیق؛ از ۱۲ projection واقعاً آینده‌نگر، ۵ مورد بعداً در Bid OHLC لمس و ۷ مورد تا پایان دادهٔ 2026-05-22 لمس‌نشده ماندند. این نمونه‌ها هم‌پوشان هستند و hit-rate آماری مستقل محسوب نمی‌شوند.
+- پنج چرخهٔ Trade معتبر با Quote side صحیح بازپخش شد: ۳ Stop پیش از TP1، یک Stop پس از TP1 و یک مورد رسیدن به TP3. ترتیب دقیق Tick درون کندل از OHLC قابل استنتاج نیست؛ هیچ Win rate/Expectancy تعمیم‌پذیر ادعا نمی‌شود.
+- RR بالا به‌تنهایی مجوز ورود محسوب نشد؛ ورود دیررس/Setup منقضی و ساختار والد تأییدنشده در نمونه‌های مربوطه رد شدند.
+
+### Count Lineage / پوشش ساختاری
+- Lookbackهای 1Y تا 5Y در Snapshot یکسان 2026-05-18، M15، دوباره از لاگ‌های خام بررسی شدند؛ همه Search و Validation کامل و صفر Budget Stop داشتند.
+- 1Y: Root منتخب و Trade D1/G3/W2 معتبر بود. 2Y: D1/G3/C به‌دلیل تأیید نشدن A قبلی مسدود. 3Y/4Y: G1/C با CANDIDATE_UNRESOLVED و موج جاری E وابسته به آن مسدود. 5Y: G2/C با CANDIDATE_UNRESOLVED و موج جاری E مسدود.
+- حساسیت Root/Count به Lookback واقعی است، اما هنوز خطای Validation یا Bug قطعی اثبات نشده؛ قواعد Elliott و Trade gate تغییر یا تضعیف نشدند. بررسی بعدی باید روی Candidateهای دقیق A/C در زنجیرهٔ والد G1/G2 متمرکز شود.
+- Dataset عمومی M1 از `ta4500/xauusd` (4,207,608 ردیف، 2011-11-01 تا 2024-01-03، CC-BY-4.0) به‌دلیل نبود Spread و timezone فقط برای ساختار/Count مناسب است. دریافت فایل 230MB در محیط این نوبت به‌علت مانع شبکه/DNS کامل نشد؛ Probe M1 NOT RUN و هیچ خروجی 2011–2024 ادعا نمی‌شود.
+
+### MDF / ATR و Performance
+- M15/ATR: 14D، 921 کندل، 0.44s، Search/Validation کامل، صفر Budget Stop. 30D، 2,025 کندل، 2.52s، Search/Validation کامل، 481 Pivot و 40 Wave کامل؛ Setup معاملاتی نداشت.
+- M15/MDF: 30D، 2,025 کندل، 1.38s، Search/Validation کامل، 459 Pivot و 62 Wave (22 Validated، 40 Provisional، 2 In progress)، Root انتخاب نشد و Trade به‌علت پیش‌نیاز قبلی مسدود بود.
+- M15/ATR/1Y و H1/ATR/5Y و H1/MDF/5Y در این محیط به Timeout رسیدند و فایل کامل خروجی نداشتند؛ همگی INCOMPLETE، نه PASS. کارایی/پوشش بلندمدت هنوز پذیرفته نشده است.
+- پروفایلینگ M15/30D: ResolveCachePivotFingerprint حدود 11.70٪ ATR و 22.22٪ MDF؛ FindIndexTimeSide حدود 9.57٪ ATR؛ ResolveSubRequest حدود 8.51٪ ATR؛ در MDF، ImpulseFromW1 حدود 8.33٪.
+- Pivot Range Index فقط در درخت جداگانه بررسی شد. نسخهٔ اول کندتر و رد شد. نسخهٔ دوم خروجی 30D ATR/MDF را بایت‌به‌بایت حفظ کرد و Build + CTest 6/6 PASS داشت؛ بهبود میانگین سه‌تکراری فقط 3.02٪ ATR و 6.52٪ MDF بود و 1Y ATR همچنان Timeout شد. به علت سود محدود و نبود اثبات بلندمدت، ادغام نشد و سورس رسمی بدون تغییر باقی ماند.
+
+### مرجع گزارش و وضعیت بعدی
+- گزارش تفصیلی این مرحله: `docs/THREE_WORKSTREAMS_PROGRESS_20261225_FA.md`.
+- گام‌های باز: (1) trace دقیق Candidateهای ردشده در Count Lineage؛ (2) اجرای native M1 ساختاری پس از رفع مانع دسترسی فایل؛ (3) پروفایل و رفع گلوگاه Pivot fingerprint/lookup و CHILD_HIERARCHY با خروجی دقیقاً یکسان؛ (4) پوشش rolling بلندمدت MDF/ATR با ثبت صریح Timeout؛ (5) افزودن چرخه‌های مستقل و در صورت نیاز دادهٔ Tick-level برای رفع ابهام درون‌کندلی.
