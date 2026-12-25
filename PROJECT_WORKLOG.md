@@ -9,7 +9,7 @@
 - **دادهٔ 2013+:** منبع عمومی HF `ta4500/xauusd`، CC-BY-4.0، 4,207,608 ردیف M1 از 2011-11-01 تا 2024-01-03 شناسایی و Card آن بررسی شده است؛ Spread حذف شده و Timezone مشخص نیست. در این نشست فایل 230MB materialize نشد؛ هیچ خروجی 2013+ ادعا نمی‌شود. برای ساختار/Count و فقط `--market-structure-only` مناسب است.
 - **محدودیت اجرا:** M15 rolling پنج‌ساله 30/180 روز و rolling یک‌ساله تا پیش از `PROBE_COMPLETE` به سقف زمان رسیدند؛ INCOMPLETE. M5 سال 2022 نیز در 300 ثانیه کامل نشد. Final-only Snapshotهای سالانه و horizon/timeframe مقایسه‌شده کامل شدند.
 - **کارهای باقی‌ماندهٔ پروژه:** آزمون Windows/MSVC، Compile مجدد Indicator و EA برای ABI `0x00020009` و کنترل Tick History واقعی در MT5؛ دریافت/اجرای منبع M1 عمومی 2011–2024 برای پوشش ساختاری؛ و تکمیل پذیرش کارایی ATR/MDF در تاریخچهٔ بلند. اجرای یک‌سالهٔ M15/ATR در محیط Linux به سقف زمان رسید و INCOMPLETE است. هیچ نتیجهٔ M1 یا پذیرش چندسالهٔ MDF/ATR ادعا نمی‌شود. Parity سه‌پروفایل و Smoke gate بسته‌شده تکرار نشده‌اند.
-- فایل واحد تحویل `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` است. بسته 202 فایل با SHA-256 manifest داخلی دارد؛ SHA-256 خود ZIP برابر `2b9477729812986c73bfc3120a2359cd230f4fa4753a13bca00b5b243f83c4a0` است. گزارش و شواهد آزمون داخل همان ZIP قرار دارند.
+- فایل واحد تحویل `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` است. بسته 202 فایل با SHA-256 manifest داخلی دارد؛ SHA-256 خود ZIP برابر `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. گزارش و شواهد آزمون داخل همان ZIP قرار دارند.
 
 > ثبت‌های Candidate و شماره‌نسخه‌های میانی در ادامهٔ دفتر، سوابق تاریخی مراحل توسعه‌اند؛ وضعیت جاری و بستهٔ قابل استفاده، Release یکپارچهٔ `v0.2.139` است.
 
@@ -3600,7 +3600,7 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 ### سیاست تحویل و مرجع
 - کاربر خواست Candidateهای متعدد متوقف شوند و فقط یک نسخهٔ Release مشخص و قابل راستی‌آزمایی تحویل شود. تغییرات بررسی‌شده در یک سورس یکپارچه ادغام و فقط یک ZIP Release ساخته شد؛ هیچ Patch/ZIP آزمایشی جداگانه‌ای به‌عنوان تحویل این مرحله ارائه نشده است.
 - کاربر تأیید کرد Compile و اجرای Indicator نسخهٔ قبلی مشکلی نداشته است. بااین‌حال Release حاضر ABI را از `0x00020008` به `0x00020009` ارتقا می‌دهد؛ تأیید قبلی به‌تنهایی جایگزین Build ویندوزی/MetaEditor این ABI جدید نیست.
-- بستهٔ واحد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`; size=977,014 bytes; SHA-256=`2b9477729812986c73bfc3120a2359cd230f4fa4753a13bca00b5b243f83c4a0`. ZIP test/CRC PASS؛ یک پوشهٔ ریشه؛ 235 ZIP entries؛ 202 فایل در `SHA256SUMS.txt` و 202/202 checksum verification PASS. هیچ build directory و فایل `.orig/.rej` داخل ZIP نیست.
+- بستهٔ واحد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`; size=964,467 bytes; SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`. ZIP test/CRC PASS؛ یک پوشهٔ ریشه؛ 203 ZIP file entries؛ 202 فایل در `SHA256SUMS.txt` و 202/202 checksum verification PASS. هیچ build directory و فایل `.orig/.rej` داخل ZIP نیست.
 - سورس پایه `source_reference/` شامل 16 فایل است؛ تمام 16 فایل بایت‌به‌بایت با Manifest مرجع برابرند و هیچ‌کدام تغییر نکرده‌اند.
 
 ### تغییرات ادغام‌شده
@@ -3633,3 +3633,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - سپس دریافت/اجرای فایل M1 عمومی 2011–2024 صرفاً برای ساختار/Count (Spread آن حذف شده و برای Quote-aware Trade مناسب نیست).
 - بعد تکمیل تحلیل کارایی و پوشش چندسالهٔ ATR/MDF بدون cap پنهان؛ Resource/Timeout باید صریح باقی بماند.
 - Parity سه‌پروفایل و Smoke gate بسته‌شده تکرار نمی‌شوند، مگر تغییر بعدی دلیل فنی مشخص و مستقل برای بازگشایی آن‌ها ایجاد کند.
+
+### 2026-12-25 — اصلاح خطای timeframe در فراخوانی Ask History اندیکاتور (همان Release v0.2.139)
+
+- گزارش کاربر از MetaEditor: `undeclared identifier 'g_tf'` و `cannot convert enum` در خط فراخوانی `EW_BuildObservedAskOhlc` در `ElliottWaveAnalyzer.mq5`.
+- علت ریشه‌ای: `g_tf` در فایل Expert Advisor تعریف شده، اما در Indicator وجود ندارد. آرایهٔ `rates[]` در مسیر اصلی اندیکاتور با `CopyRates(_Symbol,(ENUM_TIMEFRAMES)_Period,...)` از تایم‌فریم فعلی چارت پر می‌شود.
+- اصلاح: آرگومان timeframe فراخوانی Ask helper به `(ENUM_TIMEFRAMES)_Period` تغییر کرد تا با نوع پارامتر `ENUM_TIMEFRAMES` و تایم‌فریم واقعی آرایهٔ Rates یکسان باشد. اصلاح فقط در Indicator call site است؛ منطق ساخت Quote، ABI، موتور C++، Entry/Exit، Pivot/Count و Target تغییر نکردند.
+- اعتبارسنجی محلی: فراخوانی قبلی `g_tf` دیگر در Indicator وجود ندارد؛ امضای helper با آرگومان جدید منطبق است؛ static scan پس از اصلاح 18 فایل و صفر ایراد گزارش کرد. ZIP CRC PASS؛ 203 فایل در آرشیو؛ 202/202 فایل Manifest هش تطبیق داده شد.
+- تنها فایل Release همچنان `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` است و شمارهٔ نسخه یا ABI تغییر نکرده است. اندازهٔ ZIP=964,467 bytes؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
+- محدودیت راستی‌آزمایی: MetaEditor در محیط حاضر در دسترس نیست؛ بنابراین کامپایل MetaEditor برای فایل اصلاح‌شده ادعا نمی‌شود. نتیجه باید در MetaEditor با همین بسته تأیید شود. Build/CTest C++ به علت تغییر صرفاً MQL call-site تکرار نشد.
+- گزارش Release در `docs/RELEASE_REPORT_v0.2.139_FA.md` نیز با علت، اصلاح، محدودیت و هش جدید به‌روزرسانی شد.
