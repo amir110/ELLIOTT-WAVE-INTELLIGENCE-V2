@@ -3482,3 +3482,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - **Unverified MQL5 acceptance:** no MetaEditor/Windows MT5 runtime is available in this environment. The modified `ElliottWaveAnalyzer.mq5` has not been MetaEditor-compiled or validated on a real MT5 terminal. This is a Candidate change, not a closed production fix. Windows C++/DLL and MetaEditor confirmation remain required before the MTF part can be marked accepted.
 - Candidate artifacts created locally: `EW_v0.2.138_ChartFixCandidate.patch`, `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138_ChartFixCandidate.zip`, `ElliottWave_v0.2.138_ChartFixEvidence_20261225.zip`, and Persian technical report `CHART_ISSUES_ANALYSIS_AND_FIX_CANDIDATE_20261225_FA.md`. Both ZIPs pass integrity validation; patch applies cleanly in dry-run. Candidate includes the existing `build-windows.ps1`. No official v0.2.138 file or Library package overwritten.
 - Next: Windows Release build and MetaEditor compile/runtime validation of this Candidate; reproduce MTF recovery on a chart-timeframe switch and inspect the now-detailed failure reason if it recurs. Once both user chart issues are accepted, resume independent historical Bid/Ask C/E traces and separate the 12-bar minimum from other NO_CANDIDATE/UNRESOLVED causes, then continue structural coverage/Count Lineage before MDF/ATR long-history work.
+
+
+### 2026-12-25 — Candidate Windows build script corrected for the new chronology test
+
+- Final package review found the baseline `build-windows.ps1` explicitly built only the pre-existing three test executables. Since the chart-fix Candidate adds `ew_sub_resolver_chronology_tests`, leaving that script unchanged would omit building the new test before CTest.
+- Candidate-only `build-windows.ps1` now explicitly builds `ew_sub_resolver_chronology_tests` and expects CTest 4/4 PASS. The script in the official v0.2.138 baseline remains unchanged.
+- Regenerated Candidate ZIP, evidence ZIP, report, and patch. The patch dry-run against a fresh copy of the official v0.2.138 source reports all eight file patches applicable. ZIP integrity checks pass.
+- Windows execution is still NOT RUN in this environment; the updated script has not been validated under Visual Studio/Windows, and the MQL5 indicator still requires MetaEditor compile plus MT5 runtime validation.
