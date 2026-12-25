@@ -1,15 +1,17 @@
 ## وضعیت جاری پروژه — آخرین بازبینی 2026-12-25
 
-- **Release رسمی و واحد:** `v0.2.139`، بر پایهٔ MQL5 v1.70.14، ABI `0x00020009`. ZIP رسمی دست‌نخورده و تنها Release قابل استفاده است؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`، size=964,467 bytes.
-- **تأیید کاربر:** کاربر در 2026-12-25 تأیید کرد کدها بدون مشکل کامپایل و اندیکاتور روی چارت MT5 اجرا شده است. گیت MetaEditor/indicator runtime برای نسخهٔ اصلاح‌شده بسته است. Build مستقل `build-windows.ps1`/MSVC و نتیجهٔ CTest در Windows در این Worklog به‌عنوان اجرای کاربر تأیید نشده و نباید با تأیید MetaEditor یکی فرض شود.
-- **Target/Projection/Trade:** روی دادهٔ واقعی M15 از `CarlosSilva1/xauusd-ticks`، شش Snapshot یک‌سالهٔ جدید اضافه شد؛ هر شش Search و Validation کامل و صفر Budget Stop داشتند. در مجموع ۱۰ Snapshot، ۲۷ Target بررسی شد: ۷ لمس/Anchor پذیرفته پیش از Snapshot، ۸ عبور بدون range-touch دقیق، و از ۱۲ projection آینده‌نگر ۵ مورد بعداً لمس و ۷ مورد تا انتهای داده لمس‌نشده ماند. پنج چرخهٔ Trade معتبر بازپخش شد: سه Stop پیش از TP1، یک Stop پس از TP1 و یک TP3؛ نمونه برای Win rate/Expectancy کافی نیست و ترتیب Tick درون کندل از OHLC قابل استنتاج نیست.
-- **Count Lineage:** Lookbackهای مشترک 1Y تا 5Y در Snapshot 2026-05-18 همگی Search/Validation کامل و صفر Budget Stop داشتند. 1Y Root انتخاب‌شده و D1/G3/W2 معتبر دارد؛ 2Y به A قبلی نامعتبر/تأییدنشده در D1/G3/C وابسته است؛ 3Y/4Y دارای G1/C با `CANDIDATE_UNRESOLVED`؛ 5Y دارای G2/C با `CANDIDATE_UNRESOLVED`. Root/Count به Lookback حساس است و trace علّی Candidateهای والد همچنان باز است. هیچ Validation gate تضعیف نشده است.
-- **M1 بلندمدت:** دادهٔ عمومی `ta4500/xauusd` (4,207,608 ردیف M1 در 2011–2024) فقط برای ساختار مناسب است؛ Spread ندارد و timezone نامشخص است. دریافت فایل به‌علت مانع شبکه/DNS در این محیط کامل نشد؛ native M1 Probe اجرا نشده و هیچ نتیجهٔ 2011–2024 ادعا نمی‌شود.
-- **MDF/ATR کوتاه‌مدت:** M15/ATR در 14D (921 bars، 0.44s) و 30D (2,025 bars، 2.52s) کامل شد؛ M15/MDF در 30D (2,025 bars، 1.38s) کامل شد. Search/Validation این اجراها کامل بود و Budget Stop نداشتند؛ ولی برخی Runها Root/Trade معتبر نداشتند.
-- **MDF/ATR تاریخچهٔ بلند:** M15/ATR/1Y، H1/ATR/5Y و H1/MDF/5Y به Timeout رسیده‌اند و `INCOMPLETE` هستند؛ پذیرش چندساله بسته نشده است. پروفایلینگ، `ResolveCachePivotFingerprint` و lookupهای Pivot را به‌عنوان گلوگاه‌های بررسی بیشتر مشخص کرد.
-- **بهینه‌سازی آزمایشی Pivot Range Index:** نسخهٔ دوم در درخت جداگانه Build شد و CTest 6/6 PASS داشت؛ خروجی 30D ATR/MDF بایت‌به‌بایت برابر ماند، اما بهبود میانگین سه‌تکراری فقط 3.02٪ و 6.52٪ بود و 1Y ATR همچنان Timeout شد. به دلیل سود محدود/نبود شواهد بلندمدت ادغام نشد. نسخهٔ اول کندتر شد و رد شد. سورس رسمی و ABI تغییر نکرده‌اند.
-- **ترتیب ادامه:** (1) trace دقیق Candidateهای ردشده در Count Lineage/والدهای G1 و G2؛ (2) اجرای native M1 صرفاً ساختار/Count پس از رفع مانع دریافت؛ (3) پروفایل عمیق‌تر Pivot fingerprint/lookup و CHILD_HIERARCHY و بهینه‌سازی فقط با خروجی دقیقاً یکسان؛ (4) پوشش rolling بلندمدت MDF/ATR و ثبت صریح Timeout؛ (5) افزایش چرخه‌های مستقل و بازپخش Tick-level در موارد ابهام درون‌کندلی.
-- گزارش تفصیلی این مرحله: `docs/THREE_WORKSTREAMS_PROGRESS_20261225_FA.md`. Parity سه‌پروفایل و Smoke gate تکرار نشدند. هیچ Candidate/Release جدیدی ساخته یا تحویل نشد.
+- **Release رسمی و واحد:** v0.2.139، مبنای MQL5 v1.70.14، ABI 0x00020009؛ ZIP رسمی و سورس Production تغییر نکرده‌اند. SHA-256 ZIP: bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2؛ اندازه 964,467 bytes.
+- **تأیید کاربر:** کامپایل و اجرای Indicator نسخهٔ اصلاح‌شده روی چارت MT5 بدون مشکل تأیید شده است. گیت MetaEditor/Indicator runtime بسته است. Build مستقل Windows/MSVC و CTest روی Windows جداگانه تأیید نشده‌اند.
+- **Target/Projection/Trade:** در 10 Snapshot M15، تعداد 27 Target بررسی شده؛ 7 سطح پیش از Snapshot لمس/Anchor پذیرفته، 8 عبور بدون range-touch دقیق و از 12 سطح آینده‌نگر 5 لمس و 7 تا انتهای دیتاست لمس‌نشده. پنج چرخهٔ Quote-side-aware بازپخش: سه Stop پیش از TP1، یک Stop پس از TP1 و یک TP3؛ تعداد نمونه برای Win rate/Expectancy کافی نیست و ترتیب Tick درون کندل از OHLC استنتاج نمی‌شود.
+- **Count Lineage — وضعیت دقیق RCA:** پنج Probe 1Y تا 5Y در Snapshot یکسان 2026-05-18 کامل شدند؛ Budget Stop و Resource exhaustion صفر. Anchorهای انتخاب‌شده به‌ترتیب 2025-05-29 01:15Z، 2024-06-07 20:00Z، 2025-10-20 19:45Z، 2023-05-03 22:00Z و 2021-08-08 22:45Z. Horizon sensitivity واقعی است، اما به‌تنهایی اثبات Bug نیست.
+- **RCA سه تا پنج‌ساله:** Parent مشترک 212 کندلی از 2026-01-28 23:30 تا 2026-02-02 06:30 UTC با قیمت 5596.805→4401.038 در 3Y/4Y در G1/C و در 5Y در G2/C قرار دارد. A=6 کندل، کمتر از حداقل فرزند 12 کندلی؛ B=21 کندل، دو Candidate مستقیم Provisional (ID 12423665209218330195 reason=90 و 2673898095090789390 reason=74)؛ C=185 کندل، فرزندان مستقیم Impulse ID 4315476539767052199 و Ending Diagonal ID 6594183633162802905 که هر دو Provisional reason=26 هستند. Candidateهای هم‌بازهٔ Confirmed در Degree0/Root-level یا Root رقیب‌اند، نه فرزند مستقیم این Parent. زنجیرهٔ کامل direct-child هنوز ایجاد نشده و هیچ Candidate ارتقا نیافته است.
+- **RCA دوساله:** Impulse والد از 2024-06-07 تا 2026-01-28 دارد؛ W5/W1≈293.7% در برابر nearest Fib 261.8% با انحراف ≈12.17% خارج تلورانس. ABC بعدی Provisional است؛ B نزدیک 61.8% retrace اما C≈37.3% طول A است. پس علت 2Y با RCA سه تا پنج سال یکسان نیست.
+- **M1 بلندمدت:** Dataset عمومی ta4500/xauusd حدود 4.21M ردیف M1 در 2011–2024 با OHLC/Tick Volume و CC-BY-4.0 دارد؛ Spread ندارد و timezone نامشخص است. Parquet همان Dataset هم شناسایی شد اما دانلود به DNS error رسید؛ M1 native Probe اجرا نشده است.
+- **MDF/ATR کوتاه‌مدت:** M15/ATR در 14D=0.44s و 30D=2.52s و M15/MDF در 30D=1.38s، Search/Validation کامل و بدون Budget Stop بودند. M15/ATR/1Y و H1/ATR/5Y و H1/MDF/5Y هنوز INCOMPLETE_TIMEOUT هستند.
+- **Pivot Time Index:** Side-index زمان‌مرتب فقط در شاخهٔ آزمایشی Build و CTest 6/6 PASS شد؛ خروجی لاگ‌های ATR30D، MDF30D و Legacy2Y/3Y/5Y بایت‌به‌بایت برابر بود. میانگین ATR30D حدود 6.05% سریع‌تر؛ MDF30D فقط 0.25% سریع‌تر؛ Legacy2Y حدود 11.68% سریع‌تر. Legacy5Y متأثر از نوسان baseline است و ATR یک‌ساله در هر دو حالت Timeout شد. ادغام در Release رد شد/به تعویق افتاد.
+- **Tick-level replay:** فایل خام Tick در محیط محلی موجود نبود و دانلود نیز DNS failure داشت؛ replay در این مرحله NOT RUN است.
+- **گزارش‌های این مرحله:** docs/THREE_WORKSTREAMS_PROGRESS_20261225_FA.md و docs/COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md. Parity سه‌پروفایلی و Smoke gate تکرار نشدند. هیچ Candidate/Release جدیدی ساخته نشد.
+- **ترتیب ادامه:** (1) trace علت رتبه‌بندی/رقابت Rootهای مختلف برای انتهای تاریخچهٔ یکسان؛ (2) دریافت و اجرای native M1 structure-only؛ (3) پروفایل CHILD_HIERARCHY/Pivot fingerprint و پذیرش بهینه‌سازی فقط با خروجی دقیقاً یکسان و سود بلندمدت؛ (4) تکمیل MDF/ATR بلندمدت؛ (5) raw Tick replay و چرخه‌های مستقل بیشتر برای پذیرش Trade.
 
 > ثبت‌های Candidate و شماره‌نسخه‌های میانی در ادامهٔ دفتر، سوابق تاریخی مراحل توسعه‌اند؛ وضعیت جاری و بستهٔ قابل استفاده، Release یکپارچهٔ `v0.2.139` است.
 
@@ -3673,3 +3675,51 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 ### مرجع گزارش و وضعیت بعدی
 - گزارش تفصیلی این مرحله: `docs/THREE_WORKSTREAMS_PROGRESS_20261225_FA.md`.
 - گام‌های باز: (1) trace دقیق Candidateهای ردشده در Count Lineage؛ (2) اجرای native M1 ساختاری پس از رفع مانع دسترسی فایل؛ (3) پروفایل و رفع گلوگاه Pivot fingerprint/lookup و CHILD_HIERARCHY با خروجی دقیقاً یکسان؛ (4) پوشش rolling بلندمدت MDF/ATR با ثبت صریح Timeout؛ (5) افزودن چرخه‌های مستقل و در صورت نیاز دادهٔ Tick-level برای رفع ابهام درون‌کندلی.
+
+
+## 2026-12-25 — RCA تفصیلی Count Lineage و آزمون Pivot Time Index
+
+### محدوده و کنترل
+- بازخوانی Worklog اصلی و اجرای پنج Probe تشخیصی روی XAUUSD M15، Snapshot=2026-05-18، Lookback=1Y…5Y، روش LEGACY و Capture کامل Candidate/Hierarchy.
+- هر پنج Probe `success=1`, `complete=1`, `resourceExhausted=0`, `validationBudgetStops=0` داشتند؛ Candidate capture نیز با baseline/Preferred مطابقت داشت.
+- این تغییرات فقط در ابزار تشخیصی و درخت پژوهشی‌اند؛ سورس موتور Production، ABI، ZIP رسمی و Release `v0.2.139` تغییر نکردند.
+
+### Root/Count حساس به Lookback
+- Anchorهای منتخب Probe در Lookbackهای 1Y/2Y/3Y/4Y/5Y به‌ترتیب: 2025-05-29 01:15Z، 2024-06-07 20:00Z، 2025-10-20 19:45Z، 2023-05-03 22:00Z، 2021-08-08 22:45Z. زمان‌ها با Unix timestampهای خروجی به UTC تبدیل شده‌اند.
+- تعداد Bars/Pivots/Waves و Validation starts به‌ترتیب: 1Y=23,179/8,914/167/507؛ 2Y=47,104/14,937/200/461؛ 3Y=70,830/6,674/84/149؛ 4Y=94,465/13,368/84/160؛ 5Y=117,821/23,112/145/324.
+- همهٔ Searchها کامل و صفر Budget Stop داشتند. تغییر Anchor با horizon واقعی است، اما به‌تنهایی اثبات Bug یا تعیین اینکه کدام Root صحیح است نیست. `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED` در Candidate Capture را نباید با `analysis success/complete` یکی دانست.
+
+### RCA سه تا پنج‌ساله: Parent Segment مشترک 212 کندلی
+- Segment مشترک: 2026-01-28 23:30Z تا 2026-02-02 06:30Z، 212 کندل M15، قیمت 5596.805→4401.038. در 3Y/4Y مسیر منتخب G1/C و در 5Y مسیر G2/C است.
+- A=6 کندل؛ کمتر از حداقل 12 کندل برای ساخت/تحلیل فرزند، و Candidate مستقیم هم‌مرز ندارد.
+- B=21 کندل؛ فرزند مستقیم به Parent identity موجود است اما Provisional باقی است: candidate `12423665209218330195` Preferred با reason mask 90 و `2673898095090789390` Alternate با reason mask 74. الگوی ثبت‌شده correction عمومی است و `POLICY_REVIEW`/`NO_CANDIDATE`/`SHORT`/`CANDIDATE_UNRESOLVED` در reasonها وجود دارد.
+- C=185 کندل؛ فرزندان مستقیم `4315476539767052199` (Impulse، Preferred) و `6594183633162802905` (Ending Diagonal، Alternate) هر دو Provisional با reason mask 26 هستند؛ زیرموج‌هایشان هنوز W1/W2/W5 unresolved/provisional دارند.
+- Candidateهای هم‌بازهٔ Confirmed در سطح Degree 0/Root-level یا Root رقیب ثبت شده‌اند و Parent identity مستقیم این Segment را ندارند؛ از روی تطبیق زمانی نمی‌توان آن‌ها را فرزند این Parent دانست. Candidateهای هم‌بازه در Root رقیب `competingRoot=1` دارند؛ حتی موارد `competingRoot=0` در سطح Degree0/Parent key خالی‌اند، نه فرزند مستقیم.
+- نتیجه: گلوگاه این Parent نه فقدان کامل Candidate در B/C، بلکه نبود زنجیرهٔ فرزند مستقیمِ کامل و Confirmed است. A کوتاه است، B فرزندهای direct خود را حل نکرده و C دو فرضیهٔ direct دارد که زیرساختار آن‌ها هنوز کامل نیست. هیچ Candidate خودکار promote نشد.
+
+### RCA جداگانه دوساله
+- Primary hierarchy در 2Y، Impulse از 2024-06-07 تا 2026-01-28 دارد؛ W5 به W1 حدود 293.7% است، نزدیک‌ترین نسبت 261.8% و deviation حدود 12.17% خارج تلورانس ثبت‌شده است. پس Impulse parent کامل Confirmed نیست.
+- ABC بعد از آن Provisional است: B در گزارش موتور حدود 60.6% retrace (نزدیک 61.8%) ثبت شده؛ C حدود 37.3% طول A است و نسبت Fib منتخب را تأمین نمی‌کند. B خوب به‌تنهایی parent/کل ABC را معتبر نمی‌کند.
+- داخل A=212-bar segment در 2Y، child correction با حدود A/B/C=25/13/152 bars نیز هر سه Provisional (reason mask 90) باقی مانده است. این همان بازه‌ای است که در 3Y–5Y در جایگاه متفاوتی از lineage ظاهر می‌شود.
+- این یافته، توضیح 2Y را از عبارت مبهم «A قبلی تأیید نشده» دقیق‌تر می‌کند: شکست Fib W5 والد و unresolved بودن ABC پس از آن عوامل مستقیم‌اند.
+
+### تفکیک Candidate/Root membership
+- ابزار تشخیصی ستون‌های `source_anchor_id`, `source_scale`, `source_phase`, `validation_depth`, `parent_node_id`, `parent_identity_key` و جزئیات عضویت شامل `degree`, `preferredSelected`, segment bounds و `competingRoot` را اضافه کرد.
+- عضویت direct-child باید با Parent identity/Degree درست match شود. Candidate هم‌بازه با `degree=0` و Parent key خالی مدرک فرزند این Parent نیست؛ `competingRoot=1` به Root capture متفاوت از Root منتخب اشاره دارد.
+
+### Pivot Time Index آزمایشی
+- Side index مرتب‌شده بر مبنای `extremeTime` با tie-breaker شناسهٔ Pivot، بدون تغییر ترتیب/ساختار Pivot Ledger اصلی، در شاخهٔ آزمایشی اضافه شد. Build کامل و CTest=6/6 PASS در همین شاخه.
+- Candidate و baseline logs بایت‌به‌بایت برابر بودند: ATR30D SHA=`87dc163e2b8971a07dfd9d0639879b261b2d221102cbd4d54ce5b059382137d4`; MDF30D=`5089d1fcb1771f1d0ee9bed6162710211ae2750b6bd4ca64bd1531a655faa005`; Legacy2Y=`6b5d3f49bc71cd0d38193256823a8dfdecee3bb9b025ffa5b9f97dd6a0c80a0e`; Legacy3Y=`86e81af4016bd163bb96d71893aad7225b142916d5ac9565a80409ca0aaf67da`; Legacy5Y=`d86472dae7dfb6dc2627b750aabbe32c0de40e124738d780bfc21cf3f4c7e74f`.
+- میانگین زمان ATR30D: 2.647→2.487s (6.05% سریع‌تر)؛ MDF30D: 1.317→1.313s (0.25%، ناچیز). Legacy2Y: 11.645→10.285s (11.68%)؛ Legacy3Y فقط 0.78%؛ Legacy5Y از نظر baseline پرنوسان است. M15/ATR/1Y در baseline و candidate هر دو در سقف 90 ثانیه Timeout شدند و خروجی کامل نساختند.
+- تصمیم: عدم ادغام side-index در Release؛ هنوز سود MDF ندارد و بهبود ATR بلندمدت ثابت نشده است. Production سورس/ABI دست‌نخورده باقی ماند.
+
+### M1 و Tick data
+- Dataset `ta4500/xauusd` همان منبع تأییدشدهٔ M1 با حدود 4.21M rows در 2011-11-01 تا 2024-01-03 است؛ OHLC/Tick Volume، بدون Spread و timezone مشخص. Parquet تبدیل‌شدهٔ همان Dataset شناسایی شد، اما دریافت از Hugging Face به خطای DNS در محیط اجرا برخورد کرد؛ M1 Probe NOT RUN.
+- فایل خام Tick از Dataset `CarlosSilva1/xauusd-ticks` در محیط محلی موجود نبود؛ فقط M15/H1 OHLC محلی وجود داشت. Tick-level replay NOT RUN؛ از OHLC ترتیب intrabar حدس زده نشد.
+
+### نتیجه و اقدام بعدی
+- Root sensitivity با horizon ثابت شده، اما امتیاز/رتبه‌بندی رقبا هنوز برای انتخاب Root صحیح تحلیل نشده؛ کار بعدی باید Root scoring/competition و anchor consistency را برای همان انتهای تاریخچه بررسی کند.
+- پس از رفع مانع دریافت، native M1 صرفاً ساختار/Count/Validation و raw Tick replay برای lifecycleها اجرا شود.
+- Pivot Time Index فعلاً پژوهشی و ادغام‌نشده باقی می‌ماند؛ توسعهٔ performance روی CHILD_HIERARCHY/Pivot fingerprint باید با exact output equivalence و مزیت بلندمدت اثبات شود.
+- Release رسمی همچنان `v0.2.139`, ABI `0x00020009`; هیچ Candidate/Release جدیدی ساخته نشد.
+- گزارش تفصیلی: `docs/COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md`.
