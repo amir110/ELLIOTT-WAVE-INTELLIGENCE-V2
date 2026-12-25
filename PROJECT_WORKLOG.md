@@ -1,16 +1,15 @@
 ## وضعیت جاری پروژه — آخرین بازبینی 2026-12-25
 
-- **آخرین نسخهٔ رسمی تحویل‌شده:** `v0.2.138`. کاربر Build مربوط به Windows x64 DLL و MetaEditor همین نسخه را بدون مشکل تأیید کرده است.
-- **Candidate عملیاتی تازه برای Root scope:** بر پایهٔ v0.2.138 ChartFix Candidate، اجبار پنجرهٔ اخیر از Production C ABI برداشته شده؛ جست‌وجوی اخیر فقط در پروفایل صریح Source Defaults/Parity باقی است. مجوز معامله به Search و Validation کامل وابسته شده است. GCC Release و CTest برابر 5/5 PASS؛ Windows/MSVC هنوز منتظر Build کاربر است. این یک Candidate تحقیقاتی است و v0.2.138 رسمی را جایگزین نکرده است.
-- **Candidate مستقل Ask-history:** ABI آزمایشی `0x00020009` با ساختار Quote مستقل همچنان مسیر تحقیقاتی جداگانه است و نباید با Candidate عملیاتی مبتنی بر ABI رسمی `0x00020008` یکی دانسته شود. Windows/MSVC، MetaEditor و اجرای واقعی MT5 Tick History برای آن تأیید نشده‌اند.
+- **Release یکپارچهٔ تحویل‌شده:** `v0.2.139`، بر پایهٔ MQL5 v1.70.14، با ABI `0x00020009`. اصلاحات Root Search، Trade gate، Ask تاریخی، Target lifecycle و Pivot chronology در یک بستهٔ واحد ادغام شده‌اند؛ Candidateهای میانی جداگانه تحویل نشده‌اند.
+- **وضعیت Release v0.2.139:** مسیر جست‌وجوی کامل Root در Production، مجوز معاملهٔ وابسته به Search/Validation کامل، Quote-aware تاریخی با Bid/Ask واقعی و وضعیت Forward/HIT/PASSED سطوح Target در همان سورس و ABI ادغام شده‌اند. پروفایل `SOURCE_DEFAULTS` فقط برای Diagnostics/Parity رفتار قدیمی پنجرهٔ اخیر را حفظ می‌کند. GCC Release، CTest 5/5 و Foundation PASS؛ Build ویندوزی و MetaEditor برای ABI جدید هنوز اجرا نشده‌اند.
 - **دادهٔ اصلی پذیرش Quote-aware:** `CarlosSilva1/xauusd-ticks`، revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`، CC-BY-4.0؛ 286,823,542 Tick، بازهٔ 2021-05-24 تا 2026-05-22 UTC. فایل M15 استخراج‌شده 118,272 کندل Bid/Ask OHLC دارد؛ بدون Synthetic/Interpolation/Gap-fill/Resampling.
-- **نتیجهٔ جدید Target/Trade:** Target و lifecycle هنوز OPEN هستند. در پایلوت سه Snapshot هدف‌دار M15/H1، 10 سطح Forward جدید ثبت شد؛ 8 مورد در ادامه لمس شدند و 2 سطح H1 تا پایان داده لمس نشدند. این سطوح متعلق به چند موج و هم‌بسته‌اند و Win rate/Expectancy نیستند. سه lifecycle نمونه نیز یک No-fill، یک TP3 و یک Stop-before-TP1 داشتند؛ برای احتمال موفقیت کافی نیستند.
+- **نتیجهٔ پذیرش Target/Trade در v0.2.139:** M15 در Snapshotهای منتخب و Lookbackهای 1Y تا 5Y و H1 در چهار Snapshot یک‌ساله با Search و Validation کامل اجرا شدند؛ هیچ Budget Stop ثبت نشد. در چهار چرخهٔ معتبر M15 بازپخش‌شده با سمت قیمت درست، یک BUY تا TP3 و سه مورد پیش از TP1 با Stop خاتمه یافتند. این نمونه‌ها برای Win rate/Expectancy کافی نیستند. Forward Target audit شانزده سطح را به‌صورت وضعیت تاریخی/آینده طبقه‌بندی کرد.
 - **یافتهٔ مهم Trade Degree:** در Snapshotهای سالانه و چندتایم‌فریمی بررسی‌شده، تنها یک Wave اصلی `inProgress` وجود داشت و آن Degree 1 بود؛ D2/D3 ساختارهای Validated تکمیل‌شده داشتند، نه Candidate جاری مجاز برای ورود. در کد، Trade Degree ترجیح/پنجرهٔ انتخاب است، نه فیلتر Exact Degree.
 - **یافتهٔ Count/Lookback:** همان Snapshot مورخ 2026-05-18 در M15 با Lookback یک تا پنج سال، Count جاری متفاوت و مجوز Trade متفاوت تولید کرد. 1Y به D1/G3/W2 و Setup معتبر رسید؛ 2Y به C با A ناقص؛ 3Y/4Y به E با C unresolved؛ 5Y به D1/G2/E با C unresolved رسید. بررسی Count Lineage/پایداری Root اکنون یک ریسک اصلی است.
 - **دادهٔ 2013+:** منبع عمومی HF `ta4500/xauusd`، CC-BY-4.0، 4,207,608 ردیف M1 از 2011-11-01 تا 2024-01-03 شناسایی و Card آن بررسی شده است؛ Spread حذف شده و Timezone مشخص نیست. در این نشست فایل 230MB materialize نشد؛ هیچ خروجی 2013+ ادعا نمی‌شود. برای ساختار/Count و فقط `--market-structure-only` مناسب است.
 - **محدودیت اجرا:** M15 rolling پنج‌ساله 30/180 روز و rolling یک‌ساله تا پیش از `PROBE_COMPLETE` به سقف زمان رسیدند؛ INCOMPLETE. M5 سال 2022 نیز در 300 ثانیه کامل نشد. Final-only Snapshotهای سالانه و horizon/timeframe مقایسه‌شده کامل شدند.
-- **ترتیب باز:** ابتدا Build ویندوزی Candidate جدید برای تثبیت قرارداد Root scope؛ سپس تکمیل Target/Projection/Trade lifecycle در دادهٔ چندرژیمی با جست‌وجوی کامل؛ بعد پوشش ساختاری 2013+ و Count Lineage/ریشهٔ اختلاف Horizon؛ در پایان MDF و ATR در تاریخچهٔ بلند. SMC خارج از دامنه و بازخورد/بازبینی Indicator و EA تا اتمام کار موتور به تعویق است. Parity سه‌پروفایل و Smoke gate تکرار نمی‌شوند.
-- فایل گزارش تفصیلی و Evidence محلی این مرحله در گفتگو تحویل می‌شوند؛ Candidate و فایل‌های رسمی v0.2.138 جایگزین یا منتشر نشده‌اند.
+- **کارهای باقی‌ماندهٔ پروژه:** آزمون Windows/MSVC، Compile مجدد Indicator و EA برای ABI `0x00020009` و کنترل Tick History واقعی در MT5؛ دریافت/اجرای منبع M1 عمومی 2011–2024 برای پوشش ساختاری؛ و تکمیل پذیرش کارایی ATR/MDF در تاریخچهٔ بلند. اجرای یک‌سالهٔ M15/ATR در محیط Linux به سقف زمان رسید و INCOMPLETE است. هیچ نتیجهٔ M1 یا پذیرش چندسالهٔ MDF/ATR ادعا نمی‌شود. Parity سه‌پروفایل و Smoke gate بسته‌شده تکرار نشده‌اند.
+- فایل واحد تحویل `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` است. بسته 202 فایل با SHA-256 manifest داخلی دارد؛ SHA-256 خود ZIP برابر `2b9477729812986c73bfc3120a2359cd230f4fa4753a13bca00b5b243f83c4a0` است. گزارش و شواهد آزمون داخل همان ZIP قرار دارند.
 
 > هر اشارهٔ قدیمی‌تر در ادامهٔ این دفتر که نسخهٔ رسمی را `v0.2.139` معرفی می‌کند، با اصلاح نهایی کاربر و وضعیت جاری superseded است؛ برای حفظ تاریخچه حذف نشده است.
 
@@ -3594,3 +3593,43 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - No Windows/MSVC build, MetaEditor compile or real MT5 runtime validation was possible in this environment. No ABI structure/layout changed; ABI remains `0x00020008`. `source_reference/` remains byte-identical. Official v0.2.138 remains unchanged; this is a research Candidate layered on the v0.2.138 ChartFix Candidate, not a formal release.
 - Candidate package: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.138_ChartFix_RootScopeTradeGate_Candidate.zip`, SHA-256 `e8fa828e8070f1802965de33ca43b928c289cdb1a5f0d48e444723cb13a84cb5`. Evidence ZIP: `ElliottWave_v0.2.138_RootScopeTradeGate_Evidence_20261225.zip`, SHA-256 `13ab23dd993f7a9be1a26a4cb347a36d2ef6667eaa25f27b72e70d1627abf18f`. Patch SHA-256 `6105d32fd5d4234534ab8b2a7f7006327ced0012bcfb554b348aadb71d1e1eeb`.
 - Next: user-side Windows x64 build using the included `build-windows.ps1 -Configuration Release` (expected CTest 5/5 PASS), then continue Target/Projection/Trade lifecycle acceptance under the full-history production contract. Defer broader structure coverage/Count Lineage follow-up until after that acceptance work; MDF/ATR and Indicator feedback remain later phases.
+
+
+## 2026-12-25 — Release v0.2.139 یکپارچه: Root Search، Quote-aware Trade و Target lifecycle
+
+### سیاست تحویل و مرجع
+- کاربر خواست Candidateهای متعدد متوقف شوند و فقط یک نسخهٔ Release مشخص و قابل راستی‌آزمایی تحویل شود. تغییرات بررسی‌شده در یک سورس یکپارچه ادغام و فقط یک ZIP Release ساخته شد؛ هیچ Patch/ZIP آزمایشی جداگانه‌ای به‌عنوان تحویل این مرحله ارائه نشده است.
+- کاربر تأیید کرد Compile و اجرای Indicator نسخهٔ قبلی مشکلی نداشته است. بااین‌حال Release حاضر ABI را از `0x00020008` به `0x00020009` ارتقا می‌دهد؛ تأیید قبلی به‌تنهایی جایگزین Build ویندوزی/MetaEditor این ABI جدید نیست.
+- بستهٔ واحد: `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`; size=977,014 bytes; SHA-256=`2b9477729812986c73bfc3120a2359cd230f4fa4753a13bca00b5b243f83c4a0`. ZIP test/CRC PASS؛ یک پوشهٔ ریشه؛ 235 ZIP entries؛ 202 فایل در `SHA256SUMS.txt` و 202/202 checksum verification PASS. هیچ build directory و فایل `.orig/.rej` داخل ZIP نیست.
+- سورس پایه `source_reference/` شامل 16 فایل است؛ تمام 16 فایل بایت‌به‌بایت با Manifest مرجع برابرند و هیچ‌کدام تغییر نکرده‌اند.
+
+### تغییرات ادغام‌شده
+- Production C ABI دیگر Root Anchor Search را به recent window محدود نمی‌کند؛ همهٔ تاریخچهٔ بسته‌شدهٔ ورودی در دامنهٔ جست‌وجو است. پنجرهٔ legacy فقط با پروفایل صریح `SOURCE_DEFAULTS` برای Diagnostics/Parity فعال می‌شود.
+- وضعیت Search/Validation از وجود Count جدا شده است: جست‌وجوی کامل که Count معتبر ندارد به‌صورت `NO_VALID_ELLIOTT_COUNT` همراه با completion درست گزارش می‌شود.
+- مجوز معامله فقط با Search جامع، Validation کامل، هندسهٔ معتبر و موج اصلی جاری با تمام پیش‌نیازهای ساختاری برقرار می‌شود.
+- ABI=`0x00020009`: Bid OHLC برای ساختار محفوظ است و Ask OHLC تاریخی جداگانه از Tickهای مشاهده‌شده در MQL5 با `CopyTicksRange(COPY_TICKS_ALL)` دریافت می‌شود. هیچ Ask تاریخی از Spread یا قیمت جاری ساخته نمی‌شود؛ دادهٔ ناقص/ناهم‌تراز Fail-Closed است. BUY entry=Ask/exit=Bid و SELL entry=Bid/exit=Ask.
+- Target lifecycle وضعیت‌های unknown، forward، touched در محدودهٔ OHLC و passed without exact range touch را جداگانه ثبت می‌کند. سطح منقضی‌شده دیگر به‌عنوان Projection آینده تا راست چارت امتداد نمی‌یابد؛ Fib formula و پذیرش Anchor تغییر نکرده‌اند.
+- Guard توالی Pivot هم‌کندل/نامرتب برای LEGACY، RANGE FRACTION، ATR و MDF اضافه شده و SMC از این Guard مستثنا مانده است. اصلاحات Triangle-E Stop، MTF synchronization retry، Renderer/Registry و جلوگیری از سفارش تکراری EA نیز حفظ شده‌اند. Trading در EA به‌صورت پیش‌فرض خاموش است.
+
+### Build و آزمون‌های قابل تکرار
+- محیط: Linux x86_64، GCC 14.2، CMake 3.31.6، Release.
+- Build کتابخانه و تمام ابزارهای تست/Probe: PASS.
+- CTest: 5/5 PASS؛ دو تست با Fixture واقعی Dukascopy، Alternate Count model، ABI Root-scope/Trade-gate و Pivot chronology.
+- آزمون مستقل `ew_v17014_foundation_tests`: PASS.
+- MQL static scan: 18 فایل، صفر خطای UTF-8/delimiter/local-include؛ این اسکن جایگزین MetaEditor نیست.
+- Windows/MSVC DLL build، MetaEditor Compile و runtime زندهٔ MT5 برای ABI جدید `0x00020009` در این محیط اجرا نشده‌اند؛ موفقیت آن‌ها ادعا نمی‌شود. بسته شامل `build-windows.ps1` برای Build و اجرای همان گیت‌ها در Windows است.
+
+### داده و پذیرش واقعی
+- منبع ساختار/Quote: `CarlosSilva1/xauusd-ticks`, revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`, CC-BY-4.0؛ 286,823,542 Tick در 174 partition؛ 2021-05-24 تا 2026-05-22 UTC. M15=118,272 rows، SHA-256=`6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`; H1=29,586 rows، SHA-256=`dae1f291652ccf793ec18ae253a8087bdc07ae41015f1913f295f10745d4e148`.
+- هیچ کندل مصنوعی، resampling، interpolation یا gap-fill به‌کار نرفت.
+- M15 Lookbackهای 1Y/2Y/3Y/4Y/5Y در Snapshot مشترک 2026-05-18 همگی Search و Validation کامل و صفر Budget Stop داشتند. 1Y یک BUY معتبر داشت؛ در 2Y تا 5Y Count جاری به‌دلیل پیش‌نیازهای C unresolved مجوز معامله نگرفت.
+- در چهار چرخهٔ معتبر M15 بازپخش‌شده: SELL در 2023-12-29 با Stop پیش از TP1 خاتمه یافت؛ BUY در 2025-11-19 به TP1/TP2/TP3 رسید؛ SELL در 2025-12-31 با Stop پیش از TP1 خاتمه یافت؛ BUY در 2026-05-18 با Stop پیش از TP1 خاتمه یافت. ارزیابی با سمت صحیح Bid/Ask انجام شد و بازپخش OHLC نمی‌تواند ترتیب intrabar را تضمین کند.
+- Target forward audit شانزده سطح را طبقه‌بندی کرد: شش سطح پیش از Snapshot لمس و Anchor پذیرفته داشتند؛ چهار سطح از سطح عبور کرده بودند بدون آنکه range دقیق OHLC آن را دربرگیرد؛ از سطوح آینده دو مورد بعداً لمس و چهار مورد تا انتهای دیتاست لمس‌نشده باقی ماندند.
+- H1 چهار Snapshot مستقل یک‌ساله (2023-12-29، 2024-12-31، 2025-12-31، 2026-05-18) با Search/Validation کامل داشت. هندسهٔ 2024 با RR1≈0.30 و RR2≈1.03 به‌درستی غیرمجاز ماند؛ در سه Snapshot دیگر مجوز Trade صادر نشد.
+- یک‌سالهٔ M15/ATR به سقف زمان محلی رسید و INCOMPLETE است؛ PASS نیست. پوشش ساختاری عمومی M1 سال‌های 2011–2024 هنوز اجرا نشده و پذیرش چندسالهٔ MDF/ATR همچنان باز است. هیچ Win rate/Expectancy ادعا نمی‌شود.
+
+### ترتیب ادامه
+- ابتدا Build ویندوزی و MetaEditor Compile همین Release ABI `0x00020009` و بررسی Ask Tick History واقعی در MT5.
+- سپس دریافت/اجرای فایل M1 عمومی 2011–2024 صرفاً برای ساختار/Count (Spread آن حذف شده و برای Quote-aware Trade مناسب نیست).
+- بعد تکمیل تحلیل کارایی و پوشش چندسالهٔ ATR/MDF بدون cap پنهان؛ Resource/Timeout باید صریح باقی بماند.
+- Parity سه‌پروفایل و Smoke gate بسته‌شده تکرار نمی‌شوند، مگر تغییر بعدی دلیل فنی مشخص و مستقل برای بازگشایی آن‌ها ایجاد کند.
