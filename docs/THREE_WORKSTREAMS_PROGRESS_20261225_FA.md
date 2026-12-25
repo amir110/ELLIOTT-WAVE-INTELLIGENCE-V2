@@ -152,3 +152,12 @@
 - M15/ATR/1Y در baseline و candidate هر دو در 90 ثانیه Timeout شدند. بنابراین ادغام side-index هنوز توجیه نشده و در Release وارد نمی‌شود.
 - دریافت Dataset M1 و فایل خام Tick در محیط به DNS error رسید؛ M1 Probe و Tick-level replay همچنان NOT RUN هستند.
 - وضعیت Release رسمی و ABI بدون تغییر باقی ماندند.
+
+
+## اصلاح RCA بر اساس اثر پنجرهٔ ورودی — 2026-12-25
+
+بازبینی سورس نشان داد مسئلهٔ اصلی upstream از Window-dependent Swing threshold است، نه صرفاً Root score. `ew_analysis_engine.cpp` از کل ورودی برای `averageLogRange_` و `windowRange` استفاده می‌کند و Top threshold را با `max(topSens*scaleFactor*windowRange, minSwingBars*averageLogRange)` می‌سازد. Defaultها topSens=0.12 و minSwingBars=2.5 هستند.
+
+برای یک بازهٔ یکسان 212 کندلی در ناحیهٔ مشترک پنجره‌ها (2026-01-28 23:30 تا 2026-02-02 06:30 UTC)، threshold ثبت‌شده از 0.05451037 در 1Y به 0.12430405 در 4Y/5Y رسید؛ Candidate count و Degree/Validation state آن ناحیه نیز با پنجره تغییر کرد. بنابراین تغییر در مرحلهٔ تشخیص Swing و پیش از Root ranking رخ می‌دهد. این با Legacy recent-window truncation فرق دارد؛ آن مسیر Production قبلاً در v0.2.139 خاموش شده بود، اما کالیبراسیون threshold هنوز از کل span ورودی تأثیر می‌گیرد.
+
+نتیجهٔ مهم: اولویت بعدی RCA، جداسازی Data/Context window از Calibration window و Evaluation/active window است. هیچ‌یک از Counterfactualها وارد Release نشده‌اند. شرح کامل در `docs/WINDOW_SENSITIVITY_RCA_20261225_FA.md` آمده است.
