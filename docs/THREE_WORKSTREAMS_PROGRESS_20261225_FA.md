@@ -132,3 +132,23 @@
 3. Performance: پروفایل عمیق‌تر `ResolveCachePivotFingerprint`، `FindIndexTimeSide`، `TryGet`، `ResolveSubRequest` و `CHILD_HIERARCHY`; توسعهٔ Index فقط در صورت سود تکرارپذیر و حفظ دقیق خروجی.
 4. Coverage: تکرار rolling طولانی در محیط با سقف اجرای کافی، با ثبت صریح Timeout/Resource، برای MDF و ATR؛ هیچ سقف پنهان Candidate/Pivot مجاز نیست.
 5. Target/Trade: افزایش تعداد چرخه‌های مستقل و بازپخش Tick-level جایی که ترتیب درون‌کندلی اهمیت دارد؛ تا آن زمان هیچ Win rate/Expectancy تعمیم‌پذیر اعلام نمی‌شود.
+
+## اصلاح و تکمیل RCA مربوط به Count Lineage — 2026-12-25
+
+پس از افزودن Parent identity و membership flags به ابزار تشخیصی، چند تعبیر کلی بخش Count Lineage این گزارش دقیق‌تر شد:
+
+- در Lookback دوساله، علت مستقیم unresolved بودن زنجیره فقط «A قبلی تأیید نشده» نیست. Primary hierarchy یک Impulse والد از 2024-06-07 تا 2026-01-28 دارد که W5 آن به 293.7% نسبت به W1 رسیده؛ نزدیک‌ترین نسبت 261.8% و deviation حدود 12.17% خارج تلورانس ثبت شده است. ABC پس از آن نیز Provisional است؛ B حدود 60.6% retrace (نزدیک 61.8%) دارد، اما C حدود 37.3% طول A است و از نسبت مرجع فاصله دارد.
+- در 3Y/4Y/5Y یک Parent segment مشترک 212 کندلی (2026-01-28 23:30 تا 2026-02-02 06:30 UTC، قیمت 5596.805→4401.038) یافت شد که در 3Y/4Y در G1/C و در 5Y در G2/C قرار دارد.
+- A این Parent فقط 6 کندل است؛ حداقل طول فرزند 12 کندل است و Candidate فرزند مستقیم هم‌مرز ندارد.
+- B با 21 کندل، Candidateهای فرزند مستقیم دارد اما Preferred ID 12423665209218330195 (reason mask 90) و Alternate ID 2673898095090789390 (reason mask 74) هر دو Provisional هستند.
+- C با 185 کندل دارای فرزند مستقیم Impulse ID 4315476539767052199 و Ending Diagonal ID 6594183633162802905 است؛ هر دو Provisional با reason mask 26 و زیرموج‌هایشان حل‌نشده‌اند.
+- Candidateهای Confirmed با همان بازه در سطح Degree 0/Root-level یا Root رقیب ثبت شده‌اند و Parent identity مستقیم ندارند؛ نباید به‌جای فرزند منتخب promote شوند. بنابراین مانع واقعی نبود Candidate کلی نیست، بلکه نبود زنجیرهٔ فرزند مستقیمِ کامل و Confirmed است.
+- پنج Probe 1Y تا 5Y کامل شدند و Budget Stop/Resource exhaustion صفر بود. Anchorهای انتخاب‌شده به‌ترتیب 2025-05-29 01:15Z، 2024-06-07 20:00Z، 2025-10-20 19:45Z، 2023-05-03 22:00Z و 2021-08-08 22:45Z بودند؛ این horizon sensitivity واقعی است، اما به‌تنهایی اثبات Bug یا انتخاب Root درست نیست.
+- گزارش RCA کامل: docs/COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md.
+
+## آزمایش تکمیلی Pivot Time Index — شاخهٔ پژوهشی جداگانه
+- Side-index زمان‌مرتب با Build کامل و CTest 6/6 PASS در شاخهٔ آزمایشی تکمیل شد؛ لاگ‌های ATR30D، MDF30D و Legacy2Y/3Y/5Y با SHA-256 بایت‌به‌بایت برابر بودند.
+- میانگین سه‌تکراری ATR30D از 2.647 به 2.487 ثانیه (6.05%) و MDF30D از 1.317 به 1.313 ثانیه (0.25%) تغییر کرد. Legacy2Y حدود 11.68% سریع‌تر؛ Legacy3Y فقط 0.78%؛ Legacy5Y نتیجهٔ پرنوسان دارد.
+- M15/ATR/1Y در baseline و candidate هر دو در 90 ثانیه Timeout شدند. بنابراین ادغام side-index هنوز توجیه نشده و در Release وارد نمی‌شود.
+- دریافت Dataset M1 و فایل خام Tick در محیط به DNS error رسید؛ M1 Probe و Tick-level replay همچنان NOT RUN هستند.
+- وضعیت Release رسمی و ABI بدون تغییر باقی ماندند.
