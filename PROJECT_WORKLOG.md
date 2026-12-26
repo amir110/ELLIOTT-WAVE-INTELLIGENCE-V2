@@ -3871,3 +3871,19 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - ZIP رسمی v0.2.139 بدون تغییر باقی ماند؛ SHA-256 آن همچنان `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate یا Release جدیدی ساخته نشد و گیت MT5 کاربر تکرار نشد.
 - اقدام بعدی: ثبت Trace عمقی درخواست‌های تو‌در‌توی A و C با همین Snapshot/Hash، سپس تطبیق Parent/Count lineage این حرکت با Contextهای قبلاً بررسی‌شده؛ نه تکرار ماتریس قبلی.
 
+
+
+## 2026-12-26 — منشأیابی Cache و پیوند آن با Count Lineage پنج‌پنجره‌ای
+
+- همان Snapshot واقعی M15/24M تا `2026-05-18 00:00 UTC` و همان Slice 47,104 کندلی با SHA-256=`854a53f117da97c9c4a22f50a069b03c71c0597f0b2c26af5a93482932c99171` استفاده شد؛ اجرای Parity/Smoke یا ماتریس 1Y–5Y تکرار نشد.
+- Instrumentation صرفاً در کپی محلی Source بود. CMake full build موفق شد، هدف `ew_target_coverage_probe` به‌صورت صریح Build شد و CTest برابر `5/5 PASS` بود. خط Snapshot با اجرای G2 قبلی یکسان ماند.
+- 1,741 رخداد Cache: 1,401 HIT، 186 MISS، 154 STORE. برچسب نقشهٔ عادی `REGULAR_MAP` است و این Map نتیجه‌های منفی مانند SHORT/NO_CANDIDATE را هم نگه می‌دارد.
+- 126 HIT در Phase 1 به دو گروه تفکیک شد: 124 درخواست depth=1 همگی با Storeهای phase=0 از نظر `cacheKeyHash` و Status برابر بودند؛ 2 HIT در depth=0 به Storeهای provisional ایجادشده در همان phase=1 برمی‌گردند. 124 مورد عمقی شامل 59 RESOLVED، 34 NO_CANDIDATE، 30 SHORT و 1 REJECTED/POLICY_DENIED بود. هیچ Hash/Status mismatch یا Cache entry مفقودی در 124 مورد پیدا نشد.
+- سه درخواست اصلی Root شامل `CORRECTION_A_MOTIVE5`، `CORRECTION_A_CORRECTIVE3` و `CORRECTION_C` هرکدام Phase-1 MISS تازه، Validation start=1 و STORE provisional با Status=`-5` داشتند؛ Deltaهای outer request برای Budget/Short/Range/NoCandidate صفر بود. Child requestهای داخلی نتایج Discovery را از Cache دریافت کردند.
+- مقایسهٔ Source C++ و MQL5 v1.70.14 نشان داد ابعاد کلید Cache در هر دو بر Effective request/mode context، recursion depth و interval-local Pivot fingerprint تکیه دارد؛ parentPattern و child label/leg عمداً کلید نیستند. در این اجرا stale/mismatch مشاهده نشد؛ این یک PASS محدود به همین Snapshot است، نه اثبات کلی همهٔ Cache paths.
+- از ماتریس قبلی 1Y–5Y، همهٔ پنج Lookback با Search کامل و صفر Budget Stop بودند؛ اما threshold همان Segment مشترک 212-bar از 1Y=`0.05451037` به 3Y=`0.11287100` و 4Y/5Y=`0.12430405` تغییر کرد و Candidate count آن Segment `65/64/46/34/53` شد. Anchorهای منتخب و Degree0/1 نیز تغییر کردند. Segment در 3Y/4Y با G1/C و در 5Y با G2/C ظاهر می‌شود.
+- Source رسمی فعلی وابستگی threshold به دامنهٔ کل Context را تأیید می‌کند: `averageLogRange_` روی کل ورودی و `windowRange` روی جست‌وجوی Top محاسبه می‌شوند؛ threshold از `max(topSens*scaleFactor*windowRange, minSwingBars*averageLogRange_)` ساخته می‌شود. این تغییر در upstream Pivot/Swing و Candidate universe رخ می‌دهد، نه صرفاً Root score.
+- 2Y نیز RCA جداگانه دارد: W5/W1≈293.7% در برابر Fibonacci 261.8%، انحراف ≈12.17% خارج تلورانس؛ ABC بعدی provisional و C≈37.3% طول A است.
+- **نتیجه:** Cache stale علت تایید نشد؛ Count Lineage همچنان OPEN و علت upstream قوی، Lookback-sensitive calibration است. باید Source دقیق causal branch `0x0002000A` بازیابی یا یک Branch پژوهشی شفاف با Patchهای versioned از Source رسمی ایجاد شود؛ هیچ Release رسمی تغییر نکرده است.
+- گزارش: `docs/M15_24M_G2_CACHE_PROVENANCE_20261226_FA.md`. Hash Probe=`90f648291ec80f27f8e72611d69f495396b4b5c0c364ee6f3344f18e5c0c8791`, Cache CSV=`a88ba0117cc7c7d5ad023cf63893fe91388bb6fe2250b08d6229554103c601ab`, Recursive CSV=`c066ecc6625895404f6b9fee9446672dd174569825dee8bab6af41aec3f69911`, CTest=`8dbf98aac0f43a93dbd60edad3202c72e6fd9c52605b8b0cd9e3d48e941838cd`.
+- Release رسمی `v0.2.139` / ABI `0x00020009` و ZIP SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` بدون تغییر ماند.
