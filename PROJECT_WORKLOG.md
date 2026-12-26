@@ -3853,3 +3853,21 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Release رسمی v0.2.139 / ABI 0x00020009 و SHA بالا بدون تغییر؛ Candidate/Release جدیدی ساخته نشد. گیت MT5 کاربر تکرار نشد.
 - گزارش کامل: docs/RECOVERY_AND_OFFICIAL_BASELINE_20261226_FA.md.
 - اقدام بعدی: دریافت/ثبت Patch/Source tree پژوهشی 0x0002000A برای جلوگیری از بازسازی؛ سپس ادامهٔ Root/Parent trace و روش‌های ATR/MDF از همان درخت. نتیجهٔ دو Probe فوق INCOMPLETE باقی می‌ماند.
+
+
+## 2026-12-26 — Trace علّی مستقیم برای Candidate اصلاحی G2 در Snapshot واقعی 24M
+
+- ادامه از Recovery قبلی روی Source رسمی بازیابی‌شدهٔ v0.2.139 / ABI 0x00020009 انجام شد. Source/Patch شاخهٔ پژوهشی 0x0002000A همچنان قابل بازیابی نبود و این مرحله ادعای Build/تأیید آن Branch را ندارد.
+- فقط در کپی محلی Source، Instrumentation تشخیصی برای ثبت نتیجهٔ مستقیم درخواست‌های `CORRECTION_A_MOTIVE5`، `CORRECTION_A_CORRECTIVE3`، `CORRECTION_B` و `CORRECTION_C` اضافه شد. منطق Search، Validation، Ranking، Trade و ABI/Release تغییر نکرد.
+- از Dataset واقعی `CarlosSilva1/xauusd-ticks`، Revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`، Slice بیست‌وچهارماههٔ M15 تا Snapshot `2026-05-18 00:00 UTC` با 47,104 کندل و SHA-256=`854a53f117da97c9c4a22f50a069b03c71c0597f0b2c26af5a93482932c99171` استفاده شد. فایل مادر M15 SHA-256=`6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086` است. Sidecar صحیح منشأ Hugging Face و `UTC_EPOCH_MILLISECONDS` را ثبت می‌کند؛ gaps حفظ شده‌اند و synthetic/resampling/interpolation/gap-fill انجام نشده است.
+- Probe رسمی 24M LEGACY با topSens=0.1، subSens=0.16، minSwingBars=2.5، caps صفر و Bid/Ask اجرا شد؛ Exit=0، زمان حدود 5.10s، حداکثر RSS حدود 65,572KB. Search/Validation کامل بود؛ 3,342 Pivot، 191 Wave، 24 Validated، 167 Provisional، 1 In-progress، Budget Stop صفر.
+- Root refinement یک Attempt تولید کرد ولی انتخاب نشد: `ATTEMPT_RESULT_NOT_SELECTED`، 10 Leg کامل و 5 Leg Validated. هیچ Target/Trade واجد شرایطی صادر نشد و Trade flags صفر ماندند.
+- Trace مستقیم Candidate اصلاحی G2 نتیجه داد: A-Motive5=`-5/UNRESOLVED_CANDIDATE`، A-Corrective3=`-5/UNRESOLVED_CANDIDATE`، B=`1/RESOLVED`، C=`-5/UNRESOLVED_CANDIDATE`. برای سه مسیر unresolved، هرکدام یک Candidate-Unresolved ثبت شد؛ Budget/Short/Range در سطح این چهار درخواست مستقیم صفر بود.
+- بررسی Source نشان داد Correction (`kind=2`) در `ew_wave_output.cpp` وضعیت و reasonMask والد را به تمام اجزای A/B/C کپی می‌کند؛ per-leg override فعلی فقط برای kind1/kind3 است. بنابراین ReasonMask=26 در هر سه Wave نمایش داده می‌شود، حتی وقتی درخواست مستقیم B حل شده است. این یک ویژگی/محدودیت سطح نمایش Validation است؛ فعلاً هیچ تغییر رفتاری انجام نشد و Trade همچنان Fail-Closed می‌ماند.
+- Trace فرزندان: G2:A شامل 12 Candidate (10 Provisional، 2 Rejected)، G2:B شامل 7 Candidate (همگی Provisional)، G2:C شامل 5 Candidate (2 Provisional، 3 Rejected). نمونهٔ A دارای Leg چهارم 5-bar و نمونهٔ C دارای Leg دوم 10-bar بود؛ هر دو کمتر از `minParentBars=12`. این‌ها شاهد کوتاهی بعضی Legهای داخلی‌اند، نه اثبات کوتاه‌بودن کل بازهٔ والد.
+- تطبیق با فایل قبلی `G2_child_candidates_parent_trace_24M_fixed12M.csv`، هم‌پوشانی دقیق بازه/قیمت 2026-01-28 23:30 تا 2026-02-02 06:30 UTC و 5596.805→4401.038 را نشان داد؛ نقش Degree/Label در Branch/Methodهای متفاوت تغییر کرده و این دو Count با هم ادغام نمی‌شوند.
+- Build کامل تمام Targetهای کپی تشخیصی موفق شد؛ CTest پس از Build کامل `5/5 PASS`. تلاش اولیهٔ CTest پیش از ساخته‌شدن Binaryهای Test فقط Not Run بود؛ پس از Build کامل مجدداً اجرا و هر پنج آزمون واقعی موفق شدند.
+- گزارش تفصیلی: `docs/M15_24M_ROOT_CHILD_TRACE_RCA_20261226_FA.md`. شواهد محلی: `M15_24M_G2_component_resolution.csv`، `M15_24M_G2_child_candidate_trace.csv`، `M15_24M_G2_subbuild_request_trace.csv`، `M15_24M_G2_trace_summary.json` و لاگ Probe/Build/CTest در مسیر `ew_window_research`.
+- ZIP رسمی v0.2.139 بدون تغییر باقی ماند؛ SHA-256 آن همچنان `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate یا Release جدیدی ساخته نشد و گیت MT5 کاربر تکرار نشد.
+- اقدام بعدی: ثبت Trace عمقی درخواست‌های تو‌در‌توی A و C با همین Snapshot/Hash، سپس تطبیق Parent/Count lineage این حرکت با Contextهای قبلاً بررسی‌شده؛ نه تکرار ماتریس قبلی.
+
