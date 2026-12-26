@@ -3838,3 +3838,18 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Release رسمی همچنان `v0.2.139`، ABI `0x00020009` و ZIP رسمی SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate/Release ZIP جدیدی ساخته نشد و فایل رسمی تغییر نکرد.
 - کار باز: (1) اجرای کامل 24M–60M LEGACY با سقف منابع کافی؛ (2) بررسی دلیل‌های دقیق unresolved بودن Root در 6M/12M؛ (3) پذیرش کامل ثبات دوگسترشی در دادهٔ واقعی؛ (4) تعمیم/ارزیابی جداگانهٔ Range Fraction، ATR و MDF؛ (5) Windows/MetaEditor/MT5 test فقط بعد از تثبیت مدل و آماده‌شدن Release واحد.
 - گزارش تفصیلی: `docs/CAUSAL_LEGACY_ALL_DEGREES_MQL_CONTEXT_HOST_20261226_FA.md`.
+
+
+## 2026-12-26 — مرور ادامهٔ کار، بازیابی شواهد و Probeهای رسمی ATR/MDF
+
+- Worklog و گزارش آخرین مرحلهٔ CAUSAL_LEGACY_ALL_DEGREES_MQL_CONTEXT_HOST_20261226_FA.md پیش از ادامه از GitHub دوباره خوانده شدند. بخش‌های all-degree LEGACY causal، ABI پژوهشی 0x0002000A و MQL host integration تکرار نشدند.
+- ممیزی فایل‌ها نشان داد Source/Patch شاخهٔ 0x0002000A در GitHub، Library یا workspace این نشست موجود نیست؛ فقط گزارش آن موجود است. بستهٔ قابل بازیابی، Release رسمی v0.2.139 با SHA-256 bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2 است. این محدودیت به معنی رد آن تغییرات نیست؛ فقط امکان Build/تأیید مجدد همان Source فراهم نبود.
+- از Release رسمی، هدف ew_target_coverage_probe با GCC 14.2 Build شد. CMake configure و target build PASS؛ CTest این نوبت NOT RUN.
+- ابزار تشخیصیِ کپی محلی اصلاح شد تا minSwingBars=2.5 (به‌جای صفر قبلی) را استفاده و در CONFIG چاپ کند. این تغییر در harness بود، نه در Engine/Release.
+- از M15 منبع واقعی CarlosSilva1/xauusd-ticks، Revision d14fc64dc3b0452732e60662d94b500a6bb3d534، یک Slice شش‌ماهه تا Snapshot 2026-05-18 00:00 UTC استخراج شد: 11,545 bars؛ SHA-256=894b7d21f24e6b8de4c4d70ab344ffa1e8c51304ff31433a97ac7145499de06e. هیچ synthetic/resampling/gap-fill انجام نشد. 126 gaps بیش از سه کندل و max gap=263,700s حفظ شدند.
+- M15/6M/ATR، با topSens=0.1، subSens=0.16، minSwingBars=2.5، caps صفر و Bid/Ask observed، قبل از Snapshot/PROBE_COMPLETE در محیط اجرای فرمان خاتمه یافت؛ لاگ ۰ بایت. نتیجه INCOMPLETE_NO_SNAPSHOT است؛ علت دقیق داخلی موتور قابل تعیین نیست.
+- M15/6M/MDF با همان داده/تنظیمات، timeout صریح 240s و exit=124 داشت؛ لاگ فقط DATA/CONFIG بود و Snapshot/PROBE_COMPLETE نداشت. نتیجه INCOMPLETE_TIMEOUT است.
+- هیچ تعداد Pivot/Wave، Root status یا Trade outcome از دو اجرای ناقص استخراج نشد.
+- Release رسمی v0.2.139 / ABI 0x00020009 و SHA بالا بدون تغییر؛ Candidate/Release جدیدی ساخته نشد. گیت MT5 کاربر تکرار نشد.
+- گزارش کامل: docs/RECOVERY_AND_OFFICIAL_BASELINE_20261226_FA.md.
+- اقدام بعدی: دریافت/ثبت Patch/Source tree پژوهشی 0x0002000A برای جلوگیری از بازسازی؛ سپس ادامهٔ Root/Parent trace و روش‌های ATR/MDF از همان درخت. نتیجهٔ دو Probe فوق INCOMPLETE باقی می‌ماند.
