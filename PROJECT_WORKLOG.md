@@ -3787,3 +3787,54 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Release رسمی همچنان `v0.2.139`, ABI `0x00020009`; ZIP رسمی همان SHA قبلی `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate/Release جدیدی ساخته نشد.
 - کار باز: تعمیم causal calibration به child/degree builders؛ تکمیل Context expansion در 24M/36M/48M با سقف منابع کافی؛ اتصال fingerprint و تاریخ شروع موردنیاز به API میزبان MQL5؛ سپس آزمون پایداری روی MDF و ATR.
 - گزارش تفصیلی: `docs/WINDOW_CALIBRATION_ADAPTIVE_CONTEXT_RESEARCH_20261226_FA.md`.
+
+
+## 2026-12-26 — تعمیم Calibration علّی به Child/تمام Degreeهای LEGACY و اتصال درخواست Context به میزبان MT5
+
+### مرور و کنترل داده
+- Worklog و RCA حساسیت پنجره پیش از شروع این مرحله از GitHub دوباره خوانده شدند.
+- دادهٔ واقعی از همان Dataset تأییدشدهٔ `CarlosSilva1/xauusd-ticks`، revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`، مجوز اعلام‌شدهٔ `CC-BY-4.0`، استفاده شد.
+- فایل مادر M15 شامل 118,272 کندل حاصل از Tickهای مشاهده‌شده است؛ مبنای قیمت Bid/Ask جداگانه است و هیچ کندل مصنوعی، resampling، interpolation یا gap-fill ساخته نشد.
+- Snapshot مشترک: `2026-05-18 00:00 UTC`. فایل‌های 6M،12M،24M،36M،48M و کل تاریخچهٔ موجود با فیلتر زمانی از همان کندل‌های مشاهده‌شده استخراج شدند.
+- برای جلوگیری از برچسب اشتباه زمانی، Sidecar Metadata صحیح به ورودی‌ها افزوده شد: `UTC_EPOCH_MILLISECONDS`، منبع Hugging Face و Revision دقیق. برخی لاگ‌های قبلی بدون Sidecar به‌صورت پیش‌فرض «MT5 broker server epoch» را چاپ می‌کردند؛ این برچسب پیش‌فرض، منشأ واقعی Dataset را نشان نمی‌داد.
+- تمام Probeهای این بخش با `minSwingBars=2.5`، `topSens=0.1`، `subSens=0.16`، و `InpMaxSubTests=0` اجرا شدند. Candidate/Sub-test cap مصنوعی فعال نشد.
+
+### تعمیم Causal Calibration به Swingهای فرزند
+- مسیر پژوهشی `causalSwingCalibrationDays` از Top-level LEGACY به تمام درخواست‌های `BuildSubSwings` در سلسله‌مراتب LEGACY تعمیم یافت.
+- پروفایل‌های Calibration برای هر تنظیم یکتا و Scale یک‌بار از Context کامل تا انتهای Snapshot محاسبه و Cache می‌شوند؛ هر Child فقط در مرز Parent خودش Swing می‌سازد. پروفایل هر کندل صرفاً از دادهٔ همان کندل و قبل از آن استفاده می‌کند.
+- Calibration در هر Pivot تأییدشده با زمان شروع/پایان، window range، average log range، threshold، floor و پروفایل یکتا ثبت می‌شود. `lookaheadBarsAtConfirmation=0` است. Swing موقت به‌عنوان Pivot تأییدشده برچسب نمی‌خورد؛ Metadata آن `causalAtConfirmation=false` و `lookaheadBars=-1` باقی می‌ماند تا در زمان تأیید واقعی فریز شود.
+- Cache per-analysis پاک می‌شود و کل تاریخچهٔ موجود را پوشش می‌دهد تا درخواست Child با EndBar متفاوت از Cache کوتاه‌تر استفاده نکند.
+- **دامنهٔ محدودیت:** این مدل فعلاً برای Swing Method = `LEGACY` در تمام Degreeهاست. روش‌های `RANGE_FRACTION`، `ATR` و `MDF` هنوز به کالیبراسیون علّی جدید منتقل نشده‌اند. تنظیم `InpCausalCalibrationDays` در MQL5 نیز فقط برای LEGACY کاربرد دارد و مقدار پیش‌فرض آن صفر است.
+
+### نتایج واقعی LEGACY — Snapshot ثابت 2026-05-18
+- 6M / Calibration=90D: 11,545 کندل؛ 65 Pivot (64 تأییدشده و دارای Metadata علّی، یک مورد موقت)؛ 31 Wave، فقط 1 Wave Validated؛ Search/Validation کامل و Budget Stop صفر؛ Root نهایی `ATTEMPT_RESULT_NOT_SELECTED` و بدون Trade Permission.
+- 6M / Calibration=180D: پنجرهٔ کامل Calibration در Context موجود جا نمی‌شد؛ `LEFT_BOUNDARY_INCOMPLETE`، بدون Pivot و بدون Root. این نتیجهٔ Fail-Closed مورد انتظار است، نه PASS.
+- 12M / Calibration=90D: 23,095 کندل؛ 211 Pivot (210 تأییدشده و دارای Metadata علّی، یک مورد موقت)؛ 32 Wave و 2 Validated؛ Search/Validation کامل و Budget Stop صفر؛ Root نهایی تأیید نشد و Trade Permission صادر نشد.
+- 12M / Calibration=180D: 61 Pivot (60 تأییدشده و دارای Metadata علّی، یک مورد موقت)؛ 27 Wave و صفر Validated؛ Search/Validation کامل و Budget Stop صفر؛ Root نهایی تأیید نشد.
+- 24M / Calibration=90D: اجرای کامل در سقف 180 ثانیه Snapshot معتبر تولید نکرد؛ `INCOMPLETE_TIMEOUT`. هیچ تعداد Pivot/Wave یا Root برای آن ادعا نمی‌شود.
+- در هیچ‌یک از اجراهای 6M/12M دو گسترش متوالی با Root کاملاً تأییدشده و fingerprint یکسان به‌دست نیامد؛ Context Acceptance همچنان OPEN است. نبود Root تأییدشده به‌درستی به معنی مجوز معامله نیست.
+
+### Fingerprint ساختاری Root و معیار ثبات
+- Fingerprint ساختاری فقط از سلسله‌مراتب Primary انتخاب‌شده ساخته می‌شود؛ رشد Alternate Archive به‌تنهایی Root منتخب را ناپایدار نمی‌کند.
+- برای موج In-Progress، EndTime و EndPrice متغیر از Fingerprint حذف شده‌اند؛ Degree، Group، Label، Leg، Pattern، Start و رابطهٔ Parent حفظ می‌شوند. EndTime/EndPrice موج‌های کامل همچنان بخشی از هویت ساختار هستند.
+- Fingerprint فقط زمانی غیرصفر است که تمام Legهای کامل Root تأیید شده باشند. Root unresolved، boundary incomplete، resource limit یا timeout، پایداری را رد می‌کند.
+- معیار پذیرش همچنان دو گسترش متوالی با Fingerprint یکسان و Snapshot انتهایی ثابت است. این معیار در تست واحد بررسی شده؛ آزمون بازار واقعی هنوز به آن نرسیده است.
+
+### API پژوهشی و میزبان MQL5
+- ABI شاخهٔ پژوهشی از `0x00020009` به `0x0002000A` ارتقا یافت؛ این ABI فقط در کپی پژوهشی است و به Release رسمی منتقل نشده.
+- ساختار `EW_AnalysisContextRequest` (اندازهٔ 48 بایت) و دو API جدید اضافه شدند: `EW_AnalysisGetContextRequestSize` و `EW_AnalysisGetContextRequest`.
+- درخواست Context شامل وضعیت مرز چپ، Search/Validation completeness، resource-limit flag، بازهٔ ورودی، تاریخ پیشنهادی شروع زودتر و Root fingerprint است. اندازهٔ `EW_AnalysisConfig` در ABI پژوهشی 376 بایت است.
+- Indicator و EA پژوهشی، تاریخ پیشنهادی را با overload تاریخ‌محور `CopyRates(symbol,timeframe,start,stop,rates)` درخواست می‌کنند؛ تا وقتی Root/Parent-Child در دو گسترش متوالی ثابت نشود، Trade flags پاک و مجوز اجرا Fail-Closed می‌ماند. Context پذیرفته‌شده در Snapshot بعدی، در صورت حفظ همان Fingerprint، قابل استفادهٔ مجدد است.
+- اگر دادهٔ قدیمی‌تر برنگردد، تحلیل کامل نباشد یا resource limit رخ دهد، میزبان بدون حدس و بدون مجوز معامله متوقف می‌شود. هیچ سقف Candidate/Sub-test جدیدی افزوده نشد.
+
+### Build و آزمون
+- GCC/C++17 Research Build: PASS.
+- CTest: `6/6 PASS`، شامل تست Metadata Pivot، Calibration profile، Child segment، boundary incomplete و دو انتقال پیاپی Context.
+- MQL static scan: 18 فایل، صفر مشکل؛ این اسکن جایگزین MetaEditor نیست.
+- Windows/MSVC، MetaEditor و MT5 runtime برای ABI پژوهشی `0x0002000A` اجرا نشدند؛ بنابراین این بخش هنوز MetaTrader-validated نیست.
+
+### ATR/MDF و وضعیت Release
+- تلاش‌های 6M ATR و 6M MDF در اجرای بلندمدت کامل و Snapshot خروجی قابل پذیرش در محیط فعلی تولید نکردند؛ هر دو `INCOMPLETE` باقی می‌مانند. نتایج کوتاه‌مدت قبلی ATR14D/30D و MDF30D در Worklogهای قبلی ثبت شده‌اند و این تلاش جدید جایگزین آن‌ها نیست.
+- Release رسمی همچنان `v0.2.139`، ABI `0x00020009` و ZIP رسمی SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate/Release ZIP جدیدی ساخته نشد و فایل رسمی تغییر نکرد.
+- کار باز: (1) اجرای کامل 24M–60M LEGACY با سقف منابع کافی؛ (2) بررسی دلیل‌های دقیق unresolved بودن Root در 6M/12M؛ (3) پذیرش کامل ثبات دوگسترشی در دادهٔ واقعی؛ (4) تعمیم/ارزیابی جداگانهٔ Range Fraction، ATR و MDF؛ (5) Windows/MetaEditor/MT5 test فقط بعد از تثبیت مدل و آماده‌شدن Release واحد.
+- گزارش تفصیلی: `docs/CAUSAL_LEGACY_ALL_DEGREES_MQL_CONTEXT_HOST_20261226_FA.md`.
