@@ -86,3 +86,22 @@ Threshold ثبت‌شده بین پنجرهٔ یک‌ساله و چهارسال�
 - هیچ کدی در Release v0.2.139 یا ZIP رسمی تغییر نکرده است.
 - این RCA علت upstream را از «Root score» به «window-dependent Swing threshold» منتقل می‌کند.
 - گام بعدی، اجرای ماتریس Lookback/Calibration و Counterfactualهای کنترل‌شده در کپی پژوهشی است. تنها پس از اثبات پایداری ساختاری و حفظ کامل خروجی‌ها، دربارهٔ اصلاح Production تصمیم گرفته می‌شود.
+
+## 2026-12-26 — تکمیل مرحله‌ای Calibration علّی و گسترش تطبیقی Context
+
+در کپی پژوهشی جدا از Release، سه قرارداد بررسی و پیاده‌سازی شدند:
+
+1. سابقهٔ Calibration برای هر Pivot ثبت می‌شود و در لحظهٔ تأیید فریز می‌گردد؛ تحلیل بعدی نمی‌تواند Metadata Pivot تأییدشده را بازنویسی کند.
+2. مدل آزمایشی Swing بالادستی LEGACY، threshold هر کندل را فقط از rolling window منتهی به همان کندل می‌سازد. این مسیر هنوز به Child/Lower Degree، ATR و MDF تعمیم نیافته است.
+3. مرز چپ Context بررسی می‌شود و یک fingerprint ساختاری فقط برای Root کاملاً تأییدشده صادر می‌شود. پذیرش Context به دو گسترش متوالی با fingerprint یکسان نیاز دارد؛ timeout یا Root تأییدنشده stability را reset می‌کند.
+
+### شواهد واقعی
+- در حالت پیش‌فرض و `minSwingBars=2.5`، مقایسهٔ Build رسمی استخراج‌شده و شاخهٔ پژوهشی در ورودی M15 شش‌ماهه، 925 Pivot، 113 Wave، Anchor و threshold یکسان داشت؛ رکوردهای Pivot و Wave چاپ‌شده byte-identical بودند.
+- Causal 90D در Context شش‌ماهه Root تأییدشده‌ای با Anchor برابر 2026-02-17 14:00 UTC داد؛ در Context دوازده‌ماهه Anchor به 2025-10-09 17:15 UTC منتقل شد، اما Root verification آن `ATTEMPT_RESULT_NOT_SELECTED` بود و fingerprint آن صفر نگه داشته شد.
+- Causal 180D در Context شش‌ماهه به `LEFT_BOUNDARY_INCOMPLETE` رسید؛ در Context دوازده‌ماهه Root تأییدشده‌ای با Anchor برابر 2026-02-02 06:30 UTC داد.
+- Causal 90D / Context 24M از سقف 180 ثانیه عبور کرد و `INCOMPLETE_TIMEOUT` ماند.
+- هیچ آزمونی دو transition پایدار متوالی را نشان نداد؛ پذیرش Context باز است.
+
+گزارش کامل با تنظیمات، تعدادها، fingerprintها، تست‌ها و محدودیت‌ها در [گزارش پژوهشی ۲۶ دسامبر](WINDOW_CALIBRATION_ADAPTIVE_CONTEXT_RESEARCH_20261226_FA.md) ثبت شده است.
+
+**تصمیم:** هیچ تغییر Calibration/Context به Release رسمی v0.2.139 منتقل نمی‌شود. ابتدا باید کالیبراسیون علّی به تمام سلسله‌مراتب تعمیم یابد و Context stability در چند گسترش کامل و بدون Timeout تأیید شود.
