@@ -3887,3 +3887,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - **نتیجه:** Cache stale علت تایید نشد؛ Count Lineage همچنان OPEN و علت upstream قوی، Lookback-sensitive calibration است. باید Source دقیق causal branch `0x0002000A` بازیابی یا یک Branch پژوهشی شفاف با Patchهای versioned از Source رسمی ایجاد شود؛ هیچ Release رسمی تغییر نکرده است.
 - گزارش: `docs/M15_24M_G2_CACHE_PROVENANCE_20261226_FA.md`. Hash Probe=`90f648291ec80f27f8e72611d69f495396b4b5c0c364ee6f3344f18e5c0c8791`, Cache CSV=`a88ba0117cc7c7d5ad023cf63893fe91388bb6fe2250b08d6229554103c601ab`, Recursive CSV=`c066ecc6625895404f6b9fee9446672dd174569825dee8bab6af41aec3f69911`, CTest=`8dbf98aac0f43a93dbd60edad3202c72e6fd9c52605b8b0cd9e3d48e941838cd`.
 - Release رسمی `v0.2.139` / ABI `0x00020009` و ZIP SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` بدون تغییر ماند.
+
+
+## 2026-12-27 — بازیابی واقعی نقطهٔ توقف و تثبیت خط مبنای Build رسمی
+
+- درخواست کاربر برای ادامه از نقطهٔ توقف اجرا شد؛ Worklog کامل GitHub پیش از اقدام خوانده شد. آخرین ثبت کد در مخزن همچنان فقط مستندات RCA/Cache بود؛ Commitهای اخیر Source پژوهشی ایجاد نکرده‌اند.
+- ادعای پیام قبلی مبنی بر وجود شاخهٔ تازه با rolling causal calibration و Build نیمه‌تمام، در Workspace فعلی قابل تأیید نبود: هیچ درخت Source پژوهشی، Patch، build directory یا لاگ متناظر وجود نداشت. جست‌وجوی GitHub نیز کد/Commit حاوی `causalSwingCalibrationDays` برنگرداند. بنابراین این ادعا به‌عنوان کار انجام‌شده پذیرفته نمی‌شود و Patch علّی فعلاً **NOT PRESENT / NOT VERIFIED** است.
+- ZIP رسمی `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` از مسیر محلی بازیابی و در `/mnt/data/ew_window_research/resume_20261227/CPP_Migration_v1.70.14` استخراج شد. سورس تمیز این بسته، ABI رسمی `0x00020009` را دارد؛ هیچ فایل رسمی تغییر نکرد.
+- بررسی سورس تأیید کرد `averageLogRange_` روی کل ورودی محاسبه می‌شود؛ Top threshold از `max(topSens * scaleFactor * windowRange, minSwingBars * averageLogRange_)` می‌آید. `BuildSubSwings` فعلی فقط مسیر ATR را cache می‌کند و برای LEGACY درخواست فرزند مستقیماً `BuildDegreeSwings` را با threshold ورودی اجرا می‌کند. این خط مبنا با RCA حساسیت Lookback سازگار است.
+- CMake configure با GCC 14.2 موفق شد. اولین Build تا 61% در محدودیت زمان فرمان متوقف شد؛ ادامهٔ incremental Build با parallel=2 موفق شد و همهٔ targetها از جمله DLL و تست‌ها به 100% رسیدند.
+- CTest خط مبنای رسمی: `5/5 PASS`، شامل Legacy real-market، registry/ABI real-market، alternate-count، analysis ABI و chronology.
+- این Build/CTest فقط صحت خط مبنای رسمی را تأیید می‌کند؛ هیچ‌کدام آزمون causal calibration نیستند. هیچ Probe بازار جدید، آزمون MT5 یا Release جدیدی ادعا نمی‌شود.
+- گام بعد: پیاده‌سازی Patch پژوهشی علّی به‌صورت versioned روی همین Source قابل‌ردیابی؛ تعریف rolling profile بدون استفاده از دادهٔ آینده، استفادهٔ مشترک Top/Child در LEGACY، Metadata فریز‌شده در زمان تأیید Pivot و تست‌های مستقل no-lookahead/overlap. سپس مقایسهٔ واقعی 6M/12M/24M با Snapshot ثابت. ATR/MDF جداگانه و خارج از ادعای تعمیم LEGACY باقی می‌مانند.
