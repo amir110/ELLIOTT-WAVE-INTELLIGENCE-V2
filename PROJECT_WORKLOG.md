@@ -3899,3 +3899,5 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - CTest خط مبنای رسمی: `5/5 PASS`، شامل Legacy real-market، registry/ABI real-market، alternate-count، analysis ABI و chronology.
 - این Build/CTest فقط صحت خط مبنای رسمی را تأیید می‌کند؛ هیچ‌کدام آزمون causal calibration نیستند. هیچ Probe بازار جدید، آزمون MT5 یا Release جدیدی ادعا نمی‌شود.
 - گام بعد: پیاده‌سازی Patch پژوهشی علّی به‌صورت versioned روی همین Source قابل‌ردیابی؛ تعریف rolling profile بدون استفاده از دادهٔ آینده، استفادهٔ مشترک Top/Child در LEGACY، Metadata فریز‌شده در زمان تأیید Pivot و تست‌های مستقل no-lookahead/overlap. سپس مقایسهٔ واقعی 6M/12M/24M با Snapshot ثابت. ATR/MDF جداگانه و خارج از ادعای تعمیم LEGACY باقی می‌مانند.
+
+- گزارش این بازیابی در `docs/RESUME_BASELINE_20261227_FA.md` ثبت و از GitHub دوباره خوانده شد؛ Commit=`1d3d9ec94343a4e3d931dacc96c731c7d26594c2`، Blob=`c516d6f625807586ee6f36308d4dbdfb567d9534`.
