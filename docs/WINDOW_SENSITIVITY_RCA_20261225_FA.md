@@ -105,3 +105,23 @@ Threshold ثبت‌شده بین پنجرهٔ یک‌ساله و چهارسال�
 گزارش کامل با تنظیمات، تعدادها، fingerprintها، تست‌ها و محدودیت‌ها در [گزارش پژوهشی ۲۶ دسامبر](WINDOW_CALIBRATION_ADAPTIVE_CONTEXT_RESEARCH_20261226_FA.md) ثبت شده است.
 
 **تصمیم:** هیچ تغییر Calibration/Context به Release رسمی v0.2.139 منتقل نمی‌شود. ابتدا باید کالیبراسیون علّی به تمام سلسله‌مراتب تعمیم یابد و Context stability در چند گسترش کامل و بدون Timeout تأیید شود.
+
+
+## 2026-12-26 — تعمیم Calibration علّی Child/تمام Degreeهای LEGACY و اتصال API به میزبان
+
+در کپی پژوهشی، Calibration علّی از Swingهای Top-level به `BuildSubSwings` روش LEGACY در تمام Degreeها تعمیم یافت. پروفایل rolling هر Scale برای هر تحلیل یک‌بار محاسبه و Cache می‌شود؛ Metadata هر Pivot تأییدشده در زمان تأیید ثبت می‌شود و Pivot موقت به‌عنوان confirmation-causal برچسب نمی‌خورد. این مدل فعلاً فقط برای LEGACY است؛ Range Fraction، ATR و MDF هنوز در آن نیستند.
+
+با Snapshot ثابت M15 در 2026-05-18 و تنظیم `minSwingBars=2.5`:
+- 6M/90D: 65 Pivot (64 تأییدشدهٔ علّی)، 31 Wave و 1 Validated؛ Root تأیید نهایی نشد.
+- 12M/90D: 211 Pivot (210 تأییدشدهٔ علّی)، 32 Wave و 2 Validated؛ Root تأیید نهایی نشد.
+- 6M/180D: `LEFT_BOUNDARY_INCOMPLETE`؛ warm-up کامل در Context موجود جا نشد.
+- 12M/180D: 61 Pivot (60 تأییدشدهٔ علّی)، 27 Wave و صفر Validated؛ Root تأیید نهایی نشد.
+- 24M/90D: `INCOMPLETE_TIMEOUT`، بدون Snapshot کامل.
+هیچ‌کدام مجوز معامله صادر نکردند و هیچ دو گسترش متوالی با Root کامل و fingerprint یکسان در دادهٔ واقعی ثبت نشد.
+
+در ABI شاخهٔ پژوهشی `0x0002000A`، `EW_AnalysisContextRequest` و Getterهای اندازه/وضعیت اضافه شدند. میزبان MQL5 پژوهشی از زمان پیشنهادی شروع زودتر برای درخواست تاریخچه با `CopyRates` تاریخ‌محور استفاده می‌کند و تا ثبات دوگسترشی، Trade flags را Fail-Closed نگه می‌دارد. Fingerprint فقط Primary hierarchy تأییدشده را می‌سنجد و End متغیر موج In-Progress را وارد نمی‌کند.
+
+GCC/C++17 Build و CTest=6/6 PASS؛ MQL static scan=18 فایل، صفر issue. MetaEditor و MT5 برای ABI پژوهشی اجرا نشدند. تلاش‌های بلندمدت 6M ATR/MDF Snapshot کامل تولید نکردند؛ پذیرش آن‌ها OPEN است.
+
+گزارش تفصیلی: [CAUSAL_LEGACY_ALL_DEGREES_MQL_CONTEXT_HOST_20261226_FA.md](CAUSAL_LEGACY_ALL_DEGREES_MQL_CONTEXT_HOST_20261226_FA.md).
+Release رسمی همچنان v0.2.139 / ABI 0x00020009 و بدون تغییر است.
