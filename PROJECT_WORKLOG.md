@@ -3735,3 +3735,55 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - گزارش تفصیلی: `docs/WINDOW_SENSITIVITY_RCA_20261225_FA.md`.
 - گام بعد: ماتریس Lookback با انتهای ثابت (6M،9M،12M،18M،24M،36M،48M،60M)، ثبت windowRange/averageLogRange/Top threshold، مقایسهٔ Pivotهای مشترک و Parent/Child lineage؛ سپس مقایسهٔ کالیبراسیون مرجع ثابت، volatility rolling و multi-scale. تمام Counterfactualها فقط در کپی پژوهشی؛ بدون تغییر Production تا حفظ کامل ساختار/Validation/Trade gate ثابت شود.
 - Release رسمی v0.2.139، ABI 0x00020009 و ZIP رسمی بدون تغییر باقی ماندند. Parity سه‌پروفایلی و Smoke gate تکرار نشدند.
+
+
+## 2026-12-26 — Calibration علّی Pivot و گسترش تطبیقی Context
+
+### مرور مرجع و محدوده
+- پیش از کار، Worklog و RCA حساسیت پنجره از GitHub دوباره خوانده شدند.
+- دادهٔ واقعی همان منبع تأییدشدهٔ `CarlosSilva1/xauusd-ticks`، revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`، CC-BY-4.0، 118,272 کندل M15 بود؛ SHA-256 فایل اصلی `6b33f21ac2ed8636eb40662c4e0eb33dbc6e15480ed1bcbdd061ba956f608c086`.
+- Snapshot ثابت `2026-05-18 00:00 UTC`. Sliceها فقط با فیلتر زمانی از کندل‌های مشاهده‌شده ساخته شدند؛ هیچ کندل مصنوعی، resampling یا gap-fill تولید نشد.
+- تمام Probeهای این نوبت با `minSwingBars=2.5` و تنظیمات Exhaustive ثبت‌شده اجرا شدند؛ صفرکردن مقدار در ابزار قدیمی استفاده نشد.
+- تمام تغییرات کد فقط در کپی پژوهشی استخراج‌شده از Release v0.2.139 هستند. ZIP رسمی، DLL، ABI، MQL5 و source_reference دست‌نخورده باقی ماندند.
+
+### ثبت Metadata و ثابت‌ماندن Pivot تأییدشده
+- `SEWPivotCalibrationMeta` به Swing و Pivot Ledger اضافه شد؛ شناسهٔ پروفایل، بازهٔ زمانی Calibration، window range، average log range، threshold، floor، تعداد کندل‌ها و وضعیت causality را نگه می‌دارد.
+- Metadata در Pivot موقت به‌روزرسانی‌پذیر است؛ در لحظهٔ تأیید ذخیره و پس از آن immutable می‌شود.
+- تست جدید `ew_pivot_calibration_context_tests` این قرارداد را بررسی کرد.
+
+### مدل پژوهشی Calibration علّی
+- تابع `EWBuildCausalLegacySwings` فقط برای Swing بالادستی روش LEGACY اضافه شد. برای هر کندل، threshold از rolling calendar window که در همان کندل پایان می‌یابد محاسبه می‌شود: `max(topSens × rollingWindowRange, minSwingBars × rollingAverageLogRange)`.
+- Metadata Pivot بالادستی با پروفایل زمان تأیید ثبت می‌شود و `lookaheadBarsAtConfirmation=0` است.
+- این مسیر هنوز به Swingهای فرزند/درجات پایین‌تر، ATR، MDF یا SMC تعمیم نیافته است؛ بخش عمدهٔ Pivot Ledger همچنان Metadata inherited/context-wide و غیرعلّی دارد.
+
+### Context Boundary و معیار پایداری
+- Guard اولیهٔ مرز چپ از `minParentBars × maxDegrees = 36` کندل مشتق شد. Anchor در فاصلهٔ 36 کندلی از ابتدای Context، `LEFT_BOUNDARY_INCOMPLETE` می‌گیرد و تاریخ شروع پیشنهادی برای گسترش گذشته برمی‌گرداند؛ Trade در این وضعیت Fail-Closed است.
+- چون فاصله از مرز چپ به‌تنهایی کافی نبود، fingerprint ساختاری Root در نتیجهٔ داخلی C++ اضافه شد. Fingerprint فقط زمانی غیرصفر می‌ماند که `rootVerificationStatus=ALL_COMPLETED_ROOT_LEGS_VALIDATED` باشد.
+- کنترل‌کنندهٔ `EWAdvanceContextExpansion` برای پذیرش به دو انتقال متوالی با fingerprint یکسان و Snapshot انتهایی ثابت نیاز دارد. تغییر Root، نبود Root تأییدشده، boundary incomplete، timeout یا resource exhaustion، زنجیرهٔ پایداری را reset می‌کند.
+- Fingerprint و درخواست تاریخچه هنوز از C ABI/MQL5 میزبان منتشر یا مصرف نمی‌شوند؛ host integration هنوز NOT RUN.
+
+### برابری حالت پیش‌فرض با v0.2.139
+- ورودی واقعی M15 شش‌ماهه، Snapshot=2026-05-18، LEGACY، `minSwingBars=2.5`، با Build استخراج‌شدهٔ v0.2.139 و شاخهٔ پژوهشی مقایسه شد.
+- هر دو: 925 Pivot، 113 Wave، 112 موج کامل، 8 Validated، Anchor=`2025-11-18 07:30 UTC`، threshold=`0.0336487209562`.
+- رکوردهای Pivot چاپ‌شده در دو اجرا byte-identical؛ SHA-256=`16a80761774cd9df0bff7235251b408987169f9a612f85b1f7cfc55f8ca1c402`.
+- 9 رکورد Wave چاپ‌شده نیز byte-identical؛ SHA-256=`f53a65d3f338782e0fb343bf460a2dac4eeb9a1703778edc8dc777fee1810021`.
+- شاخهٔ پژوهشی Anchor را 30 کندل پس از شروع Context تشخیص داد (Guard=36) و `LEFT_BOUNDARY_INCOMPLETE` ثبت کرد. در هر دو اجرا TradeValid=0 و TradeAvailable=0 بود.
+
+### نتایج Causal Calibration روی دادهٔ واقعی
+- 90D / Context 6M: Anchor=`2026-02-17 14:00 UTC`؛ Root verification=`ALL_COMPLETED_ROOT_LEGS_VALIDATED`؛ 58 Wave، 4 Validated، 54 Provisional؛ Search/Validation کامل، Budget Stop صفر؛ fingerprint=`8613503184593994281`؛ بدون Trade setup.
+- 90D / Context 12M: Anchor تلاش‌شده=`2025-10-09 17:15 UTC`؛ Root verification=`ATTEMPT_RESULT_NOT_SELECTED`؛ 184 Wave، 11 Validated، 173 Provisional. Fingerprint عمداً صفر شد تا Root تأییدنشده در گیت پایداری پذیرفته نشود.
+- 180D / Context 6M: Calibration window کامل برای ساخت Root فراهم نشد؛ `LEFT_BOUNDARY_INCOMPLETE`، صفر Pivot، صفر Root؛ زمان شروع پیشنهادی `2025-05-21 00:00 UTC`.
+- 180D / Context 12M: Anchor=`2026-02-02 06:30 UTC`؛ Root verification=`ALL_COMPLETED_ROOT_LEGS_VALIDATED`؛ 63 Wave، 5 Validated، 58 Provisional؛ Search/Validation کامل، Budget Stop صفر؛ fingerprint=`11370267764468833682`؛ بدون Trade setup.
+- 90D / Context 24M: اجرای Probe از سقف 180 ثانیه عبور کرد؛ خروجی کامل نساخت، `INCOMPLETE_TIMEOUT`، نه PASS.
+- هیچ‌یک از ماتریس‌ها دو transition پایدار متوالی نداشتند؛ Context stability همچنان OPEN است.
+
+### Build و آزمون
+- Research C++17 Build با GCC موفق.
+- CTest: `6/6 PASS`، شامل real-market regression/ABI tests و `ew_pivot_calibration_context_tests`.
+- این CTest موفقیت Market Acceptance کل مدل causal یا همهٔ Degreeها نیست؛ قراردادهای پیاده‌سازی و آزمون‌های موجود را تأیید می‌کند.
+- Windows/MSVC، MetaEditor و MT5 برای شاخهٔ پژوهشی اجرا نشدند.
+
+### تصمیم و گام بعد
+- Release رسمی همچنان `v0.2.139`, ABI `0x00020009`; ZIP رسمی همان SHA قبلی `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` است. هیچ Candidate/Release جدیدی ساخته نشد.
+- کار باز: تعمیم causal calibration به child/degree builders؛ تکمیل Context expansion در 24M/36M/48M با سقف منابع کافی؛ اتصال fingerprint و تاریخ شروع موردنیاز به API میزبان MQL5؛ سپس آزمون پایداری روی MDF و ATR.
+- گزارش تفصیلی: `docs/WINDOW_CALIBRATION_ADAPTIVE_CONTEXT_RESEARCH_20261226_FA.md`.
