@@ -19,8 +19,8 @@
 ## داده و اجرای بازار
 - دادهٔ واقعی M15 از Hugging Face، ۱۱۸٬۲۷۲ ردیف OHLC مشاهده‌شده با SHA-256 `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`.
 - اجرای ۶M پیشین: محاسبه کامل، اما Root `ATTEMPT_RESULT_NOT_SELECTED`؛ Count پذیرفته نیست.
-- اجرای ۱۲M با Parent-scoped child range و Parent confirmation gate در حال محاسبه است؛ تا دریافت `PROBE_COMPLETE` نتیجه‌ای اعلام نمی‌شود.
-- ۲۴M هنوز اجرا نشده است.
+- اجرای ۱۲M بدون Cache در 900.005s و اجرای تکراری با Child cache در 900.006s هر دو `INCOMPLETE_TIMEOUT` شدند؛ هیچ‌کدام `PROBE_COMPLETE` تولید نکردند.
+- ۲۴M نهایی اجرا نشده است؛ ابتدا باید گلوگاه ۱۲M با instrumentation و profiling دقیق مشخص شود.
 - TradeAdvisor در این Probe خاموش است؛ این اجرا هیچ ادعایی درباره Target، Projection، Trade Geometry یا Reward/Risk ندارد.
 
 ## حریم نسخهٔ رسمی
