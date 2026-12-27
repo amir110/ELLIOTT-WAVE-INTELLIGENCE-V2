@@ -3901,3 +3901,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - گام بعد: پیاده‌سازی Patch پژوهشی علّی به‌صورت versioned روی همین Source قابل‌ردیابی؛ تعریف rolling profile بدون استفاده از دادهٔ آینده، استفادهٔ مشترک Top/Child در LEGACY، Metadata فریز‌شده در زمان تأیید Pivot و تست‌های مستقل no-lookahead/overlap. سپس مقایسهٔ واقعی 6M/12M/24M با Snapshot ثابت. ATR/MDF جداگانه و خارج از ادعای تعمیم LEGACY باقی می‌مانند.
 
 - گزارش این بازیابی در `docs/RESUME_BASELINE_20261227_FA.md` ثبت و از GitHub دوباره خوانده شد؛ Commit=`1d3d9ec94343a4e3d931dacc96c731c7d26594c2`، Blob=`c516d6f625807586ee6f36308d4dbdfb567d9534`.
+
+
+## 2026-12-27 — ادامهٔ اجرای Patch کالیبراسیون علّی LEGACY
+
+- Patch پژوهشی نهایی `CAUSAL_LEGACY_CHILD_20261227.patch.gz` از همین شاخه بازیابی و با SHA-256 ثبت‌شده تطبیق شد؛ gzip integrity و dry-run/apply روی ۱۴ فایل موفق بود. Source از Base رسمی v0.2.139 استخراج شد و Release/ABI رسمی تغییر نکرد.
+- GCC 14.2/CMake Release build کامل شد؛ `ew_target_coverage_probe` نیز به‌صورت صریح build شد؛ CTest برابر 6/6 PASS شامل آزمون علّی جدید.
+- CSV کامل M15 از Evidence قبلی v0.2.136 بازیابی شد؛ 118,272 ردیف داده، SHA-256 `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`، دقیقاً مطابق manifest و گزارش قبلی.
+- Snapshot ثابت `2026-05-18T00:00:00Z`، Calibration=90 روز، minSwingBars=2.5، LEGACY، market-structure-only؛ دادهٔ مصنوعی/Gap-fill/Interpolation/Resampling صفر.
+- 6M قبلاً با Parent-scoped child range و Parent confirmation gate کامل شده بود: 17,419 bars، 957 pivots، 123 waves، 7 validated؛ Root هنوز `ATTEMPT_RESULT_NOT_SELECTED` است و Count پذیرفته نشده.
+- 12M دوباره با Patch نهایی آغاز شد؛ 29,429 bars با 90d warm-up، slice SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. در لحظهٔ این ثبت هنوز `PROBE_COMPLETE` صادر نشده است؛ 24M هنوز اجرا نشده و پس از 12M در صف است.
+- گزارش اجرایی: `docs/CAUSAL_LEGACY_EXECUTION_RESUME_20261227_FA.md`.
+- Workflow موقت انتقال Patch پس از دریافت Artifact حذف شد؛ Release رسمی و گیت MT5 تأییدشده دست‌نخورده‌اند.
