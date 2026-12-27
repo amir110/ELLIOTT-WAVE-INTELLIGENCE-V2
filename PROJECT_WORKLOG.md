@@ -1,20 +1,17 @@
-## وضعیت جاری پروژه — آخرین بازبینی 2026-12-25
+## وضعیت جاری پروژه — آخرین بازبینی 2026-12-27
 
-- **Release رسمی و واحد:** v0.2.139، مبنای MQL5 v1.70.14، ABI 0x00020009؛ ZIP رسمی و سورس Production تغییر نکرده‌اند. SHA-256 ZIP: bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2؛ اندازه 964,467 bytes.
-- **تأیید کاربر:** کامپایل و اجرای Indicator نسخهٔ اصلاح‌شده روی چارت MT5 بدون مشکل تأیید شده است. گیت MetaEditor/Indicator runtime بسته است. Build مستقل Windows/MSVC و CTest روی Windows جداگانه تأیید نشده‌اند.
-- **Target/Projection/Trade:** در 10 Snapshot M15، تعداد 27 Target بررسی شده؛ 7 سطح پیش از Snapshot لمس/Anchor پذیرفته، 8 عبور بدون range-touch دقیق و از 12 سطح آینده‌نگر 5 لمس و 7 تا انتهای دیتاست لمس‌نشده. پنج چرخهٔ Quote-side-aware بازپخش: سه Stop پیش از TP1، یک Stop پس از TP1 و یک TP3؛ تعداد نمونه برای Win rate/Expectancy کافی نیست و ترتیب Tick درون کندل از OHLC استنتاج نمی‌شود.
-- **Count Lineage — وضعیت دقیق RCA:** پنج Probe 1Y تا 5Y در Snapshot یکسان 2026-05-18 کامل شدند؛ Budget Stop و Resource exhaustion صفر. Anchorهای انتخاب‌شده به‌ترتیب 2025-05-29 01:15Z، 2024-06-07 20:00Z، 2025-10-20 19:45Z، 2023-05-03 22:00Z و 2021-08-08 22:45Z. Horizon sensitivity واقعی است، اما به‌تنهایی اثبات Bug نیست.
-- **RCA سه تا پنج‌ساله:** Parent مشترک 212 کندلی از 2026-01-28 23:30 تا 2026-02-02 06:30 UTC با قیمت 5596.805→4401.038 در 3Y/4Y در G1/C و در 5Y در G2/C قرار دارد. A=6 کندل، کمتر از حداقل فرزند 12 کندلی؛ B=21 کندل، دو Candidate مستقیم Provisional (ID 12423665209218330195 reason=90 و 2673898095090789390 reason=74)؛ C=185 کندل، فرزندان مستقیم Impulse ID 4315476539767052199 و Ending Diagonal ID 6594183633162802905 که هر دو Provisional reason=26 هستند. Candidateهای هم‌بازهٔ Confirmed در Degree0/Root-level یا Root رقیب‌اند، نه فرزند مستقیم این Parent. زنجیرهٔ کامل direct-child هنوز ایجاد نشده و هیچ Candidate ارتقا نیافته است.
-- **RCA دوساله:** Impulse والد از 2024-06-07 تا 2026-01-28 دارد؛ W5/W1≈293.7% در برابر nearest Fib 261.8% با انحراف ≈12.17% خارج تلورانس. ABC بعدی Provisional است؛ B نزدیک 61.8% retrace اما C≈37.3% طول A است. پس علت 2Y با RCA سه تا پنج سال یکسان نیست.
-- **M1 بلندمدت:** Dataset عمومی ta4500/xauusd حدود 4.21M ردیف M1 در 2011–2024 با OHLC/Tick Volume و CC-BY-4.0 دارد؛ Spread ندارد و timezone نامشخص است. Parquet همان Dataset هم شناسایی شد اما دانلود به DNS error رسید؛ M1 native Probe اجرا نشده است.
-- **MDF/ATR کوتاه‌مدت:** M15/ATR در 14D=0.44s و 30D=2.52s و M15/MDF در 30D=1.38s، Search/Validation کامل و بدون Budget Stop بودند. M15/ATR/1Y و H1/ATR/5Y و H1/MDF/5Y هنوز INCOMPLETE_TIMEOUT هستند.
-- **Pivot Time Index:** Side-index زمان‌مرتب فقط در شاخهٔ آزمایشی Build و CTest 6/6 PASS شد؛ خروجی لاگ‌های ATR30D، MDF30D و Legacy2Y/3Y/5Y بایت‌به‌بایت برابر بود. میانگین ATR30D حدود 6.05% سریع‌تر؛ MDF30D فقط 0.25% سریع‌تر؛ Legacy2Y حدود 11.68% سریع‌تر. Legacy5Y متأثر از نوسان baseline است و ATR یک‌ساله در هر دو حالت Timeout شد. ادغام در Release رد شد/به تعویق افتاد.
-- **Tick-level replay:** فایل خام Tick در محیط محلی موجود نبود و دانلود نیز DNS failure داشت؛ replay در این مرحله NOT RUN است.
-- **گزارش‌های این مرحله:** docs/THREE_WORKSTREAMS_PROGRESS_20261225_FA.md و docs/COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md. Parity سه‌پروفایلی و Smoke gate تکرار نشدند. هیچ Candidate/Release جدیدی ساخته نشد.
-- **ترتیب ادامه:** (1) trace علت رتبه‌بندی/رقابت Rootهای مختلف برای انتهای تاریخچهٔ یکسان؛ (2) دریافت و اجرای native M1 structure-only؛ (3) پروفایل CHILD_HIERARCHY/Pivot fingerprint و پذیرش بهینه‌سازی فقط با خروجی دقیقاً یکسان و سود بلندمدت؛ (4) تکمیل MDF/ATR بلندمدت؛ (5) raw Tick replay و چرخه‌های مستقل بیشتر برای پذیرش Trade.
+- **نسخهٔ رسمی نرم‌افزار:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`، ABI `0x00020009`؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`. هیچ Release نرم‌افزاری جدیدی ساخته نشده؛ Patchهای Causal LEGACY و Child Cache فقط در شاخهٔ پژوهشی هستند.
+- **تأیید کاربر:** Build/اجرای بستهٔ رسمی و Indicator روی MT5 تأیید شده؛ Parity سه‌پروفایلی و Smoke بسته‌اند و نباید تکرار شوند.
+- **دادهٔ واقعی Hugging Face:** Release داده با tag `hf-xauusd-ticks-2021-2026-v1` شامل هر ۱۰ پارت آرشیو Tick و Index است. نسخهٔ محلی `HF_XAUUSD_TICKS_part-01.zip` از Library حذف شد چون SHA-256 و اندازه‌اش دقیقاً با دارایی Release برابر بود. داده در Release باقی است.
+- **Target/Projection/Trade:** ممیزی قبلی ۱۰ Snapshot، ۲۷ Target و ۵ چرخهٔ Quote-aware دارد؛ برای Win rate/Expectancy مستقل کافی نیست. Target، Projection، Trade Geometry، RR و احتمال لمس اهداف همچنان OPEN هستند.
+- **Count/Root:** Lookbackهای ۱ تا ۵ ساله حساسیت واقعی threshold و Parent/Child lineage را نشان داده‌اند. در شاخهٔ Causal LEGACY با پنجرهٔ ۹۰روزه و Parent-scoped child، اجرای ۶M کامل شد: ۹۵۷ Pivot، ۱۲۳ Wave، ۷ Validated، ۱۱۶ Provisional و ۱ In-progress. Root باقی‌مانده ۱۲ Leg کامل با ۶ Validated و ۶ Unvalidated دارد؛ پذیرش Count باز است.
+- **Causal LEGACY performance:** Child raw-swing cache در ۶M زمان اجرا را از 34.659s به 15.77s کاهش داد (54.5%)، با امضای ساختاری ثبت‌شدهٔ یکسان و CTest برابر 6/6 PASS. اجرای ۱۲M بدون Cache در 900.005s و اجرای ۱۲M با Cache در 900.006s هر دو `INCOMPLETE_TIMEOUT` شدند؛ هیچ Snapshot کامل ۱۲M وجود ندارد. ۲۴M نهایی هنوز اجرا نشده است.
+- **گام فنی فوری:** instrumentation/profiling برای تفکیک هزینهٔ CHILD_HIERARCHY، تعداد و عمق درخواست‌های recursive، ساخت Child Swing، Validation و Root refinement؛ بدون سقف پنهان برای Anchor/Candidate/Sub-tests. پس از رفع گلوگاه، ۱۲M و سپس ۲۴M با همان Snapshot/Hash اجرا شوند.
+- **ترتیب پذیرش:** (۱) رفع گلوگاه و تثبیت Count/Root/Parent-Child در ۱۲M و ۲۴M؛ (۲) تکمیل Target/Projection/Trade Geometry و Reward/Risk با Snapshotهای مستقل و بازارهای متفاوت؛ (۳) پوشش ساختاری M1 قدیمی‌تر به‌صورت structure-only؛ (۴) ارزیابی بلندمدت ATR/MDF و بهینه‌سازی Performance. هیچ Trade از ساختار Provisional/Unconfirmed مجاز نیست.
+- **Library:** 350 فایل پیش از پاک‌سازی؛ 76 باقی‌مانده؛ 274 حذف‌شده. گزارش پاک‌سازی و نتیجهٔ آخرین اجرای Causal در ضمیمه‌های زیر ثبت شده‌اند.
+- **گزارش‌ها:** `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` و `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md`. آخرین وضعیت ۱۲M در شاخهٔ `research/causal-legacy-child-20261227` ثبت شده است.
 
-> ثبت‌های Candidate و شماره‌نسخه‌های میانی در ادامهٔ دفتر، سوابق تاریخی مراحل توسعه‌اند؛ وضعیت جاری و بستهٔ قابل استفاده، Release یکپارچهٔ `v0.2.139` است.
-
+> ثبت‌های Candidate و شماره‌نسخه‌های میانی در ادامهٔ دفتر، سوابق تاریخی مراحل توسعه‌اند؛ وضعیت جاری، نسخهٔ رسمی `v0.2.139` و شاخهٔ Causal LEGACY به‌عنوان پژوهشِ منتشرنشده است.
 ---
 
 ## 2026-12-22 — User confirmed MetaEditor compilation after BOM repair
@@ -3973,3 +3970,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Probe has no resource caps: `maxAnchors=0,maxCandidatesPerLeg=0,maxSubTests=0`; `maxDegrees=3/maxValidationDepth=3` are the explicit chart-profile degree scope.
 - Library cleanup final count: 350 before / 77 retained / 273 removed. Details: `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (commit `04012ae9f3014807a37495a4471891b9feb8b7a2`); cache note `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md`.
 - Official ZIP v0.2.139 and ABI `0x00020009` remain unchanged; no new delivery ZIP or MT5 test was produced.
+
+
+## 2026-12-27 — تصحیح وضعیت نهایی 12M، Release دادهٔ Hugging Face و پاک‌سازی Library
+
+- اجرای 12M با Cache نیز پس از 900.006s با `INCOMPLETE_TIMEOUT` متوقف شد؛ اجرای بدون Cache قبلاً در 900.005s همین وضعیت را داشت. هیچ Snapshot نهایی/PROBE_COMPLETE تولید نشد و هیچ Process فعالی باقی نمانده بود. هر عبارت قبلی مبنی بر «در حال اجرا» اکنون superseded است. 24M نهایی اجرا نشده است.
+- اجرای 6M Cacheشده تنها نتیجهٔ کامل این شاخه است: 957 Pivot، 123 Wave، 7 Validated، 116 Provisional، 1 In-progress؛ Root پذیرفته نشده است (12 Leg کامل، 6 Validated، 6 Unvalidated). Cache زمان را از 34.659s به 15.77s رساند؛ این بهبود برای 12M کافی نبود.
+- GitHub Release دادهٔ Tick با tag `hf-xauusd-ticks-2021-2026-v1` هر 10 پارت و فایل Index را در assets خود دارد. Asset پارت ۱ دارای size=266,759,522 و digest=`84294baee60cd2bc58341120e4406d53daf7e1c1a0d69b4c4f54c2e1ed52a335` است. فایل Library با SHA-256 دقیقاً برابر همان Digest و با همان اندازه تأیید شد و سپس از Library حذف شد. GitHub Release assetها دست‌نخورده باقی ماندند.
+- پاک‌سازی نهایی Library: 350 فایل اولیه؛ 76 فایل باقی‌مانده؛ 274 حذف‌شده. گزارش پاک‌سازی به‌روزرسانی شد.
+- **Release کد جدید ساخته نشد.** علت: 12M/24M و Root/Count acceptance بازند؛ Patch Causal و Child Cache پژوهشی‌اند و نباید پیش از اثبات پایداری Count، Context و downstream Target/Trade به نسخهٔ رسمی ارتقا یابند. نسخهٔ رسمی v0.2.139 و ABI 0x00020009 ثابت‌اند.
+- گام فوری: instrument/profile کردن هزینهٔ CHILD_HIERARCHY، fan-out و عمق recursion، Child Swing construction، Validation و Root refinement در 12M؛ بدون هیچ محدودیت شمارشی پنهان. سپس اجرای مجدد 12M و بعد 24M؛ پس از تثبیت ساختار، پذیرش Target/Projection/Trade Geometry و Reward/Risk ادامه می‌یابد.
