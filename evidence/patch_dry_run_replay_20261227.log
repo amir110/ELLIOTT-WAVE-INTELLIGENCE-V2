@@ -1,0 +1,14 @@
+checking file CMakeLists.txt
+checking file include/ew_v17014/ew_analysis_engine.hpp
+checking file include/ew_v17014/ew_legacy_calibration.hpp
+checking file include/ew_v17014/ew_pivot_ledger.hpp
+checking file include/ew_v17014/ew_sub_resolver.hpp
+checking file include/ew_v17014/ew_types.hpp
+checking file scripts/run_causal_legacy_context_matrix.py
+checking file scripts/run_causal_legacy_context_matrix_parent_scoped.py
+checking file src/ew_analysis_engine.cpp
+checking file src/ew_legacy_calibration.cpp
+checking file src/ew_pivot_ledger.cpp
+checking file src/ew_sub_resolver.cpp
+checking file tests/ew_legacy_causal_calibration_tests.cpp
+checking file tools/ew_target_coverage_probe.cpp
