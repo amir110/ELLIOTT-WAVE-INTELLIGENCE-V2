@@ -3960,3 +3960,16 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Direct source review of Root selection/refinement in `src/ew_analysis_engine.cpp` confirmed that `ATTEMPT_RESULT_NOT_SELECTED` does not mean that no initial Root was selected. It means the second refinement attempt returned a chain but did not replace the already-selected `best` Root under the validation/score comparison.
 - Keep `rootRefinementCompletedLegs/rootRefinementValidatedLegs` separate from `selectedRootCompletedLegs/selectedRootValidatedLegs`. Future 6M/12M/24M reports must display both. Root/Context stability still requires all retained Root legs to be validated and a stable nonzero fingerprint.
 - Research execution report correction committed: `docs/CAUSAL_LEGACY_EXECUTION_RESUME_20261227_FA.md` (branch `research/causal-legacy-child-20261227`, commit `f20d21ef171a05630a89e98838f423e2d14a13b1`). Main explanation: `docs/ROOT_VERIFICATION_STATUS_SEMANTICS_CORRECTION_20261227_FA.md` (commit `c5b5b8c75041f863a8a318244062aa5c4c6db1fe`).
+
+
+## 2026-12-27 — Causal LEGACY child cache optimization and 6M replay
+
+- Root cause candidate: parent-scoped causal LEGACY child swing construction had no cache while ATR/MDF did. Added an Analyze-snapshot-local raw swing cache with the exact key `startBar,endBar,startIsHigh,startConfirmationBar,DoubleBits(causalSensitivity)`; the cache is cleared at Analyze start and included in Root replay capture/restore. It does not cache or bypass validation, ledger merges, ranking, or budgets.
+- Cache patch committed separately as `CAUSAL_LEGACY_CHILD_CACHE_20261227.patch` on `research/causal-legacy-child-20261227`; SHA manifest updated. Patch replay on top of the original causal patch passes dry-run/apply and matches the built source exactly.
+- Fresh build succeeded and CTest `6/6 PASS`.
+- 6M cached run completed: `PROBE_COMPLETE`, `searchComplete=1`, `incomplete=0`; 957 pivots, 123 waves, 7 validated, 116 provisional, one in-progress. Retained Root: 12 completed / 6 validated / 6 unvalidated; Root refinement attempt was not selected. Runtime 15.77s vs 34.659s previous run (54.5% reduction) with the recorded structural signature unchanged.
+- 12M without cache hit `INCOMPLETE_TIMEOUT` at 900s. Cached 12M is running on the identical 29,429-row slice with SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. Do not accept until `PROBE_COMPLETE`.
+- 24M slice prepared: 52,982 rows, SHA `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`; no 24M probe result yet.
+- Probe has no resource caps: `maxAnchors=0,maxCandidatesPerLeg=0,maxSubTests=0`; `maxDegrees=3/maxValidationDepth=3` are the explicit chart-profile degree scope.
+- Library cleanup final count: 350 before / 77 retained / 273 removed. Details: `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (commit `04012ae9f3014807a37495a4471891b9feb8b7a2`); cache note `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md`.
+- Official ZIP v0.2.139 and ABI `0x00020009` remain unchanged; no new delivery ZIP or MT5 test was produced.
