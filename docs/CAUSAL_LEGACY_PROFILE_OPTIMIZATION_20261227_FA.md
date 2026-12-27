@@ -50,3 +50,12 @@
 - 52,982 observed rows; first bar `2024-02-18T23:00:00Z`; last bar `2026-05-18T00:00:00Z`; 579 observed gaps >45m; largest gap 263,700s.
 - SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`, exactly matching the already-recorded 24M slice hash. No synthetic bars, interpolation, resampling, or gap-fill.
 - The final 24M engine execution is the next stage and has not yet been accepted.
+
+
+## 24M optimized replay — external timeout (27 Dec 2026)
+- The same ordinary Release probe with the same causal 90D/Parent-scoped Child settings ran on the exact prepared 24M slice for 900.00s and was terminated by the external timeout wrapper: exit code 124; CPU 99%; peak RSS 140,200 KB.
+- Input: 52,982 observed bars; SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`. It matches the already documented prepared slice. No synthetic data, resampling, interpolation, or gap-fill.
+- Output contains only the initial market-structure-only message and timeout footer. No `SNAPSHOT`, no `PROBE_COMPLETE`, and no completed Root/Count evidence were emitted. This is `INCOMPLETE_TIMEOUT`, not a structural rejection and not an accepted result.
+- The probe process is confirmed terminated; no active 24M process remains. Output log SHA-256 `5e46a2ab1aa8f5931565bcaa84999d451b2025a3bd5a5d1c96e75f794bd93184`.
+- Do not rerun this 24M binary unchanged. Continue with the dominant 12M diagnostic: `SIDEWAYS_TRIANGLE_PROBE` made 368,956,201 requests, including 365,799,535 terminal accepts; this resolver call is inside nested W1/W2/W3/W4 enumeration. Evaluate safe deduplication keyed by swing pair **and Pivot Ledger revision**, because the resolver can mutate the shared ledger. Any optimization must preserve exact status/quality and must re-evaluate after a ledger revision change.
+- After implementing and testing this cache, first rerun the 12M slice for exact structural signature comparison, then run the same 24M slice. The previously completed 12M result (358.53s) remains valid and separately recorded. Root/Count acceptance remains OPEN.
