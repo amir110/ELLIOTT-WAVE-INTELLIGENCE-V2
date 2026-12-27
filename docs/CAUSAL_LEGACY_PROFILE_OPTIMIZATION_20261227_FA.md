@@ -43,3 +43,10 @@
 - Full local output log SHA-256: `dd77b9781a543fddcb498369fb067810243edd88f995139ece1edbd8a9faab32`.
 - Clean replay source passed CMake Release build, separately built `ew_target_coverage_probe`, and CTest `6/6 PASS`. Patch SHA-256 (raw): `219ff272dbcc5f6a29f65ac4ee4928d633fa3b2623990e0b8fdff8f093452398`; gzip SHA-256: `a3159095ac434b52ccce6c991d5a1ae3b486eec02007649297fc8710118294dc`.
 - Next gate: build the 24M observed-data slice and run the same Release probe. Then review Count lineage and Root unresolved legs across context expansions; no trading authorization follows from this structural probe.
+
+
+## 24M slice reproducibility — prepared 27 Dec 2026
+- Extracted from the same five-year observed HF M15 source and the same fixed snapshot `2026-05-18T00:00:00Z`; analysis start `2024-05-18T00:00:00Z`, 90-day warm-up start `2024-02-18T00:00:00Z`.
+- 52,982 observed rows; first bar `2024-02-18T23:00:00Z`; last bar `2026-05-18T00:00:00Z`; 579 observed gaps >45m; largest gap 263,700s.
+- SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`, exactly matching the already-recorded 24M slice hash. No synthetic bars, interpolation, resampling, or gap-fill.
+- The final 24M engine execution is the next stage and has not yet been accepted.
