@@ -3953,3 +3953,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 12M Parent-scoped final probe started with 29,429 rows and slice SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`; no result is accepted until `PROBE_COMPLETE`. Final 24M has not started yet.
 - Detailed local work and status: `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (commit `ecf01c149d63f925d6ffd9f8d47b0d0f217fcf53`). Research build/test replay: `docs/CAUSAL_LEGACY_BUILD_REPLAY_20261227_FA.md` on the research branch.
 - No new Release ZIP, DLL ABI, or MQL5 host build was produced. Official ABI `0x00020009` and prior MT5 gate remain intact.
+
+
+## 2026-12-27 — Correction: Root refinement status semantics
+
+- Direct source review of Root selection/refinement in `src/ew_analysis_engine.cpp` confirmed that `ATTEMPT_RESULT_NOT_SELECTED` does not mean that no initial Root was selected. It means the second refinement attempt returned a chain but did not replace the already-selected `best` Root under the validation/score comparison.
+- Keep `rootRefinementCompletedLegs/rootRefinementValidatedLegs` separate from `selectedRootCompletedLegs/selectedRootValidatedLegs`. Future 6M/12M/24M reports must display both. Root/Context stability still requires all retained Root legs to be validated and a stable nonzero fingerprint.
+- Research execution report correction committed: `docs/CAUSAL_LEGACY_EXECUTION_RESUME_20261227_FA.md` (branch `research/causal-legacy-child-20261227`, commit `f20d21ef171a05630a89e98838f423e2d14a13b1`). Main explanation: `docs/ROOT_VERIFICATION_STATUS_SEMANTICS_CORRECTION_20261227_FA.md` (commit `c5b5b8c75041f863a8a318244062aa5c4c6db1fe`).
