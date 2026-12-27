@@ -35,3 +35,14 @@
 - CTest: `73eeae80e7864afd9324f8f0f7bda05f4d081900cc87e960ad2ece40f59798a6`
 - Foundation test: `a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a`
 - 6M output: `ce0fcd017d7d138cdbb9f8fb4b0788e58d1b0d3ee508347d4c78d29eed113875`
+
+
+## 12M sparse-table replay — complete 27 Dec 2026
+- The second 12M run completed normally in 315s; exit 0; `PROBE_COMPLETE`, `success=1`, `searchComplete=1`, `validationComplete=1`, `incomplete=0`, budget stops=0.
+- Input is unchanged: 29,429 observed bars, SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`.
+- Engine output matches the previous combined Triangle fastpath + VUnchecked 12M reference exactly across all 1,977 non-footer engine lines (only the runtime/footer fields are omitted from comparison). Pivot/Wave/Root diagnostics, validation counters, Phase totals and signature histograms are unchanged.
+- Snapshot remains 1,955 pivots (1,951 confirmed with complete causal metadata), 217 waves, 216 completed, 19 validated, 198 provisional, one in progress; Root 17 completed / 10 validated / 7 unresolved. Root/Count acceptance remains OPEN; Targets=0 and TradeAdvisor is suppressed.
+- Runtime improved from 347s to 315s (~9.2% lower). The prior reference was already 3.2% faster than the preceding optimized baseline, so cumulative reduction from 358.53s is ~12.1%. This is single-run evidence; more paired measurements are still useful.
+- 6M also completed in 4s with exact payload equality against both existing 6M reference logs.
+- 12M log SHA-256: `f0a773cd8090b352469d36b33d5240dcf9349f869098a0d52fec6612e2a55073`.
+- Next: run the identical 24M observed-data slice under the same Sparse Table build and settings. If complete, compare structural outputs and continue Count/Root/context lineage review. 24M has not yet been rerun with this patch.
