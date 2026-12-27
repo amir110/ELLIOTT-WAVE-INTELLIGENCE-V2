@@ -4029,3 +4029,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Same 12M input (29,429 rows, SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`) is currently under a 900s wrapper. A first tool-limited run ended at 450s without a final snapshot; no engine result was inferred. The second run's final status must be appended after it exits.
 - 24M not run under this patch. Keep the experiment research-only until 12M exact payload equality and benchmark are known. Prior 24M run on the previous optimization branch timed out at 900s.
 - Official v0.2.139, ABI `0x00020009`, MQL5 and MT5 gate remain untouched; no software Release was made.
+
+
+## 2026-12-27 — Sparse-table OHLC index: 12M exact replay completed
+- The sparse-table patch from `research/causal-legacy-sparse-rmq-20261227` completed the identical 12M slice (29,429 observed bars; SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`) in 315s, exit 0. Status: `PROBE_COMPLETE`, Search/Validation complete, `incomplete=0`, budget stops=0.
+- Exact payload comparison against the prior Triangle fastpath + VUnchecked result: all 1,977 non-footer engine lines identical; Snapshot, Root, Wave/Pivot details, diagnostic counters and histograms unchanged. Log SHA-256 `f0a773cd8090b352469d36b33d5240dcf9349f869098a0d52fec6612e2a55073`.
+- Snapshot: 1,955 pivots (1,951 confirmed with complete causal metadata), 217 waves, 216 completed, 19 validated, 198 provisional, one in progress. Selected Root 17 complete / 10 validated / 7 unresolved (G2 A/C/E, G4 A/B/C, G5 W1). Count acceptance still OPEN; Targets=0 and TradeAdvisor suppressed.
+- Runtime 315s vs 347s with the previous exact-output build (~9.2% lower); cumulative from 358.53s is ~12.1%. One run per build, so this is promising measured evidence, not a fully paired benchmark series.
+- 6M sparse-table replay completed in 4s with exact payload equality over all 969 non-footer lines; prior optimized reference runs were ~5.09–5.17s. Foundation test includes direct OHLC scans for every fixture interval, including NaNs; CTest 6/6 PASS and Foundation PASS.
+- Next: same optimized Sparse Table build on the 24M observed slice (52,982 rows, SHA `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`), then Root/Count lineage and Context stability. No 24M result exists yet for this patch. Official v0.2.139 and ABI `0x00020009` remain unchanged; no software Release.
