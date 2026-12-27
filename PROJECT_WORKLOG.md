@@ -3998,3 +3998,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 52,982 rows; first bar `2024-02-18T23:00:00Z`; last bar `2026-05-18T00:00:00Z`; observed gaps >45m = 579; largest gap = 263,700s.
 - SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`, exactly matching the previously prepared 24M slice. No synthetic bars, resampling, interpolation or gap filling.
 - Prepared input under local research replay workspace; final 24M engine execution is the next stage and remains OPEN. See `docs/CAUSAL_LEGACY_PROFILE_OPTIMIZATION_20261227_FA.md` on research branch `research/causal-legacy-profile-20261227`.
+
+
+## 2026-12-27 — 24M optimized Causal LEGACY replay timed out
+- Ran the ordinary Release Probe on the prepared 24M source with the same options as successful 12M, 52,982 observed bars, input SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- External `timeout 900s` terminated it at exactly 900.00s; exit code 124; CPU 99%; peak RSS 140,200 KB. Output log SHA-256 `5e46a2ab1aa8f5931565bcaa84999d451b2025a3bd5a5d1c96e75f794bd93184`. No `SNAPSHOT` / `PROBE_COMPLETE` was produced and no active process remains. Status is `INCOMPLETE_TIMEOUT`, not a structural Count rejection.
+- Do not repeat the same run unchanged. Analysis of the completed 12M detailed diagnostics found `SIDEWAYS_TRIANGLE_PROBE` requests=368,956,201, terminal accepts=365,799,535. The probe originates inside nested impulse enumeration; this is the next optimization target.
+- Any memoization must key on (fromSwing,toSwing,PivotLedgerRevision) and be local to the same immutable search request, because resolving a sideways/triangle probe may mutate the shared Pivot Ledger. A cache without revision awareness risks stale structure results.
+- Next: implement this revision-aware reuse with explicit cache diagnostics, establish exact result invariance on the 12M known-good snapshot, then rerun the same 24M input. Do not loosen Elliott rules or add Anchor/Candidate/Sub-test caps.
+- 24M research details and exact evidence are recorded in `docs/CAUSAL_LEGACY_PROFILE_OPTIMIZATION_20261227_FA.md` on `research/causal-legacy-profile-20261227`. Official v0.2.139 and ABI `0x00020009` remain untouched; no software Release was created.
