@@ -7,7 +7,7 @@
 - Release رسمی `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip` با SHA-256 `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2` و ABI `0x00020009` بدون تغییر می‌ماند.
 
 ## پاک‌سازی Library
-- تعداد فایل‌ها پیش از پاک‌سازی: 350؛ پس از پاک‌سازی و حذف یک duplicate دیگر: 77؛ حذف: 273 فایل.
+- تعداد فایل‌ها پیش از پاک‌سازی: 350؛ پس از پاک‌سازی نهایی و حذف نسخهٔ تکراری پارت ۱ دادهٔ Tick: 76؛ حذف: 274 فایل.
 - حذف‌شده‌ها: بسته‌های قدیمی Migration/Delivery تا v0.2.138، Evidence و آرشیو Parity بسته‌شده، Snapshotهای تکراری Worklog، Patch/Logهای Candidate منقضی و نسخه‌های تکراری اسناد.
 - حفظ‌شده‌ها: بستهٔ رسمی v0.2.139، ورودی خام و Evidence عمومی Hugging Face، شواهد پنج‌سالهٔ Target/Trade، اسناد طراحی/معماری اصلی، گزارش‌های باز Count/Root و Target/Trade، و Bridge/تصاویر مرجع Indicator.
 - پاک‌سازی فقط در Library انجام شد؛ مخزن GitHub و ZIP رسمی تغییر نکردند.
