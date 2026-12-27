@@ -44,3 +44,9 @@ At the time this report was written, the final 12M run including Parent confirma
 
 ## پذیرش و محدودیت
 Build/Test contract gate is green, but market Count acceptance remains OPEN: Root not selected in 6M; final 12M pending at report creation; 24M final not run. Root hysteresis under rolling causal calibration needs independent review. ATR/MDF/SMC are separate. No target, projection, trade geometry or Reward/Risk conclusion has been accepted. Official v0.2.139, ABI, package and user's previous MT5 gate remain untouched.
+
+
+## Follow-up بعد از ثبت گزارش — اجرای نهایی ۱۲ماهه
+- تکرار 12M با Patch نهایی و Child LEGACY cache، روی همان Slice با 29,429 ردیف و SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c` در 900.006s به `INCOMPLETE_TIMEOUT` رسید. هیچ Snapshot نهایی تولید نشد.
+- بنابراین عبارت «در حال اجرا» در بخش تاریخی بالا فقط وضعیت زمان نگارش گزارش بوده و نتیجهٔ فعلی 12M همچنان ناقص است. 24M نهایی اجرا نشده است.
+- گام بعد قبل از اجرای 24M، پروفایلینگ مسیر CHILD_HIERARCHY و رشد تعداد درخواست‌های بازگشتی/ساخت Swing است؛ بدون افزودن هیچ سقف پنهان به Anchor/Candidate/Sub-tests.
