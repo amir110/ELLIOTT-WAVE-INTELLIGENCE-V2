@@ -46,3 +46,13 @@
 - 6M also completed in 4s with exact payload equality against both existing 6M reference logs.
 - 12M log SHA-256: `f0a773cd8090b352469d36b33d5240dcf9349f869098a0d52fec6612e2a55073`.
 - Next: run the identical 24M observed-data slice under the same Sparse Table build and settings. If complete, compare structural outputs and continue Count/Root/context lineage review. 24M has not yet been rerun with this patch.
+
+
+## 24M sparse-table replay — external timeout (27 Dec 2026)
+- The exact 24M input was run using the Sparse Table build and the same LEGACY 90-day causal / Parent-scoped Child settings as the completed 12M run.
+- Input: 52,982 observed bars, SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- At 900s the external wrapper terminated the run: `WALL_SECONDS=900`, `PROBE_EXIT_CODE=124`; CPU was ~99.9%; last measured RSS ~151,192 KB. The output contains only the initial market-structure-only line plus timeout footer; there is no `SNAPSHOT` and no `PROBE_COMPLETE`.
+- Log SHA-256: `8f69af5189393bd8fed6465cfdfab86d884333231abe10c6066ebb9c45f1b276`. No 24M process remains active.
+- This is `INCOMPLETE_TIMEOUT`, not a structural rejection. The 12M sparse-table result remains valid and exactly matches the previous build across all 1,977 engine lines; runtime 315s vs 347s (~9.2% faster). 6M output is also exact.
+- Do not retry the same 24M binary unchanged. Next step: repeat instrumentation / function profiling on the **Sparse Table + Triangle terminal fast path + VUnchecked** build, because the previous function profile predates Sparse Table and its range-query cost reductions. Prioritize remaining `MergeSwingLedger` / `FindIndexTimeSide`, `ImpulseFromW1`, resolver request fan-out, and validation; use bounded diagnostic sampling only.
+- Any further optimization must preserve the exact 12M engine payload, diagnostics and resource policy before another 24M replay. Root/Count acceptance remains OPEN; Targets=0, TradeAdvisor suppressed. No change to official v0.2.139, ABI `0x00020009`, MQL5 or MT5 integration.
