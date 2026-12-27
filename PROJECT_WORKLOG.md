@@ -3991,3 +3991,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 12M rerun on the same 29,429-bar slice and same SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c` completed in 358.53s, exit 0: `PROBE_COMPLETE`, `searchComplete=1`, `validationComplete=1`, `incomplete=0`, budget stops=0. Prior cached run had timed out at 900.006s.
 - 12M structure: 1,955 pivots (1,951 confirmed with complete causal metadata), 217 waves, 216 completed, 19 validated, 198 provisional, 1 in-progress. Selected Root has 17 completed legs / 10 validated / 7 unresolved; G2 A/C/E, G4 A/B/C, and G5 W1 remain unresolved. `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED` remains a refinement status, not absence of an initially selected Root. Count acceptance is OPEN; Targets=0 and TradeAdvisor is suppressed in this structural-only probe.
 - Full 12M output log SHA-256 `dd77b9781a543fddcb498369fb067810243edd88f995139ece1edbd8a9faab32`. Research report records details and patch hashes. 24M has not yet been run; next step is the same optimized probe on the already-approved observed 24M slice, then Root/Count lineage/context stability review. No new software release was created.
+
+
+## 2026-12-27 — Prepared reproducible 24M causal LEGACY input
+- Re-extracted the 24M observed M15 slice from the already-retained HF Tick-derived OHLC source, with the same fixed snapshot `2026-05-18T00:00:00Z` and 90-day warm-up.
+- 52,982 rows; first bar `2024-02-18T23:00:00Z`; last bar `2026-05-18T00:00:00Z`; observed gaps >45m = 579; largest gap = 263,700s.
+- SHA-256 `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`, exactly matching the previously prepared 24M slice. No synthetic bars, resampling, interpolation or gap filling.
+- Prepared input under local research replay workspace; final 24M engine execution is the next stage and remains OPEN. See `docs/CAUSAL_LEGACY_PROFILE_OPTIMIZATION_20261227_FA.md` on research branch `research/causal-legacy-profile-20261227`.
