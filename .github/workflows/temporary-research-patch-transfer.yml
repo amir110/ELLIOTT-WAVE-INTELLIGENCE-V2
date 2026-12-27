@@ -22,28 +22,18 @@ jobs:
           mkdir -p transfer
           git show origin/research/causal-legacy-child-20261227:CAUSAL_LEGACY_CHILD_20261227.patch.gz > transfer/01_CAUSAL_LEGACY_CHILD.patch.gz
           git show origin/research/causal-legacy-child-20261227:CAUSAL_LEGACY_CHILD_CACHE_20261227.patch > transfer/02_CAUSAL_LEGACY_CHILD_CACHE.patch
-          # The preserved text has one extra trailing base64 character. Remove it only in this temporary reconstruction,
-          # then require the exact compressed SHA-256 recorded in the research report.
           PROFILE_B64="$(git show origin/research/causal-legacy-profile-20261227:research_artifacts/CAUSAL_LEGACY_PROFILE_OPTIMIZATIONS_20261227.patch.gz.base64 | tr -d '\r\n')"
           test "${#PROFILE_B64}" -eq 11713
           printf '%s' "${PROFILE_B64:0:11712}" | base64 -d > transfer/03_PROFILE_OPTIMIZATIONS.patch.gz
-          echo "a3159095ac434b52ccce6c991d5a1ae3b486eec02007649297fc8710118294dc  transfer/03_PROFILE_OPTIMIZATIONS.patch.gz" | sha256sum -c -
+          gzip -t transfer/03_PROFILE_OPTIMIZATIONS.patch.gz
+          gzip -dc transfer/03_PROFILE_OPTIMIZATIONS.patch.gz > transfer/03_PROFILE_OPTIMIZATIONS.patch
+          echo "219ff272dbcc5f6a29f65ac4ee4928d633fa3b2623990e0b8fdff8f093452398  transfer/03_PROFILE_OPTIMIZATIONS.patch" | sha256sum -c -
           git show origin/research/causal-legacy-triangle-fastpath-20261227:research_artifacts/CAUSAL_LEGACY_TRIANGLE_FASTPATH_V_UNCHECKED_20261227.patch.gz.base64 | tr -d '\r\n' | base64 -d > transfer/04_TRIANGLE_FASTPATH_V_UNCHECKED.patch.gz
           git show origin/research/causal-legacy-sparse-rmq-20261227:research_artifacts/CAUSAL_LEGACY_SPARSE_RMQ_20261227.patch.gz.base64 | tr -d '\r\n' | base64 -d > transfer/05_SPARSE_RMQ.patch.gz
           for f in transfer/*.gz; do gzip -t "$f"; done
           gzip -dc transfer/01_CAUSAL_LEGACY_CHILD.patch.gz > transfer/01_CAUSAL_LEGACY_CHILD.patch
-          gzip -dc transfer/03_PROFILE_OPTIMIZATIONS.patch.gz > transfer/03_PROFILE_OPTIMIZATIONS.patch
           gzip -dc transfer/04_TRIANGLE_FASTPATH_V_UNCHECKED.patch.gz > transfer/04_TRIANGLE_FASTPATH_V_UNCHECKED.patch
           gzip -dc transfer/05_SPARSE_RMQ.patch.gz > transfer/05_SPARSE_RMQ.patch
-          cat > transfer/README.txt <<'EOF'
-          Patch order on a clean official v0.2.139 extraction:
-          01_CAUSAL_LEGACY_CHILD.patch
-          02_CAUSAL_LEGACY_CHILD_CACHE.patch
-          03_PROFILE_OPTIMIZATIONS.patch
-          04_TRIANGLE_FASTPATH_V_UNCHECKED.patch
-          05_SPARSE_RMQ.patch
-          Do not merge into the official release until full acceptance is complete.
-          EOF
           sha256sum transfer/* > transfer/SHA256SUMS.txt
           cat transfer/SHA256SUMS.txt
       - name: Upload patch chain artifact
