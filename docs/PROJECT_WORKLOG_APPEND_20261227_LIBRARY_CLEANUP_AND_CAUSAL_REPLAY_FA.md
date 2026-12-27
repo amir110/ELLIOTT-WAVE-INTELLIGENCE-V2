@@ -31,3 +31,8 @@
 - بازاجرای مستقل Build/CTest و شواهد: `docs/CAUSAL_LEGACY_BUILD_REPLAY_20261227_FA.md` در شاخهٔ پژوهشی.
 - Patch/Manifest/شواهد: `research/causal-legacy-child-20261227`.
 - این مرحله Release ZIP یا ABI جدید تولید نمی‌کند.
+
+
+## تصحیح وضعیت بعد از اجرای مجدد ۱۲ماهه و تطبیق Release داده
+- اجرای 12M با Cache در 900.006s به `INCOMPLETE_TIMEOUT` رسید؛ اجرای بدون Cache نیز در 900.005s Timeout شده بود. هیچ Snapshot نهایی تولید نشد؛ بنابراین توضیح قبلی این سند که منتظر `PROBE_COMPLETE` است، با این نتیجهٔ بعدی superseded می‌شود.
+- بررسی GitHub Release با tag `hf-xauusd-ticks-2021-2026-v1` نشان داد هر ۱۰ پارت Tick و Index در دارایی‌های Release وجود دارند. فایل محلی Library برای part-01 با SHA-256=`84294baee60cd2bc58341120e4406d53daf7e1c1a0d69b4c4f54c2e1ed52a335` و اندازهٔ 266,759,522 بایت دقیقاً با دارایی Release تطبیق داشت و حذف شد. پس از این حذف: 76 فایل باقی و 274 فایل از 350 فایل اولیه حذف شده‌اند.
