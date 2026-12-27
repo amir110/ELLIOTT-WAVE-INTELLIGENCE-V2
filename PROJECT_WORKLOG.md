@@ -3968,7 +3968,7 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 12M without cache hit `INCOMPLETE_TIMEOUT` at 900s. Cached 12M is running on the identical 29,429-row slice with SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. Do not accept until `PROBE_COMPLETE`.
 - 24M slice prepared: 52,982 rows, SHA `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`; no 24M probe result yet.
 - Probe has no resource caps: `maxAnchors=0,maxCandidatesPerLeg=0,maxSubTests=0`; `maxDegrees=3/maxValidationDepth=3` are the explicit chart-profile degree scope.
-- Library cleanup final count: 350 before / 77 retained / 273 removed. Details: `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (commit `04012ae9f3014807a37495a4471891b9feb8b7a2`); cache note `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md`.
+- Library cleanup final count: 350 before / 77 retained / 273 removed. Details: cleanup report `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (latest correction commit `ad3c6ee5962e3f8d9abab38d6a0e4c33737e38ad`); cache note `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md` (latest correction commit `86112e50553e99024f50d30d0a64dab4326618fb`).
 - Official ZIP v0.2.139 and ABI `0x00020009` remain unchanged; no new delivery ZIP or MT5 test was produced.
 
 
