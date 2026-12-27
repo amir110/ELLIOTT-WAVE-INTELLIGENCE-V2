@@ -3941,3 +3941,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 12M دوباره با Patch نهایی آغاز شد؛ 29,429 bars با 90d warm-up، slice SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. در لحظهٔ ثبت هنوز `PROBE_COMPLETE` صادر نشده است؛ 24M هنوز اجرا نشده و پس از 12M در صف است.
 - گزارش اجرایی: `docs/CAUSAL_LEGACY_EXECUTION_RESUME_20261227_FA.md` در شاخهٔ پژوهش.
 - Workflow موقت انتقال Patch پس از دریافت Artifact حذف شد؛ گیت MT5 تأییدشده و Release رسمی دست‌نخورده‌اند.
+
+
+## 2026-12-27 — Library cleanup, full Worklog review and causal replay verification
+
+- Full `PROJECT_WORKLOG.md` reviewed: 3,944 lines / 327 headings. The already-closed three-timeframe parity, Smoke, and user-confirmed MT5 gates were not rerun.
+- Library cleanup: 350 files before, 78 retained, 272 obsolete/duplicate files removed. The official v0.2.139 ZIP, Hugging Face raw data/evidence, core design documents, and currently relevant Count/Root/Target/Trade research records were preserved. GitHub repository and official ZIP were not changed by Library cleanup.
+- Final causal LEGACY patch was restored from GitHub Actions artifact; exact Git blob SHA-1 matched. Patch was applied to a fresh v0.2.139 extraction; dry-run/apply covered 14 files. GCC 14.2/CMake Release build succeeded; `ew_target_coverage_probe` built; CTest `6/6 PASS`.
+- Corrected the research-branch SHA-256 manifest after finding two stale Patch hashes and stale source/test hashes. Added replay logs and report in `research/causal-legacy-child-20261227`.
+- Real HF M15 source remains 118,272 observed bars, source SHA-256 `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`. 6M result is complete but Root remains `ATTEMPT_RESULT_NOT_SELECTED`; Count acceptance is OPEN.
+- 12M Parent-scoped final probe started with 29,429 rows and slice SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`; no result is accepted until `PROBE_COMPLETE`. Final 24M has not started yet.
+- Detailed local work and status: `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` (commit `ecf01c149d63f925d6ffd9f8d47b0d0f217fcf53`). Research build/test replay: `docs/CAUSAL_LEGACY_BUILD_REPLAY_20261227_FA.md` on the research branch.
+- No new Release ZIP, DLL ABI, or MQL5 host build was produced. Official ABI `0x00020009` and prior MT5 gate remain intact.
