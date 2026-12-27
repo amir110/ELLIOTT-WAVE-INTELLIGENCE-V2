@@ -3929,3 +3929,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Same 6M baseline no-Causal had 1,322 pivots, 142 waves and 8 validated. Parent-scoped Causal repairs the severe under-detection of the earlier global Child threshold, but has not solved Root selection.
 - Final 12M run with Parent-scoped range and Parent-confirmation gate was running when this entry was committed; its result must be appended only after `PROBE_COMPLETE`. Earlier pre-gate 12M and global-range 24M jobs each timed out at 900s and remain `INCOMPLETE_TIMEOUT`. 24M final patch not yet run.
 - Market acceptance remains open. Root hysteresis needs review; 12M/24M not accepted; target/projection/geometry/RR and trading-quality gates are not demonstrated. Official v0.2.139, ABI `0x00020009`, Release ZIP, and user's prior MT5 gate remain untouched. No new delivery package created.
+
+
+## 2026-12-27 — ادامهٔ اجرای Patch کالیبراسیون علّی LEGACY
+
+- Patch پژوهشی نهایی `CAUSAL_LEGACY_CHILD_20261227.patch.gz` در شاخهٔ `research/causal-legacy-child-20261227` نگهداری شده است؛ SHA-256 `0ae300804294795e8c866e92d7282bce6e898fcd79f15b458570620e9d5db2b8`. Patch به محیط اجرا بازیابی شد و gzip integrity و dry-run/apply روی ۱۴ فایل موفق بود. مبنا ZIP رسمی v0.2.139 است و Release/ABI رسمی تغییر نکرد.
+- GCC 14.2/CMake Release build کامل شد؛ `ew_target_coverage_probe` جداگانه build شد؛ CTest برابر 6/6 PASS شامل آزمون علّی جدید.
+- CSV کامل M15 از Evidence قبلی v0.2.136 بازیابی شد؛ 118,272 ردیف داده، SHA-256 `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`.
+- Snapshot ثابت `2026-05-18T00:00:00Z`، Calibration=90 روز، minSwingBars=2.5، LEGACY، market-structure-only؛ دادهٔ مصنوعی/Gap-fill/Interpolation/Resampling صفر.
+- 6M با Parent-scoped child range و Parent confirmation gate کامل شده بود: 17,419 bars، 957 pivots، 123 waves، 7 validated؛ Root هنوز `ATTEMPT_RESULT_NOT_SELECTED` است و Count پذیرفته نشده.
+- 12M دوباره با Patch نهایی آغاز شد؛ 29,429 bars با 90d warm-up، slice SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. در لحظهٔ ثبت هنوز `PROBE_COMPLETE` صادر نشده است؛ 24M هنوز اجرا نشده و پس از 12M در صف است.
+- گزارش اجرایی: `docs/CAUSAL_LEGACY_EXECUTION_RESUME_20261227_FA.md` در شاخهٔ پژوهش.
+- Workflow موقت انتقال Patch پس از دریافت Artifact حذف شد؛ گیت MT5 تأییدشده و Release رسمی دست‌نخورده‌اند.
