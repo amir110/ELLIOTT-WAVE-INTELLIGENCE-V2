@@ -31,3 +31,15 @@
 - It is not accepted unless it ends with `PROBE_COMPLETE`, `searchComplete=1`, and `incomplete=0`. The final wall-time and structure comparison must be appended after the process finishes.
 - The 24M final run remains deferred until the 12M result is known.
 - Root/Count remains unaccepted unless all selected Root legs validate and context stability/fingerprint conditions are satisfied. This profiling patch does not change those acceptance criteria.
+
+
+## 12M optimized replay — completed 27 Dec 2026
+- The fresh ordinary Release build (no profiling instrumentation) completed the identical 12M input after `358.53s`; exit code 0; CPU 99%; peak RSS 85,564 KB.
+- Input remains 29,429 observed bars, SHA-256 `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`. Options and the 90-day causal calibration/Parent-scoped Child policy are unchanged; `maxAnchors=0`, `maxCandidatesPerLeg=0`, `maxSubTests=0`.
+- Final status: `PROBE_COMPLETE`, `success=1`, `searchComplete=1`, `validationComplete=1`, `incomplete=0`, budget stops=0.
+- Snapshot: 1,955 pivots (1,951 confirmed with complete causal profile metadata), 217 waves, 216 completed, 19 validated, 198 provisional, one in progress. Targets=0 and TradeAdvisor remains explicitly suppressed; this is structural-only evidence.
+- Selected Root: 17 completed legs, 10 validated, 7 unresolved. Root details: G1 W1–W5 all validated; G2 A/C/E unresolved; G3 A/B/C validated; G4 A/B/C unresolved (SHORT/NO_CANDIDATE); G5 W1 unresolved. `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED` still means the refinement attempt did not replace the selected Root. Root/Count acceptance is therefore OPEN.
+- Previous cached 12M run timed out at 900.006s. This optimized replay now completes in 358.53s: a successful computational completion, but not proof that Root/Count is accepted.
+- Full local output log SHA-256: `dd77b9781a543fddcb498369fb067810243edd88f995139ece1edbd8a9faab32`.
+- Clean replay source passed CMake Release build, separately built `ew_target_coverage_probe`, and CTest `6/6 PASS`. Patch SHA-256 (raw): `219ff272dbcc5f6a29f65ac4ee4928d633fa3b2623990e0b8fdff8f093452398`; gzip SHA-256: `a3159095ac434b52ccce6c991d5a1ae3b486eec02007649297fc8710118294dc`.
+- Next gate: build the 24M observed-data slice and run the same Release probe. Then review Count lineage and Root unresolved legs across context expansions; no trading authorization follows from this structural probe.
