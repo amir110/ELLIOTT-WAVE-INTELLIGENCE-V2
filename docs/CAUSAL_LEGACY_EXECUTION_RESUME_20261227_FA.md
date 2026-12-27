@@ -27,3 +27,12 @@
 - بازار: OPEN؛ 6M Root انتخاب نشده، 12M در حال اجرا، 24M اجرا نشده.
 - Target/Projection/Trade Geometry و Reward/Risk از این Market-structure-only probe نتیجه‌گیری نمی‌شوند.
 - Release رسمی v0.2.139، ABI 0x00020009، فایل‌های MQL5 و گیت MT5 تأییدشده دست‌نخورده باقی مانده‌اند.
+
+
+## تفسیر دقیق وضعیت Root و تفکیک شمارنده‌ها — ۲۷ دسامبر ۲۰۲۶
+
+بازبینی مستقیم `src/ew_analysis_engine.cpp` در محدودهٔ انتخاب Root و Refinement (حدود خطوط 4,120–4,240) یک ابهام مهم را روشن کرد:
+- `ATTEMPT_RESULT_NOT_SELECTED` به معنی «هیچ Root اولیه‌ای انتخاب نشده» نیست. در این مسیر، `best` از جست‌وجوی Root قبلاً انتخاب شده است؛ سپس یک فراخوانی دوم `RunChainForAnchor` برای Root refinement اجرا می‌شود.
+- این وضعیت یعنی فراخوانی دوم یک نتیجه برگردانده، اما نتیجهٔ Refinement نه تعداد/نسبت Legهای اعتبارسنجی‌شده را بهتر کرده و نه در صورت برابر بودن Validation از امتیاز Root انتخاب‌شده بالاتر رفته است؛ بنابراین Refinement جای Root قبلی را نگرفته است.
+- `rootRefinementCompletedLegs/rootRefinementValidatedLegs` به زنجیرهٔ تلاشِ اصلاحی مربوط‌اند؛ `selectedRootCompletedLegs/selectedRootValidatedLegs` شمارنده‌های Root باقی‌مانده در خروجی را توصیف می‌کنند. این دو دسته نباید با هم اشتباه گرفته شوند.
+- گزارش‌های 6M قبلی وضعیت refinement را ثبت کرده‌اند؛ در Probeهای بعدی باید هر دو دستهٔ شمارنده در خروجی نهایی جداگانه بررسی شوند. Root/Context Stability تا وقتی تمام Legهای Root باقی‌مانده تأیید نشده و Fingerprint معتبر و پایدار نیست، پذیرفته نمی‌شود.
