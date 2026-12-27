@@ -3901,3 +3901,18 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - گام بعد: پیاده‌سازی Patch پژوهشی علّی به‌صورت versioned روی همین Source قابل‌ردیابی؛ تعریف rolling profile بدون استفاده از دادهٔ آینده، استفادهٔ مشترک Top/Child در LEGACY، Metadata فریز‌شده در زمان تأیید Pivot و تست‌های مستقل no-lookahead/overlap. سپس مقایسهٔ واقعی 6M/12M/24M با Snapshot ثابت. ATR/MDF جداگانه و خارج از ادعای تعمیم LEGACY باقی می‌مانند.
 
 - گزارش این بازیابی در `docs/RESUME_BASELINE_20261227_FA.md` ثبت و از GitHub دوباره خوانده شد؛ Commit=`1d3d9ec94343a4e3d931dacc96c731c7d26594c2`، Blob=`c516d6f625807586ee6f36308d4dbdfb567d9534`.
+
+
+## 2026-12-27 — Reconstructed and preserved causal LEGACY Top/Child patch
+
+- User's instruction applied: every reusable research code change is committed to a dedicated GitHub branch together with its tests and report, not left as an ephemeral workspace.
+- Earlier 2026-12-26 causal reports were reviewed. Those reports describe a 90-day rolling calibration for all LEGACY degrees, but no source-code branch/commit implementing that reported work was available in repository history. The current patch is therefore a traceable reconstruction from the official v0.2.139 source and the preserved design reports; it is not misrepresented as recovery of the missing previous source.
+- Base source/package: official `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`; SHA-256 `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
+- Research branch: `research/causal-legacy-child-20261227`.
+- Patch: `CAUSAL_LEGACY_CHILD_20261227.patch.gz`; SHA-256 `60ad57b5a2a2f191d9e0a09ad6f9c3ec24bb288c8fa3acc99d50523870e7186d`; Git blob `c1a208030ca87ccc1885656636fc9545b1d7eb4c`.
+- Branch HEAD after code, README, report and evidence commits: `433394b49092e1f00ef0a7ee2a1c240b17a448cd`. Branch report: `docs/CAUSAL_LEGACY_CHILD_20261227_FA.md`; test log: `evidence/ctest_causal_final3.log`; hashes: `evidence/SHA256SUMS_CAUSAL_20261227.txt`.
+- The patch adds an O(N) trailing rolling calibration profile, shared statistics for Top and Child LEGACY builds, per-confirmed-pivot frozen calibration metadata, and guards against assigning final metadata to preview/unconfirmed pivots. Research mode is explicit C++ opt-in (default off) so the official v0.2.139 default path and ABI remain unchanged. Production research profile is 90 days; the contract fixture uses 20 days only to fit the 82-row observed XAUUSD/D1 fixture.
+- GCC/CMake Build completed. CTest `6/6 PASS`: the five existing baseline tests and new `ew_legacy_causal_calibration_tests`. The new contract test covers no-lookahead, overlapping-context pivot stability, Top/Child shared rolling statistics, metadata immutability at confirmation and no final metadata for Preview. Direct test output: `PASS: causal LEGACY calibration contracts | realBars=82 | windowDays=20 | readyBar=17 | pivots=5 | engineLedgerPivots=4 | targetBar=42`.
+- This is code-contract validation only, not market acceptance. Real 6M/12M/24M runs with the production 90-day setting, stable Root/Parent/Child lineage, and two-step context stability have NOT RUN. The research option is not yet exposed through ABI/MQL5. Root hysteresis and diagnostic selected-threshold interpretation require a separate review before acceptance.
+- No Release ZIP, DLL, ABI, or MQL5 host file was changed. Official v0.2.139 and the user's previously confirmed MT5 gate remain intact.
+- Next: run the real observed XAUUSD/M15 6M/12M/24M snapshots against a fixed endpoint with 90-day causal LEGACY calibration, retain full logs and root/child trace, and report any timeout as INCOMPLETE (never PASS). ATR/MDF remain separate.
