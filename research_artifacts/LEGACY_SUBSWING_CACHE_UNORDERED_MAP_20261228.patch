@@ -1,0 +1,45 @@
+--- a/include/ew_v17014/ew_analysis_engine.hpp
++++ b/include/ew_v17014/ew_analysis_engine.hpp
+@@ -388,6 +388,25 @@
+     const CEWWaveStructureRegistry& WaveRegistry() const noexcept { return waveRegistry_; }
+ 
+ private:
++    using TLegacySubSwingCacheKey = std::tuple<int, int, bool, int, std::uint64_t>;
++    struct TLegacySubSwingCacheKeyHash {
++        std::size_t operator()(const TLegacySubSwingCacheKey& key) const noexcept {
++            std::size_t seed = 0;
++            const auto combine = [&seed](const std::size_t value) {
++                seed ^= value + static_cast<std::size_t>(0x9e3779b9U) +
++                    (seed << 6U) + (seed >> 2U);
++            };
++            combine(std::hash<int>{}(std::get<0>(key)));
++            combine(std::hash<int>{}(std::get<1>(key)));
++            combine(std::hash<bool>{}(std::get<2>(key)));
++            combine(std::hash<int>{}(std::get<3>(key)));
++            combine(std::hash<std::uint64_t>{}(std::get<4>(key)));
++            return seed;
++        }
++    };
++    using TLegacySubSwingCache = std::unordered_map<
++        TLegacySubSwingCacheKey, std::vector<SEWSwing>, TLegacySubSwingCacheKeyHash>;
++
+     struct SResolveValue {
+@@ -528,7 +547,7 @@
+         CEWRangeExtremaIndex rangeExtremaIndex;
+         std::map<std::pair<int, int>, std::vector<SEWSwing>> atrSubSwingCache;
+         std::map<std::tuple<int, int, int>, std::vector<SEWSwing>> mdfSubSwingCache;
+-        std::map<std::tuple<int, int, bool, int, std::uint64_t>, std::vector<SEWSwing>> legacySubSwingCache;
++        TLegacySubSwingCache legacySubSwingCache;
+         std::map<std::pair<int, int>, int> pivotIntervalFingerprints;
+         std::uint64_t pivotIntervalFingerprintRevision = std::numeric_limits<std::uint64_t>::max();
+         std::array<CEWMultiDegreeFractalDetector, EW_MAX_DEGREES> fractalDetectors;
+@@ -586,8 +605,7 @@
+     // and sensitivity. The cached vector may hold the latest ledger-merged
+     // form; its revision is tracked separately so repeated identical requests
+     // can reuse that exact form only while the Pivot Ledger remains unchanged.
+-    using TLegacySubSwingCacheKey = std::tuple<int, int, bool, int, std::uint64_t>;
+-    std::map<TLegacySubSwingCacheKey, std::vector<SEWSwing>> legacySubSwingCache_;
++    TLegacySubSwingCache legacySubSwingCache_;
+     std::map<TLegacySubSwingCacheKey, std::uint64_t> legacySubSwingMergeRevision_;
+     // MDF child swing construction is a pure function of (degree, from, to)
+     // within one immutable Analyze() snapshot and config; cache only raw swings.
