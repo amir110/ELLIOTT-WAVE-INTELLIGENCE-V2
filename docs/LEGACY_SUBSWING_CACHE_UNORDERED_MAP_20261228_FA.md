@@ -29,3 +29,11 @@ Profile صحیح 24M پس از Resolver sparse index نشان داد `std::map<t
 
 ## 24M
 The matching canonical 24M replay is underway at the time this report is prepared; no result is inferred until the process exits and emits the final status.
+
+
+## Replay نهایی 24M
+- همان CSV canonical مشاهده‌شده، 52,982 ردیف و SHA-256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` با Probe binary SHA-256=`a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a` اجرا شد.
+- Duration=900.023s؛ Exit=124؛ سقف بیرونی 900 ثانیه. هیچ SNAPSHOT/ENGINE_SUMMARY/PROBE_COMPLETE صادر نشد.
+- Raw log=99 bytes/1 line؛ SHA-256=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`.
+- وضعیت `INCOMPLETE_TIMEOUT` است؛ این اجرا نه رد ساختار است و نه Root/Count acceptance. تبدیل map به unordered_map با وجود حفظ کامل خروجی 12M، گیت مقیاس 24M را باز نکرد.
+- اجرای عین همین Binary تکرار نشود. قبل از انتخاب اصلاح بعدی باید Profile تازه روی همین نسخه گرفته شود.
