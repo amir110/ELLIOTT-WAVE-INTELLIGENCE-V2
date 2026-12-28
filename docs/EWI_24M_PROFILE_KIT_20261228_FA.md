@@ -44,3 +44,27 @@
 - علت خطای اجرای اولیهٔ کاربر شناسایی شد: default WSL برابر `docker-desktop` بود، درحالی‌که Ubuntu 24.04 Bash سالم داشت. نسخهٔ قبلی Runner برای `wslpath` و Bash، distro را مشخص نمی‌کرد. این نقص در نسخهٔ حاضر اصلاح شده است؛ هنوز اجرای مجدد end-to-end کاربر انجام نشده است.
 
 **Status:** Profile kit prepared and local helper tests PASS. WSL distro-selection fix prepared and ZIP integrity PASS. HF end-to-end run and current optimized-chain build remain NOT RUN until the user runs the kit.
+
+## اصلاح Runner پس از گزارش اجرای Full محلی — ۲۸ دسامبر ۲۰۲۶
+
+اجرای اولیهٔ `Run-24M-Full.ps1` پس از Patchهای 03 تا 05 و هنگام کنترل Patch 06 متوقف شد. علت، استفادهٔ یکسان از `sha256sum` برای دو نوع شناسه بود: SHA-256 خام 64رقمی در Patchهای 01 تا 05 و Git Blob SHA-1 چهل‌رقمی در Patchهای 06 تا 10.
+
+اصلاح بسته:
+- افزودن `lib/hash_utils.sh` برای تشخیص دقیق قالب و محاسبهٔ Git Blob SHA-1 با Header استاندارد `blob <size>\0`.
+- استفاده از همین کنترل هم پیش از اعمال Patch و هم برای اعتبارسنجی فایل‌های Patch موجود در Cache.
+- افزودن `tests/test_hash_utils.sh` برای SHA-256، Git Blob SHA-1 و رد Hash نامعتبر/قالب نامعتبر.
+- حفظ کنترل `patch --dry-run` پیش از اعمال هر Patch؛ هیچ محدودیت Count، Anchor، Candidate یا Sub-test اضافه نشده و هیچ کنترل Hash حذف نشده است.
+
+هر پنج شناسهٔ Git Blob برای Patchهای 06 تا 10 در Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` با مقدار برگشتی GitHub API برابرند. اندازهٔ Patch 06 برابر 9,437 بایت است و با دانلود گزارش‌شده در اجرای کاربر مطابقت دارد.
+
+نتایج آزمون بسته‌بندی:
+- Bash syntax و Hash helper tests: PASS.
+- Base v0.2.139 archive hash: PASS.
+- Hash و اعمال واقعی Patchهای داخلی 01 تا 05 روی نسخهٔ پاک Base: PASS.
+- GitHub metadata verification برای شناسه‌های Patchهای 06 تا 10: PASS.
+- اعمال کامل 10 Patch و Build/اجرای Full 24M در محیط بسته‌بندی اجرا نشد؛ DNS خروجی در دسترس نبود. وضعیت End-to-end همچنان نیازمند اجرای محلی Kit اصلاح‌شده است.
+
+بستهٔ اصلاح‌شدهٔ Library در مسیر `/EWI_24M_PROFILE_KIT_REBUILT.zip` ذخیره شده است. SHA-256 آن:
+`9ff788865162792783ad0ab7b052ac441ca5771f9b13e7720e2712776db3314c`.
+
+این اصلاح صرفاً ابزار پژوهشی محلی را تغییر می‌دهد؛ Release رسمی v0.2.139 / ABI 0x00020009 و سورس تولیدی دست‌نخورده باقی مانده‌اند.
