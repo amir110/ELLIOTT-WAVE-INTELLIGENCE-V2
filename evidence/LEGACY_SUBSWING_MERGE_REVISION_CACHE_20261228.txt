@@ -1,0 +1,12 @@
+Patch SHA-256: 0fe0962cf23a96a379aab703f799875ec050a481c96631e5778355f635463b6a
+New Probe SHA-256: d0d9b137a31b29713791fbfc77b63d4917db7dbc7c1918f35b2dcb8a7d12856a
+Full build log SHA-256: ccba9486d6d08d90382c02cf1563ac2e7566ccd31f244c346ef239d7691e81fd
+CTest log SHA-256: 9d59f7326c263c74b60c2b62bb42106b19f80024d65a6245aa5e219afb3d608d
+Foundation log SHA-256: a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a
+12M raw log SHA-256: 6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c (byte-identical to prior confirm)
+12M Engine SHA-256: fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b (1,975 lines)
+12M duration: 504.150s, Exit=0, PROBE_COMPLETE, incomplete=0
+24M raw log SHA-256: 1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0 (99 bytes, 1 line, Exit=124 at 900.021s)
+24M profile before/after MergeSwingLedger calls: 1,838,142 -> 36,580 (~98.01% reduction); new MergeSwingLedger self share 0.39%.
+24M profile gmon SHA-256: 6e2dedde6ffe7095cdd9eee7aa4bb5222714978be790c133b4f491db13eefc32
+24M profile gprof SHA-256: 2cb8da33866c6267cc6668ae30faa9ae60d5ce4176b70c2d1470bcac32b75ce9
