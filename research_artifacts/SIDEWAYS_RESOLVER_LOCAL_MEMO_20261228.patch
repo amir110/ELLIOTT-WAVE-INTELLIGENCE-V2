@@ -1,0 +1,175 @@
+--- a/include/ew_v17014/ew_analysis_engine.hpp
++++ b/include/ew_v17014/ew_analysis_engine.hpp
+@@ -393,6 +393,11 @@
+         double quality = 0.0;
+         bool foundMotiveShape = false;
+     };
++    struct SResolveRequestCacheInfo {
++        bool reusable = false;
++        bool provisional = false;
++        SResolveValue cachedValue{};
++    };
+     struct SParentValidationStats {
+         bool eligibleSearch = false;
+         int validationStarted = 0;
+@@ -622,7 +627,8 @@
+     std::vector<SEWSwing> BuildCausalTopSwings(int from, int to, double sensitivity) const;
+     SResolveValue ResolveSubRequest(const SEWSubValidationRequest& request,
+                                     int validationDepth, int fractalDegreeContext,
+-                                    SRunStats& stats);
++                                    SRunStats& stats,
++                                    SResolveRequestCacheInfo* cacheInfo = nullptr);
+     SEWSubResolveResult ResolveSubOptions(const SEWSubResolveOptions& options,
+                                           int validationDepth, int fractalDegreeContext,
+                                           SRunStats& stats, bool validationRequest);
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -1902,8 +1902,44 @@
+         };
+         std::array<std::array<STerminalSignatureBatch, 8>, 4> terminalSignatureBatches{};
+         std::array<int, 4> terminalProbeRequestsByPhase{};
++        struct SSidewaysMemoKey {
++            int from = -1;
++            int to = -1;
++            std::uint64_t ledgerRevision = 0;
++            int phase = 0;
++            int parentIndex = -1;
++
++            bool operator==(const SSidewaysMemoKey& other) const noexcept {
++                return from == other.from && to == other.to &&
++                    ledgerRevision == other.ledgerRevision && phase == other.phase &&
++                    parentIndex == other.parentIndex;
++            }
++        };
++        struct SSidewaysMemoKeyHash {
++            std::size_t operator()(const SSidewaysMemoKey& key) const noexcept {
++                std::uint64_t mixed = static_cast<std::uint32_t>(key.from);
++                mixed ^= static_cast<std::uint64_t>(static_cast<std::uint32_t>(key.to)) << 32U;
++                mixed ^= key.ledgerRevision + 0x9e3779b97f4a7c15ULL +
++                    (mixed << 6U) + (mixed >> 2U);
++                mixed ^= static_cast<std::uint64_t>(static_cast<std::uint32_t>(key.phase)) *
++                    0xbf58476d1ce4e5b9ULL;
++                mixed ^= static_cast<std::uint64_t>(static_cast<std::uint32_t>(key.parentIndex)) *
++                    0x94d049bb133111ebULL;
++                mixed = (mixed ^ (mixed >> 30U)) * 0xbf58476d1ce4e5b9ULL;
++                mixed = (mixed ^ (mixed >> 27U)) * 0x94d049bb133111ebULL;
++                mixed ^= mixed >> 31U;
++                return static_cast<std::size_t>(mixed);
++            }
++        };
++        // Search-local memo only mirrors stable entries already admitted to the
++        // authoritative resolver cache. Provisional/budget-dependent results
++        // are deliberately excluded because retry epochs can clear that cache.
++        // The memo is unbounded like the existing request search; it is not a
++        // candidate or sub-test limit.
++        std::unordered_map<SSidewaysMemoKey, SResolveValue, SSidewaysMemoKeyHash> sidewaysMemo;
++        sidewaysMemo.reserve(4096U);
+         EWSidewaysResolver sideways = [this, &swings, request, validationDepth,
+-                                         fractalDegreeContext, &stats,
++                                         fractalDegreeContext, &stats, &sidewaysMemo,
+                                          &terminalSignatureBatches,
+                                          &terminalProbeRequestsByPhase]
+             (const int from, const int to, const bool allowTriangle) {
+@@ -1997,8 +2033,37 @@
+                     return probe;
+                 }
+ 
+-                const auto value = ResolveSubRequest(sidewaysRequest, validationDepth,
+-                                                      fractalDegreeContext, stats);
++                const int requestPhase = std::max(0, std::min(3, stats.validationPhase));
++                const int requestParentIndex = stats.activeParentIndex;
++                const SSidewaysMemoKey memoKey{
++                    from, to, pivotLedger_.Revision(), requestPhase, requestParentIndex};
++                SResolveValue value;
++                const auto memoized = sidewaysMemo.find(memoKey);
++                if (memoized != sidewaysMemo.end()) {
++                    // Match ResolveSubRequest's authoritative stable-cache-hit
++                    // side effects exactly. No validation starts, resolver
++                    // requests, parent counters, or budget counters are added.
++                    ++stats.diagnostics.validationPhaseRequests[static_cast<std::size_t>(requestPhase)];
++                    ++stats.diagnostics.validationPhaseRawRequests[static_cast<std::size_t>(requestPhase)];
++                    ++stats.diagnostics.subCacheHits;
++                    ++stats.diagnostics.validationPhaseCacheHits[static_cast<std::size_t>(requestPhase)];
++#if defined(EW_CAUSAL_PROFILE)
++                    EWProfile().RecordResolverCache(true);
++#endif
++                    value = memoized->second;
++                } else {
++                    SResolveRequestCacheInfo cacheInfo;
++                    value = ResolveSubRequest(sidewaysRequest, validationDepth,
++                                              fractalDegreeContext, stats, &cacheInfo);
++                    if (cacheInfo.reusable && !cacheInfo.provisional) {
++                        // ResolveSubOptions may add pivots while resolving the
++                        // request. Store under the post-resolution revision so
++                        // only subsequent calls in that exact ledger state hit.
++                        const SSidewaysMemoKey completedKey{
++                            from, to, pivotLedger_.Revision(), requestPhase, requestParentIndex};
++                        sidewaysMemo.emplace(completedKey, cacheInfo.cachedValue);
++                    }
++                }
+                 ++stats.diagnostics.sidewaysTriangleProbeRequests;
+                 if (terminalRequest) ++stats.diagnostics.sidewaysTriangleProbeTerminalAccepts;
+                 if (value.status == 1) ++stats.diagnostics.sidewaysTriangleProbeStatus1;
+@@ -2288,8 +2353,10 @@
+ 
+ CEWElliottAnalysisEngine::SResolveValue CEWElliottAnalysisEngine::ResolveSubRequest(
+     const SEWSubValidationRequest& request, const int validationDepth,
+-    const int fractalDegreeContext, SRunStats& stats) {
++    const int fractalDegreeContext, SRunStats& stats,
++    SResolveRequestCacheInfo* cacheInfo) {
+     EW_PROFILE_SCOPE(EWProfileZone::ResolveRequest, validationDepth, stats.validationPhase, 0U);
++    if (cacheInfo != nullptr) *cacheInfo = SResolveRequestCacheInfo{};
+     SResolveValue value;
+     SEWPatternEligibility policy;
+     if (request.rawPolicyBypass) {
+@@ -2395,6 +2462,11 @@
+         ++stats.diagnostics.subCacheHits;
+         ++stats.diagnostics.validationPhaseCacheHits[static_cast<std::size_t>(requestPhase)];
+         SResolveValue cachedValue = cached->second;
++        if (cacheInfo != nullptr) {
++            cacheInfo->reusable = true;
++            cacheInfo->provisional = false;
++            cacheInfo->cachedValue = cachedValue;
++        }
+         // MQL5 caches the raw SubResolves() outcome, then applies the REVIEW
+         // downgrade in SubResolvesByPosition() after the cache lookup. Keep
+         // that two-stage behavior so a validated REVIEW result remains cached
+@@ -2411,6 +2483,11 @@
+         ++stats.diagnostics.subCacheHits;
+         ++stats.diagnostics.subCandidateCacheHits;
+         ++stats.diagnostics.validationPhaseCacheHits[static_cast<std::size_t>(requestPhase)];
++        if (cacheInfo != nullptr) {
++            cacheInfo->reusable = false;
++            cacheInfo->provisional = true;
++            cacheInfo->cachedValue = provisionalCached->second;
++        }
+         return provisionalCached->second;
+     }
+ 
+@@ -2527,11 +2604,22 @@
+             // attempt; RunChainForAnchor/AnalyzeHierarchy clear this map before
+             // the next retry, allowing a larger budget.
+             if (stats.diagnostics.subBudgetStops == budgetStopsBeforeResolve &&
+-                (stats.cache.size() + stats.provisionalCache.size()) < 3000U &&
+-                stats.provisionalCache.emplace(insertionKey, rawResolveValue).second)
+-                ++stats.diagnostics.subCandidateCacheStores;
++                (stats.cache.size() + stats.provisionalCache.size()) < 3000U) {
++                const auto inserted = stats.provisionalCache.emplace(insertionKey, rawResolveValue);
++                if (inserted.second) ++stats.diagnostics.subCandidateCacheStores;
++                if (cacheInfo != nullptr) {
++                    cacheInfo->reusable = false;
++                    cacheInfo->provisional = true;
++                    cacheInfo->cachedValue = inserted.first->second;
++                }
++            }
+         } else if (stats.cache.size() < 3000U) {
+-            stats.cache.emplace(insertionKey, rawResolveValue);
++            const auto inserted = stats.cache.emplace(insertionKey, rawResolveValue);
++            if (cacheInfo != nullptr) {
++                cacheInfo->reusable = true;
++                cacheInfo->provisional = false;
++                cacheInfo->cachedValue = inserted.first->second;
++            }
+         }
+     }
+     return value;
