@@ -4282,3 +4282,8 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - محدودیت شفاف: در محیط فعلی دانلود کامل ده آرشیو و اعمال/Build تمام Patch chain قابل اجرای end-to-end نبود (دسترسی شبکه/DNS کانتینر در دسترس نبود). بنابراین HF download، Patch-chain Build و Sample روی دستگاه کاربر هنوز NOT RUN هستند؛ Runner در صورت Hash mismatch یا patch conflict متوقف می‌شود.
 - راهنمای کامل: `docs/EWI_24M_PROFILE_KIT_20261228_FA.md`. بستهٔ ZIP از همین گفتگو تحویل کاربر شد؛ این ZIP به‌عنوان Release رسمی پروژه معرفی نشده است.
 - اقدام بعدی: کاربر بسته را در Windows/WSL2 Ubuntu 24.04 اجرا و فقط `EWI_24M_PROFILE_RETURN.zip` را بارگذاری کند؛ سپس Hotspotهای نسخهٔ فعلی از gprof بررسی و Patch محدود بعدی انتخاب شود. فعلاً داده یا تغییر دیگری از کاربر لازم نیست.
+
+
+### اصلاح محتوای بستهٔ EWI_24M_PROFILE_KIT.zip — نسخهٔ نهایی
+- بستهٔ اولیه با Hash ثبت‌شده در ورودی قبلی شامل Runner و README بود؛ در کنترل نهایی مشخص شد ابزار سیستم `zip` که برای ساخت ZIP برگشتی لازم است باید در preflight و دستور نصب Ubuntu نیز صریحاً لحاظ شود.
+- نسخهٔ نهایی با این اصلاح ساخته و دوباره با `unzip -t` اعتبارسنجی شد؛ SHA-256 نهایی بسته: `0262459b8a89a1b1e44ea7bab59e4b1be77e1b09624f183f22a642dbf5293e83`. این Hash جایگزین Hash بستهٔ اولیه برای تحویل است.
