@@ -7,3 +7,8 @@ Patch dry-run SHA-256=generated from the local patch file; the clean apply check
 12M raw log SHA-256=6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c; 735,824 bytes / 1,978 lines; byte-identical to prior revision-aware merge-cache 12M reference.
 12M Engine SHA-256=fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b; 1,975 lines.
 24M input canonical SHA-256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff; 52,982 observed bars; replay was still running when this record was written.
+
+24M replay: duration=900.164s; Exit=124; external timeout; status=INCOMPLETE_TIMEOUT.
+24M raw log=99 bytes / 1 line; SHA-256=1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0.
+Probe binary SHA-256=8e8f13560b7639f86e859b4f9d1e24c351035f13f866ad6fcab4430b7c8bd8f0; RSS observed near end about 140,416 KB; CPU about 99.8%.
+No SNAPSHOT, ENGINE_SUMMARY, or PROBE_COMPLETE. Not structural rejection.
