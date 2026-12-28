@@ -4199,3 +4199,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Runner قبلی raw log hash را مقایسه می‌کرد و به‌علت مسیر preset false fail می‌شد. Runner جدید 1,975 Engine line hash و canonical input SHA را می‌سنجد.
 - High-first paired acceptance دو جفت و speedup میانگین 4.577% دارد. Sideways Memo از زنجیرهٔ 24M حذف است.
 - 24M High-first هنوز اجرا نشده است؛ گام بعدی آن با LEGACY/90D/Parent-scoped Child و تمام caps صفر است؛ سپس بررسی Root/Count و Context stability. Release رسمی v0.2.139/ABI 0x00020009 بدون تغییر باقی می‌ماند.
+
+
+## 2026-12-28 — High-first 24M replay: INCOMPLETE_TIMEOUT
+
+- پیش از اجرا، Gate دوازده‌ماهه با فیلتر Engine شامل `SNAPSHOT|WAVE|PIVOT_CALIBRATION_SUMMARY|PIVOT_CALIBRATION|ENGINE_SUMMARY|PROBE_COMPLETE` دوباره کنترل شد: 1,975 خط و SHA-256=`fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b`؛ ورودی canonical 24M نیز با SHA-256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` برابر بود. Gate=PASS.
+- اجرای واقعی 24M با High-first، زنجیرهٔ شش Patch پذیرفته‌شده، بدون Sideways Memo، LEGACY، Calibration=90D، Parent-scoped Child، minSwingBars=2.5 و تمام Anchor/Candidate/Sub-test caps صفر آغاز شد. ورودی 52,982 کندل M15؛ Snapshot=`2026-05-18T00:00:00Z`.
+- مدت اجرا=900.017s؛ Exit=124؛ Runner سقف 900 ثانیه را اعمال کرد. CPU طی اجرا تقریباً 99.9% بود و RSS مشاهده‌شده در انتها حدود 126 MB بود.
+- هیچ `SNAPSHOT`، `PIVOT_CALIBRATION_SUMMARY`، `ENGINE_SUMMARY` یا `PROBE_COMPLETE` تولید نشد. لاگ فقط پیام آغاز Market-structure-only را دارد؛ SHA-256 لاگ=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`، 99 بایت، 1 خط.
+- وضعیت نتیجه `INCOMPLETE_TIMEOUT` است؛ این اجرا هیچ شاهدی برای رد ساختار یا تغییر Count تولید نمی‌کند. هیچ Root/Count یا Market acceptance از آن استنتاج نمی‌شود.
+- تصمیم: اجرای 24M با همین Binary/تنظیمات عیناً تکرار نشود. گام بعدی، Profiling تازه روی Binary فعلی High-first برای شناسایی هزینهٔ غالب پس از Pivot Lookup Cache/Sparse RMQ است؛ سپس فقط یک بهینه‌سازی مشخص با CTest و اثبات exact-output روی 12M اعمال و بعد 24M دوباره اجرا شود. هیچ cap یا کاهش دامنهٔ Degree مجاز نیست.
+- گزارش و لاگ خام در `evidence/WITHIN_LIMITS_HIGH_FIRST_24M_TIMEOUT_20261228.txt` و `evidence/WITHIN_LIMITS_HIGH_FIRST_24M_TIMEOUT_20261228.log` نگهداری می‌شوند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر است.
