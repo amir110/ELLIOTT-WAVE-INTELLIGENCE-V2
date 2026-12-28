@@ -4268,3 +4268,17 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Raw log=99 bytes/1 line؛ SHA=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`. Status=`INCOMPLETE_TIMEOUT`، نه رد ساختار.
 - Unordered map، exact-output 12M را حفظ کرده است اما به‌تنهایی زمان 24M را زیر 900s نیاورده. اجرای همین Binary تکرار نشود.
 - گام بعد: Profile تازه روی همین Binary و تعیین hotspotهای فعلی؛ سپس تصمیم مبتنی بر داده، نه افزودن بهینه‌سازی حدسی. Patch research-only می‌ماند؛ Release v0.2.139 دست‌نخورده است.
+
+
+## 2026-12-28 — تهیهٔ بستهٔ اجرایی پروفایل 24M برای اجرای محلی کاربر
+
+- ابتدا Worklog جاری و شواهد آخرین زنجیرهٔ پروفایل از main بازخوانی شدند. آخرین وضعیت پذیرفته‌شده پیش از این اقدام: unordered Child cache خروجی 12M را حفظ کرده اما Replay کامل 24M آن `INCOMPLETE_TIMEOUT` بوده است؛ گام درست بعدی Profile تازه از همین زنجیره است، نه تکرار همان Replay کامل.
+- بستهٔ قابل‌اجرای `EWI_24M_PROFILE_KIT.zip` ساخته شد؛ SHA-256=`9ee86b7e6b1deaf3461505d1c08d2959c4a5a73e760a91680d9b89ac838fdd27`، اندازه حدود 959KB. شامل ZIP منبع رسمی v0.2.139، Runner پاورشل/WSL، helperهای بازسازی 24M و hook تشخیصی SIGUSR1 است. ZIP محلی با `unzip -t` اعتبارسنجی شد.
+- Runner دادهٔ واقعی را از GitHub Release `hf-xauusd-ticks-2021-2026-v1` دریافت می‌کند: ده ZIP shard با اندازه/SHA256/CRC کنترل‌شده؛ 174 Parquet و 286,823,542 Tick از HF dataset `CarlosSilva1/xauusd-ticks`، revision `d14fc64dc3b0452732e60662d94b500a6bb3d534`، CC-BY-4.0.
+- مسیر داده مستقیم Tick replay نیست: Parquet خام با Converter رسمی v0.2.139 به OHLC مشاهده‌شدهٔ M15 تبدیل می‌شود؛ سپس 5Y M15 باید SHA256=`6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086` داشته باشد و Slice دقیق 24M با 52,982 ردیف و SHA256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` بازسازی شود. هیچ synthetic bar/interpolation/resampling/gap-fill مجاز نیست.
+- Runner Patch chain را از Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` می‌گیرد و Git blob ID هر Patch را پیش از dry-run/apply می‌سنجد؛ Sideways Memo عمداً خارج است. Base ZIP رسمی v0.2.139/ABI `0x00020009` تغییر نمی‌کند.
+- Profile به‌صورت Sample پیش‌فرض 75s (قابل تنظیم 30–300s) روی Snapshot نهایی 24M، LEGACY/90D/Parent-scoped Child، minSwingBars=2.5، caps صفر، market-structure-only اجرا می‌شود؛ SIGUSR1 باعث خروج کنترل‌شده برای نوشتن gmon و ساخت gprof می‌شود. این Sample، Replay کامل و Root/Count acceptance نیست.
+- اعتبارسنجی helperها: Bash syntax PASS؛ Python py_compile PASS؛ بازسازی محلی Slice از M15 پنج‌سالهٔ واقعی Evidence با 52,982 ردیف و Hash canonical PASS؛ smoke Build با GCC 14.2 و تست SIGUSR1: exit=75، gmon.out و gprof report تولید شدند.
+- محدودیت شفاف: در محیط فعلی دانلود کامل ده آرشیو و اعمال/Build تمام Patch chain قابل اجرای end-to-end نبود (دسترسی شبکه/DNS کانتینر در دسترس نبود). بنابراین HF download، Patch-chain Build و Sample روی دستگاه کاربر هنوز NOT RUN هستند؛ Runner در صورت Hash mismatch یا patch conflict متوقف می‌شود.
+- راهنمای کامل: `docs/EWI_24M_PROFILE_KIT_20261228_FA.md`. بستهٔ ZIP از همین گفتگو تحویل کاربر شد؛ این ZIP به‌عنوان Release رسمی پروژه معرفی نشده است.
+- اقدام بعدی: کاربر بسته را در Windows/WSL2 Ubuntu 24.04 اجرا و فقط `EWI_24M_PROFILE_RETURN.zip` را بارگذاری کند؛ سپس Hotspotهای نسخهٔ فعلی از gprof بررسی و Patch محدود بعدی انتخاب شود. فعلاً داده یا تغییر دیگری از کاربر لازم نیست.
