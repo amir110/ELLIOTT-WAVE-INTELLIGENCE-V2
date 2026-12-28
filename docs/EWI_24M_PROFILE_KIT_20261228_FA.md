@@ -99,3 +99,32 @@ SHA-256:
 فایل در مسیر Library `/EWI_24M_PROFILE_KIT_REBUILT.zip` به Version 3 جایگزین شده و با Materialize مجدد، یکسانی بایت‌به‌بایت و SHA آن تأیید شده است. Sidecar checksum در `/EWI_24M_PROFILE_KIT_REBUILT.zip.sha256` قرار دارد.
 
 در اجرای بعدی فقط Kit جایگزین شود و Full 24M اجرا گردد. WSL work cache شامل downloads، parquet، data و Patchهای اصلی حفظ می‌شود. Profile دقیقاً 120ثانیه‌ای اجرای جداگانه است. Release رسمی v0.2.139 / ABI 0x00020009 تغییری نکرده است.
+
+
+## رفع خطای PROBE_CONFIG_PATCH_MISMATCH — ۲۸ دسامبر ۲۰۲۶
+
+اجرای سوم Full کاربر در `2026-12-28T17:45:44Z` هر 10 Patch را با موفقیت hash-verify و apply کرد؛ سپس Runner با `PROBE_CONFIG_PATCH_MISMATCH` متوقف شد. علت این بود که Patch 01 مقداردهی Config را از literal قدیمی `config.minSwingBars = 0.0;` به گزینه‌های `Options` و CLI منتقل کرده بود، ولی Runner همچنان رشتهٔ قدیمی را جست‌وجو می‌کرد.
+
+اصلاح نهایی:
+- حذف کامل بلوک source-text rewrite برای تنظیمات causal.
+- افزودن آرگومان‌های صریح `--causal-legacy-calibration-days 90` و `--min-swing-bars 2.5` به آرایهٔ `COMMON` که هم در Full و هم Profile استفاده می‌شود.
+- حفظ Hook پروفایل SIGUSR1 با نصب idempotent از طریق include و main anchor.
+- افزودن `tests/test_runner_config.py` با 8 assertion برای مطابقت پارامترهای CLI و source نهایی.
+
+آزمون‌ها:
+- Context repair: 9/9 PASS.
+- Hash helper: PASS.
+- Runner config contract: 8/8 PASS.
+- Bash syntax و Python py_compile: PASS.
+- روی extraction تمیز v0.2.139 با Patchهای 01 تا 05، CMake Release Build=100%، CTest=6/6 PASS و ساخت هدف `ew_target_coverage_probe`=PASS.
+- parser با آرگومان‌های جدید تا مرحلهٔ Load فایل رسیده و برای مسیر عمداً ناموجود Exit=3 / `LOAD_FAIL` داده است؛ این فقط تست parser است و تحلیل بازار نیست.
+- Build ترکیبی تمام 10 Patch در محیط بسته‌بندی انجام نشده است؛ DNS خروجی موجود نبود. Log اجرای کاربر اعمال هر 10 Patch را تأیید می‌کند، اما خروجی Build/CTest نهایی هنوز لازم است.
+
+Kit جدید با همان نام و مسیر Library قبلی جایگزین شده است:
+`EWI_24M_PROFILE_KIT_REBUILT.zip`
+SHA-256:
+`e2740664e40a08e138749f58e120a39b050058c157d2af5d4d38844bc3184209`
+
+فایل دارای 13 عضو در ریشهٔ ZIP است؛ ZIP integrity و Manifest داخلی PASS هستند. فایل از Library دوباره Materialize شده و بایت‌به‌بایت با ZIP تحویلی و sidecar checksum یکسان است.
+
+اجرای بعدی باید Full باشد؛ Profile دقیقاً 120ثانیه‌ای جدا می‌ماند. گیت‌های پذیرش Full: Release Build، CTest، `SNAPSHOT`، `ENGINE_SUMMARY` و `PROBE_COMPLETE`. تا ثبت همهٔ آن‌ها، Full نتیجهٔ تأییدشده نیست.
