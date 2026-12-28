@@ -131,3 +131,26 @@ Threshold از 1Y تا 4Y بیش از ۲٫۲۸ برابر شده است، درح
 ## ۷. نتیجه و محدودیت ادعا
 
 علت حساسیت پنجره در سطح Swing threshold شناسایی شده و اصلاح Calibration علّی در شاخهٔ پژوهشی تا Child و تمام Degreeهای LEGACY پیاده‌سازی شده است. اما 6M/12M نشان می‌دهند تکمیل محاسبات به‌تنهایی Root/Count را نمی‌پذیرد؛ 12M هنوز هفت Leg unresolved دارد، 24M Timeout شده و Sideways Memo replay هنوز تأیید نشده است. بنابراین **مسئلهٔ Window/Root/Count هنوز حل‌شده اعلام نمی‌شود**. Release رسمی v0.2.139 / ABI 0x00020009 همچنان دست‌نخورده است.
+
+
+
+## پیگیری اجرایی ۲۸ دسامبر ۲۰۲۶ — نتیجهٔ نهایی Replay دوازده‌ماهه
+
+پس از بازیابی Source و زنجیرهٔ دقیق Patchها از GitHub، دو Build مستقل از یک Base ساخته شد: زنجیرهٔ شش-Patchی بدون Sideways Memo و همان زنجیره با Patch هفتم Memo. هر دو Build و CTest برابر ۶/۶ PASS شدند؛ Foundation test نیز PASS شد.
+
+داده، Snapshot و تنظیمات کاملاً مشترک بودند: 29,429 کندل M15، SHA ورودی 2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c، Snapshot=2026-05-18T00:00:00Z، روش LEGACY، Calibration=90D، Parent-scoped Child، minSwingBars=2.5 و تمام Anchor/Candidate/Sub-test caps صفر.
+
+**نتیجهٔ محاسباتی هر دو اجرا کامل بود:** PROBE_COMPLETE، Search و Validation کامل، incomplete=0 و Budget Stop=0. هر دو دقیقاً 1,955 Pivot، 217 Wave، 19 Validated، 198 Provisional و یک Wave در حال تشکیل داشتند. Root منتخب 17 Leg کامل، 10 Validated و 7 unresolved داشت؛ بنابراین Root/Count همچنان پذیرفته نیست.
+
+**مقایسهٔ خروجی PASS شد:** دو فایل لاگ، هرکدام 735,774 بایت و 1,978 خط، با cmp دقیقاً یکسان بودند. SHA-256 هر دو برابر 7a42d176aa6ab9b596e3f570e9faf97839f046a91db3de1669b1157874b24289 است؛ SHA خطوط Engine=fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b.
+
+**اما بهبود Performance تأیید نشد:** اجرای Memo برابر 481.677 ثانیه و baseline برابر 467.441 ثانیه بود؛ در همین جفت Memo حدود 3.05% کندتر شد. چون فقط یک جفت اجرا داریم، این را regression قطعی آماری نمی‌نامیم؛ نتیجهٔ معتبر این است که سود عملکردی Demonstrated نیست. پس Memo برای اجرای 24M یا ادغام Production پذیرفته نمی‌شود و فقط به‌عنوان Patch پژوهشی/سابقه در main حفظ خواهد شد.
+
+یک اختلاف با گزارش تاریخی قبلی نیز ثبت شود: گزارش پیشین Hash نرمال‌شدهٔ c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e و 1,979 Engine lines را ذکر کرده، اما لاگ کامل آن اجرا پس از reset قابل بازیابی نبود. دو اجرای تازه هر دو 1,975 Engine lines دارند و به‌طور مستقیم با یکدیگر byte-identical هستند. Hash تاریخی بدون شواهد کامل قبلی جایگزین یا به‌زور با نتیجهٔ جدید برابر فرض نمی‌شود.
+
+### تصمیم
+- Sideways Memo: Build/Test PASS و exact-output PASS؛ Performance improvement NOT DEMONSTRATED؛ برای 24M و Production فعلاً رد/غیرقابل‌قبول از منظر Performance.
+- گام بعد: Profiling تازه روی baseline شش-Patchی بدون Memo؛ تشخیص گلوگاه غالب پس از Pivot Lookup Cache و Sparse RMQ؛ بعد از بهینه‌سازی معنادار با exact-output، اجرای 24M.
+- نتیجهٔ این Probe ساختاری است؛ TradeAdvisor خاموش بوده و Root هنوز هفت Leg unresolved دارد. هیچ مجوز Trade یا پذیرش Window/Count از این اجرا صادر نشده است.
+
+جزئیات قابل‌ماشین‌خوانی در evidence/SIDEWAYS_MEMO_12M_PAIRED_REPLAY_20261228.json و Worklog شاخهٔ اصلی main ثبت شده است.

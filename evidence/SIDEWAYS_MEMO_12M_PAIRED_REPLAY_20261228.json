@@ -1,0 +1,139 @@
+{
+  "record": "SIDEWAYS_MEMO_12M_PAIRED_REPLAY_20261228",
+  "date_utc": "2026-12-28",
+  "repository": "amir110/ELLIOTT-WAVE-INTELLIGENCE-V2",
+  "canonical_worklog_branch": "main",
+  "official_release": {
+    "version": "v0.2.139",
+    "abi": "0x00020009",
+    "zip_sha256": "bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2"
+  },
+  "input": {
+    "file": "XAUUSD_M15_HF_12M_WARMUP_TO_2026-05-18.csv",
+    "rows": 29429,
+    "sha256": "2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c",
+    "warmup_start_utc": "2025-02-17T00:00:00Z",
+    "analysis_start_utc": "2025-05-18T00:00:00Z",
+    "snapshot_utc": "2026-05-18T00:00:00Z",
+    "dataset": "CarlosSilva1/xauusd-ticks",
+    "revision": "d14fc64dc3b0452732e60662d94b500a6bb3d534",
+    "license": "CC-BY-4.0",
+    "time_basis": "UTC_EPOCH_MILLISECONDS",
+    "synthetic_bars": 0,
+    "interpolation": 0,
+    "resampling": 0,
+    "gap_fill": 0
+  },
+  "settings": {
+    "method": "LEGACY",
+    "calibration_days": 90,
+    "child_range_policy": "PARENT_SCOPED_TRAILING_90D",
+    "min_swing_bars": 2.5,
+    "preset": "MT5_XAUUSD_EXHAUSTIVE_CHART_PROFILE_v0.2.134.set",
+    "final_only": true,
+    "market_structure_only": true,
+    "max_sub_tests": 0,
+    "max_anchors": 0,
+    "max_candidates_per_leg": 0,
+    "symbol": "XAUUSD_HF_PUBLIC",
+    "timeframe": "M15",
+    "point": 0.001,
+    "digits": 3
+  },
+  "patch_sequence": {
+    "memo_build": [
+      "CAUSAL_LEGACY_CHILD_20261227.patch.gz",
+      "CAUSAL_LEGACY_CHILD_CACHE_20261227.patch",
+      "CAUSAL_LEGACY_PROFILE_OPTIMIZATIONS_20261227.patch.gz.base64",
+      "CAUSAL_LEGACY_TRIANGLE_FASTPATH_V_UNCHECKED_20261227.patch.gz.base64",
+      "CAUSAL_LEGACY_SPARSE_RMQ_20261227.patch.gz.base64",
+      "PIVOT_LOOKUP_CACHE_20261227.patch",
+      "SIDEWAYS_RESOLVER_LOCAL_MEMO_20261228.patch"
+    ],
+    "baseline_build": "same source and patches 1-6; patch 7 reversed; no other source changes",
+    "all_patch_dry_runs": "PASS",
+    "all_patch_applications": "PASS"
+  },
+  "build_and_tests": {
+    "memo_build": "Release Build PASS; ew_target_coverage_probe built; Foundation built",
+    "memo_ctest": "6/6 PASS",
+    "memo_foundation": "PASS",
+    "baseline_configure": "PASS",
+    "baseline_full_build": "PASS",
+    "baseline_ctest": "6/6 PASS",
+    "baseline_foundation": "PASS",
+    "compiler": "GCC 14.2",
+    "cmake": "3.31.6"
+  },
+  "runs": [
+    {
+      "kind": "with_sideways_memo",
+      "exit_code": 0,
+      "status": "PROBE_COMPLETE",
+      "success": 1,
+      "search_complete": 1,
+      "validation_complete": 1,
+      "incomplete": 0,
+      "budget_stops": 0,
+      "wall_seconds": 481.677,
+      "raw_log": "sideways_memo_12m_probe.log",
+      "raw_log_size_bytes": 735774,
+      "raw_log_lines": 1978
+    },
+    {
+      "kind": "baseline_without_sideways_memo",
+      "exit_code": 0,
+      "status": "PROBE_COMPLETE",
+      "success": 1,
+      "search_complete": 1,
+      "validation_complete": 1,
+      "incomplete": 0,
+      "budget_stops": 0,
+      "wall_seconds": 467.441,
+      "raw_log": "pivot_cache_baseline_12m_probe.log",
+      "raw_log_size_bytes": 735774,
+      "raw_log_lines": 1978
+    }
+  ],
+  "output_comparison": {
+    "byte_identical": true,
+    "raw_log_sha256_both": "7a42d176aa6ab9b596e3f570e9faf97839f046a91db3de1669b1157874b24289",
+    "engine_lines": 1975,
+    "engine_payload_sha256": "fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b",
+    "historical_expected_normalized_sha256": "c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e",
+    "historical_expected_lines": 1979,
+    "historical_full_log_unavailable_after_environment_reset": true,
+    "historical_hash_reproduced": false,
+    "note": "The new pair is compared directly to a freshly rebuilt clean no-Memo baseline. Both new logs are raw-byte-identical. The old 1979-line historical hash is retained as historical data and is not claimed to match."
+  },
+  "snapshot_result": {
+    "pivots": 1955,
+    "waves": 217,
+    "completed": 216,
+    "validated": 19,
+    "provisional": 198,
+    "in_progress": 1,
+    "selected_root_completed_legs": 17,
+    "selected_root_validated_legs": 10,
+    "selected_root_unresolved_legs": 7,
+    "root_verification_status": "ATTEMPT_RESULT_NOT_SELECTED",
+    "unresolved_legs": [
+      "G2:A",
+      "G2:C",
+      "G2:E",
+      "G4:A",
+      "G4:B",
+      "G4:C",
+      "G5:W1"
+    ],
+    "targets": 0,
+    "trade_advisor": "SUPPRESSED_ANALYSIS_ONLY"
+  },
+  "performance": {
+    "memo_minus_baseline_seconds": 14.236,
+    "memo_slowdown_percent": 3.045,
+    "measurement_pairs": 1,
+    "acceptance": "EXACT_OUTPUT_PASS; PERFORMANCE_GAIN_NOT_DEMONSTRATED; NOT_ACCEPTED_FOR_24M"
+  },
+  "next_action": "Fresh short profiling on the six-patch baseline without Sideways Memo. Do not retry 24M unchanged."
+}
