@@ -8,10 +8,10 @@
 - **Sideways Memo:** exact-output PASS، اما Performance gain نشان نداد؛ برای 24M و Production پذیرفته نیست.
 - **High-first WithinLimits:** تغییر تک‌فایلی و معادل منطقی شرط قبل. دو جفت 12M با ترتیب معکوس، چهار Engine payload برابر؛ میانگین baseline=469.032s و High-first=447.564s، speedup=4.577%. GCC 14.2/CMake 3.31.6 Release build=39/39؛ CTest=6/6 PASS؛ Foundation PASS. فقط برای پژوهش 24M پذیرفته شده، نه Production.
 - **12M تأییدی:** اجرای پاک در 523.674s، Exit=0، PROBE_COMPLETE، Search/Validation کامل، incomplete=0؛ Engine payload با SHA fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b برابر چهار اجرای paired است. Hash خام به‌دلیل مسیر preset متفاوت است؛ Gate بر Engine payload است.
-- **24M:** CSV واقعی 52,982 کندلی با SHA 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ 579 gaps بیش از 45 دقیقه؛ max gap=263,700s؛ synthetic/resampling/interpolation/gapfill صفر. اجرای High-first 24M هنوز انجام نشده است.
-- **اولویت بعدی:** اجرای 24M با شش Patch پژوهشی پذیرفته‌شده + High-first، بدون Sideways Memo، LEGACY/90D/Parent-scoped Child، همهٔ caps صفر؛ بررسی PROBE_COMPLETE و Search/Validation سپس Root/Count و دو Context transition. هیچ محدودیت پنهان یا تضعیف قانون Elliott مجاز نیست.
+- **24M:** CSV واقعی 52,982 کندلی با SHA 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ 579 gaps بیش از 45 دقیقه؛ max gap=263,700s؛ synthetic/resampling/interpolation/gapfill صفر. اجرای High-first 24M در 900.017s با Exit=124 و بدون Snapshot/PROBE_COMPLETE متوقف شد؛ وضعیت INCOMPLETE_TIMEOUT است. Profile تازهٔ 24M انجام شد و hotspotهای اصلی شامل ImpulseFromW1، Resolve، MergeSwingLedger، FindFiveLeg، BuildSubSwings و LegsConsistent هستند.
+- **اولویت بعدی:** بررسی دقیق cache-hit copy و MergeSwingLedger تکراری، به‌همراه EWFib_Pick/Dev و hot paths جست‌وجو، بر اساس Profile تازهٔ 24M؛ یک بهینه‌سازی محدود با CTest و exact-output روی 12M، سپس تکرار 24M. هیچ cap یا کاهش دامنهٔ Degree مجاز نیست.
 - **گیت‌های بعد از 24M:** Root/Count lineage و ثبات Context؛ سپس Target/Projection/Trade Geometry شامل RR، احتمال رسیدن به اهداف و Stop ساختاری انتهای C؛ بعد پوشش قدیمی‌تر و MDF/ATR. هیچ provisional/unconfirmed trade مجاز نیست؛ SMC در شمارش Elliott وارد نمی‌شود.
-- **ثبت:** گزارش، Patch، Build/Test evidence، Manifest، 12M confirmation metadata، اسکریپت بازسازی، metadata ورودی و Runner با Gate نرمال‌شده در main نگهداری می‌شوند.
+- **ثبت:** گزارش، Patch، Build/Test evidence، Manifest، 12M confirmation metadata، اسکریپت بازسازی، metadata ورودی، Runner، گزارش Timeout و گزارش Profile در main نگهداری می‌شوند.
 
 > Release رسمی همچنان v0.2.139 / ABI 0x00020009 است؛ Patch پژوهشی هنوز Production نشده است.
 ---
@@ -4210,3 +4210,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - وضعیت نتیجه `INCOMPLETE_TIMEOUT` است؛ این اجرا هیچ شاهدی برای رد ساختار یا تغییر Count تولید نمی‌کند. هیچ Root/Count یا Market acceptance از آن استنتاج نمی‌شود.
 - تصمیم: اجرای 24M با همین Binary/تنظیمات عیناً تکرار نشود. گام بعدی، Profiling تازه روی Binary فعلی High-first برای شناسایی هزینهٔ غالب پس از Pivot Lookup Cache/Sparse RMQ است؛ سپس فقط یک بهینه‌سازی مشخص با CTest و اثبات exact-output روی 12M اعمال و بعد 24M دوباره اجرا شود. هیچ cap یا کاهش دامنهٔ Degree مجاز نیست.
 - گزارش و لاگ خام در `evidence/WITHIN_LIMITS_HIGH_FIRST_24M_TIMEOUT_20261228.txt` و `evidence/WITHIN_LIMITS_HIGH_FIRST_24M_TIMEOUT_20261228.log` نگهداری می‌شوند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر است.
+
+
+## 2026-12-28 — Fresh High-first 24M profile and next optimization target
+
+- پس از `INCOMPLETE_TIMEOUT` اجرای High-first 24M، یک Build تشخیصی مستقل با GCC `-pg` روی همان ورودی 24M اجرا شد؛ sample wall time حدود 73.079s و خروج کنترل‌شده با SIGUSR1 بود. تغییر handler فقط در harness تشخیصی بود و فایل اصلی Probe پس از Build از نسخهٔ پشتیبان بازگردانده شد؛ هیچ تغییر Engine/Production انجام نشد.
+- Hotspotهای اصلی: `ImpulseFromW1`=8.47% (4,382,302 calls)، `Resolve`=8.29% (707,576)، `MergeSwingLedger`=7.98% (1,838,142)، `FindFiveLeg`=6.40% (1,033,613)، `BuildSubSwings`=5.79% (1,838,142)، `LegsConsistent`=5.73% (23,489,877)، `EWFib_Pick`=3.53% (102,801,631)، `Quality`=3.35% (15,122,620)، `FinishImpulse`=2.68%، `ResolveCachePivotFingerprint`=2.56%، `WithinLimits`=1.65%، `EWFib_Dev`=1.58%.
+- `BuildSubSwings` 1,838,142 بار فراخوانی شد اما `EWBuildCausalLegacySwings` فقط 7,923 بار؛ cache-hit path همچنان vector را by-value برمی‌گرداند و `MergeSwingLedger` هم تقریباً به همان تعداد فراخوانی می‌شود. این هدف بعدی برای بررسی است، نه مجوز حذف merge؛ هر skip باید با semantics revision/confirmation/calibration اثبات شود.
+- شواهد: `docs/WITHIN_LIMITS_HIGH_FIRST_24M_PROFILE_20261228_FA.md` و `evidence/WITHIN_LIMITS_HIGH_FIRST_24M_GPROF_TOP_20261228.txt`. Profile binary SHA=`0ef86801b1d2648919045632a7b7b4b0452bec642e1f1068cd3da55784db28bb`; gmon SHA=`481b5ff72f7b490f4b08998f4c8c872d8ebcbf5e4a2d9af35dc021060360516a`; full gprof text SHA=`ef64ff99d6d0a171b7d7f3ac61270bedf48f745cd09cb97e289cb382d03f792a`.
+- تصمیم: ابتدا طراحی cache/merge بدون تغییر semantics و بررسی هزینهٔ Fibonacci و hot search paths؛ سپس فقط یک Patch محدود، Build/Test و exact-output 12M. اجرای 24M با Binary فعلی تکرار نشود. Window/Root/Count acceptance همچنان OPEN است.
