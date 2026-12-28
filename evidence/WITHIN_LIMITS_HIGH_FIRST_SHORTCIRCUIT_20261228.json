@@ -1,0 +1,10 @@
+{
+  "record": "WITHIN_LIMITS_HIGH_FIRST_SHORTCIRCUIT_20261228",
+  "input_12m_sha256": "2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c",
+  "rows_12m": 29429,
+  "input_24m_sha256": "2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff",
+  "rows_24m": 52982,
+  "paired_benchmark_mean_speedup_percent": 4.577,
+  "paired_outputs_byte_identical": true,
+  "paired_log_sha256": "7a42d176aa6ab9b596e3f570e9faf97839f046a91db3de1669b1157874b24289"
+}
