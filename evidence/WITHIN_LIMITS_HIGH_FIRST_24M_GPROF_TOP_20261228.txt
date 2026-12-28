@@ -1,0 +1,21 @@
+# High-first 24M gprof sample — top flat-profile rows
+
+Sample window: 2026-12-28T11:34:36.984260472Z to 2026-12-28T11:35:50.063548842Z (73.079s wall time). gprof sampled CPU time: 16.41s. Profile binary SHA-256: `0ef86801b1d2648919045632a7b7b4b0452bec642e1f1068cd3da55784db28bb`. gmon SHA-256: `481b5ff72f7b490f4b08998f4c8c872d8ebcbf5e4a2d9af35dc021060360516a`. Full local gprof text SHA-256: `ef64ff99d6d0a171b7d7f3ac61270bedf48f745cd09cb97e289cb382d03f792a`.
+
+| Self % | Calls | Function |
+|---:|---:|---|
+| 8.47 | 4,382,302 | CEWImpulseSearch::ImpulseFromW1 |
+| 8.29 | 707,576 | CEWSubResolver::Resolve |
+| 7.98 | 1,838,142 | CEWElliottAnalysisEngine::MergeSwingLedger |
+| 6.40 | 1,033,613 | CEWPatternSearch::FindFiveLeg |
+| 5.79 | 1,838,142 | CEWElliottAnalysisEngine::BuildSubSwings |
+| 5.73 | 23,489,877 | CEWCountEvaluator::LegsConsistent |
+| 3.53 | 102,801,631 | EWFib_Pick |
+| 3.35 | 15,122,620 | CEWCountEvaluator::Quality |
+| 2.68 | 27,781,293 | CEWImpulseSearch::FinishImpulse |
+| 2.56 | 2,947,244 | CEWElliottAnalysisEngine::ResolveCachePivotFingerprint |
+| 1.65 | 68,760,741 | CEWRangeExtremaIndex::WithinLimits |
+| 1.58 | 458,411,839 | EWFib_Dev |
+| 1.52 | 70,805,666 | CEWPivotLedger::FindIndexTimeSide |
+
+`EWBuildCausalLegacySwings` was called 7,923 times while `BuildSubSwings` was called 1,838,142 times. Cache-hit returns still copy the cached vector by value, and `MergeSwingLedger` runs at the same frequency. This is an investigation target, not an accepted optimization.
