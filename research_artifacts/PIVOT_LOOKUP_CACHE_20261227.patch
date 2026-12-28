@@ -185,5 +185,7 @@
 +          lookupCacheLedger.MergeConfirmed(400000, 120.0, false, 400010) > 0 &&
 +          lookupCacheLedger.Find(400000, 120.0, false) == 0,
 +          "pivot lookup cache and index state are cleared on reset");
- 
++
      bool isLimit = false, atMarket = false, reclassified = false, passed = false;
+     Check(EWResolvePendingOrderGeometry(1, 99.0, 100.0, 100.1, 0.01, isLimit, atMarket) &&
+           isLimit && !atMarket, "buy below ask is limit");
