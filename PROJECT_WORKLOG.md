@@ -4249,3 +4249,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - هیچ SNAPSHOT، ENGINE_SUMMARY یا PROBE_COMPLETE تولید نشد؛ لاگ خام 99 بایت/1 خط، SHA=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`. Status=`INCOMPLETE_TIMEOUT`، نه رد ساختار.
 - نتیجه: Range Index در 12M exact-output را حفظ کرد ولی برای پذیرش مقیاس 24M هنوز کافی نیست. اجرای عین همین Binary تکرار نشود؛ Profile تازه از همین Binary پیش از انتخاب بهینه‌سازی بعدی لازم است.
 - گزارش و evidence در اسناد Resolver sparse-range به‌روزرسانی شدند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر است.
+
+
+## 2026-12-28 — Child Swing cache `unordered_map`: clean build/tests and exact 12M
+
+- بر اساس Profile فعلی، جست‌وجوی `std::map` برای cache کلید پنج‌جزئی Child Swing بیش از 2.4M بار رخ داده و 2.60% self time sample را مصرف کرده است. فقط container cache به `std::unordered_map` با hash/equality روی همان پنج جزء تبدیل شد؛ `SAlternateCountReplayState` با همان alias همگام شد. هیچ iteration وابسته به ترتیب یا تصمیم ساختاری تغییر نکرد.
+- Clean Release build همهٔ 39 build actions را کامل کرد؛ Probe و Foundation targets جدا ساخته شدند؛ CTest=6/6 PASS؛ Foundation PASS.
+- 12M: duration=441.068s، Exit=0، PROBE_COMPLETE، Search/Validation complete، incomplete=0. Raw log=735,824 bytes/1,978 lines، SHA=`6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c`، byte-identical با reference؛ Engine payload=1,975 lines، SHA=`fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b`.
+- زمان 441.068s در برابر اجرای قبلی 526.599s کمتر است، اما این مقایسه paired نیست؛ Performance gain NOT YET ACCEPTED. Exact-output preservation=PASS.
+- Patch، گزارش و evidence در `research_artifacts/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228.patch`، `docs/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228_FA.md` و `evidence/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228.txt` نگهداری می‌شوند.
+- 24M replay با Binary SHA=`a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a` روی همان CSV canonical 52,982 ردیفی و Snapshot ثابت آغاز شد؛ در زمان این ثبت هنوز در حال اجرا بود.
