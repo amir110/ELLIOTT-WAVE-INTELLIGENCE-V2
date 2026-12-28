@@ -21,7 +21,7 @@ jobs:
           mkdir -p transfer
           git show origin/research/causal-legacy-pivot-lookup-cache-20261227:research_artifacts/PIVOT_LOOKUP_CACHE_20261227.patch > transfer/PIVOT_LOOKUP_CACHE_20261227.patch
           sha256sum transfer/PIVOT_LOOKUP_CACHE_20261227.patch
-          test "$(wc -c < transfer/PIVOT_LOOKUP_CACHE_20261227.patch)" -eq 9285
+          test "$(wc -c < transfer/PIVOT_LOOKUP_CACHE_20261227.patch)" -eq 9437
           grep -q 'lookupCacheLedger.Reset' transfer/PIVOT_LOOKUP_CACHE_20261227.patch
       - uses: actions/upload-artifact@v4
         with:
