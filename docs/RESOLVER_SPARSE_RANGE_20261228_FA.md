@@ -23,3 +23,11 @@
 
 ## تصمیم
 Patch در مسیر پژوهشی حفظ می‌شود چون محاسبهٔ range را با index دقیق و fallback قبلی انجام می‌دهد و خروجی کامل 12M byte-identical است. Performance acceptance منوط به benchmark کنترل‌شده و نتیجهٔ 24M است. هیچ promotion به Production یا Release انجام نشده است.
+
+
+## نتیجهٔ Replay دوازده‌ماههٔ کامل
+- اجرای 24M با Probe binary SHA-256=`8e8f13560b7639f86e859b4f9d1e24c351035f13f866ad6fcab4430b7c8bd8f0` و ورودی canonical 52,982 کندلی انجام شد.
+- مدت اجرا=900.164s؛ Exit=124؛ Timeout سقف 900 ثانیه؛ CPU در نمونه‌های انتهایی نزدیک 99.8% و بیشینهٔ RSS مشاهده‌شده حدود 140,416 KB.
+- هیچ `SNAPSHOT`، `ENGINE_SUMMARY` یا `PROBE_COMPLETE` صادر نشد. لاگ خام 99 بایت/1 خط؛ SHA-256=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`.
+- وضعیت `INCOMPLETE_TIMEOUT` است، نه structural rejection. Range Index در 12M خروجی را حفظ کرد اما با این 24M replay هنوز پذیرش زمان/مقیاس را نگرفته است.
+- اجرای عین همین Binary تکرار نشود؛ گام بعد Profile تازه روی همین نسخه، سپس انتخاب hotspot بعدی.
