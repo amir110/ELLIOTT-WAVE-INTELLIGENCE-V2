@@ -1,0 +1,162 @@
+--- a/include/ew_v17014/ew_analysis_engine.hpp
++++ b/include/ew_v17014/ew_analysis_engine.hpp
+@@ -583,9 +583,12 @@
+     std::map<std::pair<int, int>, std::vector<SEWSwing>> atrSubSwingCache_;
+     // Parent-scoped causal LEGACY child swings are a pure function of the
+     // immutable Analyze snapshot plus interval, direction, confirmation bar,
+-    // and sensitivity. Cache raw swings only; downstream validation/ledger
+-    // state is never cached.
+-    std::map<std::tuple<int, int, bool, int, std::uint64_t>, std::vector<SEWSwing>> legacySubSwingCache_;
++    // and sensitivity. The cached vector may hold the latest ledger-merged
++    // form; its revision is tracked separately so repeated identical requests
++    // can reuse that exact form only while the Pivot Ledger remains unchanged.
++    using TLegacySubSwingCacheKey = std::tuple<int, int, bool, int, std::uint64_t>;
++    std::map<TLegacySubSwingCacheKey, std::vector<SEWSwing>> legacySubSwingCache_;
++    std::map<TLegacySubSwingCacheKey, std::uint64_t> legacySubSwingMergeRevision_;
+@@ -615,6 +618,9 @@
+     void MergeSwingLedger(std::vector<SEWSwing>& swings, int evalEnd,
+                           const std::string& context, int validationDepth,
+                           int validationPhase, int parentIndex);
++    void MergeCachedSubSwingLedger(const SEWSubBuildRequest& request,
++                                   std::vector<SEWSwing>& swings, int evalEnd,
++                                   int validationDepth, int validationPhase, int parentIndex);
+     std::vector<SEWSwing> BuildDegreeSwings(int from, int to, bool startIsHigh,
+                                             double threshold, int degree,
+                                             int initialConfirmedBar = -1);
+--- a/include/ew_v17014/ew_sub_resolver.hpp
++++ b/include/ew_v17014/ew_sub_resolver.hpp
+@@ -144,7 +144,7 @@
+ };
+ 
+ using EWDegreeSwingBuilder = std::function<std::vector<SEWSwing>(const SEWSubBuildRequest&)>;
+-using EWSwingLedgerMerger = std::function<void(std::vector<SEWSwing>&, int evalEnd)>;
++using EWSwingLedgerMerger = std::function<void(const SEWSubBuildRequest&, std::vector<SEWSwing>&, int evalEnd)>;
+ using EWSubModeSearcher = std::function<SEWSubModeSearchResult(const SEWSubModeRequest&,
+                                                             const std::vector<SEWSwing>&,
+                                                             const SEWSubResolveOptions&,
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -1265,9 +1265,43 @@
+     return swings;
+ }
+ 
++void CEWElliottAnalysisEngine::MergeCachedSubSwingLedger(
++    const SEWSubBuildRequest& request, std::vector<SEWSwing>& swings,
++    const int evalEnd, const int validationDepth, const int validationPhase,
++    const int parentIndex) {
++    const bool causalLegacy = config_.swingMethod == EW_SWING_LEGACY &&
++        config_.causalLegacyCalibrationDays > 0 && request.causalSensitivity > 0.0;
++    if (!causalLegacy || pivotMergeTraceEnabled_) {
++        MergeSwingLedger(swings, evalEnd, "SUB_DETECT", validationDepth,
++                         validationPhase, parentIndex);
++        return;
++    }
++
++    const auto key = std::make_tuple(request.startBar, request.endBar,
++        request.startIsHigh, request.startConfirmationBar,
++        DoubleBits(request.causalSensitivity));
++    const std::uint64_t revisionBefore = pivotLedger_.Revision();
++    const auto merged = legacySubSwingMergeRevision_.find(key);
++    if (merged != legacySubSwingMergeRevision_.end() && merged->second == revisionBefore)
++        return;
++
++    // A changed global ledger revision conservatively forces a merge again.
++    // After the merge, retain the canonicalized swing vector and the exact
++    // resulting ledger revision; only an identical request at that same
++    // revision may bypass the idempotent merge on a later cache hit.
++    MergeSwingLedger(swings, evalEnd, "SUB_DETECT", validationDepth,
++                     validationPhase, parentIndex);
++    const auto cached = legacySubSwingCache_.find(key);
++    if (cached != legacySubSwingCache_.end()) cached->second = swings;
++    legacySubSwingMergeRevision_[key] = pivotLedger_.Revision();
++}
++
+ std::vector<SEWSwing> CEWElliottAnalysisEngine::BuildSubSwings(const SEWSubBuildRequest& request) {
+     EW_PROFILE_SCOPE(EWProfileZone::BuildChildSwings, request.startBar, request.endBar,
+                      static_cast<std::uint64_t>(std::max(0, request.endBar - request.startBar + 1)));
++    // The builder output is deterministic for this per-Analyze request key.
++    // MergeCachedSubSwingLedger may retain its canonicalized form with the
++    // exact Pivot Ledger revision under which it can be reused safely.
+     if (config_.swingMethod == EW_SWING_LEGACY && config_.causalLegacyCalibrationDays > 0 &&
+         request.causalSensitivity > 0.0) {
+@@ -2222,8 +2256,9 @@
+     const EWSwingLedgerMerger merge = [this, eval = evalEnd_,
+                                        depth = options.validationDepth,
+                                        phase = stats.validationPhase,
+-                                       parent = stats.activeParentIndex](std::vector<SEWSwing>& swings, const int) {
+-        MergeSwingLedger(swings, eval, "SUB_DETECT", depth, phase, parent);
++                                       parent = stats.activeParentIndex](const SEWSubBuildRequest& request,
++                                           std::vector<SEWSwing>& swings, const int) {
++        MergeCachedSubSwingLedger(request, swings, eval, depth, phase, parent);
+     };
+     const EWSubModeSearcher searchMode = [this, depth = options.validationDepth,
+                                             fractal = options.fractalDegreeContext, &stats]
+@@ -3688,6 +3723,7 @@
+     atrSubSwingCache_.clear();
+     mdfSubSwingCache_.clear();
+     legacySubSwingCache_.clear();
++    legacySubSwingMergeRevision_.clear();
+     pivotMergeTraceCallCount_ = 0;
+     subBuildRequestTraceRecorded_ = 0;
+     subBuildRequestTraceDropped_ = 0;
+--- a/src/ew_sub_resolver.cpp
++++ b/src/ew_sub_resolver.cpp
+@@ -153,7 +153,7 @@
+             }
+         }
+ 
+-        if (mergeLedger_) mergeLedger_(swings, evalEnd);
++        if (mergeLedger_) mergeLedger_(buildRequest, swings, evalEnd);
+         const bool endFixed = !options.inProgress;
+         if (endFixed && !swings.empty()) {
+             const bool startIsHigh = options.directionUp;
+--- a/tests/ew_v17014_foundation_tests.cpp
++++ b/tests/ew_v17014_foundation_tests.cpp
+@@ -1818,7 +1818,7 @@
+             }
+             return built;
+         };
+-        const EWSwingLedgerMerger noOpSubLedger = [](std::vector<SEWSwing>&, int) {};
++        const EWSwingLedgerMerger noOpSubLedger = [](const SEWSubBuildRequest&, std::vector<SEWSwing>&, int) {};
+         const EWSubModeSearcher subImpulseSearch = [](const SEWSubModeRequest& request,
+                                                        const std::vector<SEWSwing>& built,
+                                                        const SEWSubResolveOptions&,
+--- a/tests/ew_sub_resolver_chronology_tests.cpp
++++ b/tests/ew_sub_resolver_chronology_tests.cpp
+@@ -55,7 +55,7 @@
+                                      {2, 20.0, true, 2},
+                                      {5, 10.5, false, -1}};
+     };
+-    EWSwingLedgerMerger merger = [](std::vector<SEWSwing>&, int) {};
++    EWSwingLedgerMerger merger = [](const SEWSubBuildRequest&, std::vector<SEWSwing>&, int) {};
+     EWSubModeSearcher search = [&searchCalls](const SEWSubModeRequest&,
+                                                const std::vector<SEWSwing>&,
+                                                const SEWSubResolveOptions&,
+@@ -102,7 +102,7 @@
+                                      {2, 20.0, true, 2},
+                                      {4, 11.0, false, 4}};
+     };
+-    EWSwingLedgerMerger merger = [](std::vector<SEWSwing>&, int) {};
++    EWSwingLedgerMerger merger = [](const SEWSubBuildRequest&, std::vector<SEWSwing>&, int) {};
+     EWSubModeSearcher search = [&searchCalls](const SEWSubModeRequest&,
+                                                const std::vector<SEWSwing>& swings,
+                                                const SEWSubResolveOptions&,
+@@ -142,7 +142,7 @@
+         // The MDF resolver prepends inherited Low(0) ahead of raw High(0).
+         return std::vector<SEWSwing>{{0, 19.0, true, 0}, {2, 11.0, false, 2}};
+     };
+-    EWSwingLedgerMerger merger = [](std::vector<SEWSwing>&, int) {};
++    EWSwingLedgerMerger merger = [](const SEWSubBuildRequest&, std::vector<SEWSwing>&, int) {};
+     EWSubModeSearcher search = [&searchCalls](const SEWSubModeRequest&,
+                                                const std::vector<SEWSwing>&,
+                                                const SEWSubResolveOptions&,
+--- a/tests/ew_legacy_real_market_tests.cpp
++++ b/tests/ew_legacy_real_market_tests.cpp
+@@ -421,7 +421,7 @@
+             }
+             return built;
+         };
+-        EWSwingLedgerMerger merge = [](std::vector<SEWSwing>&, int) {};
++        EWSwingLedgerMerger merge = [](const SEWSubBuildRequest&, std::vector<SEWSwing>&, int) {};
+         EWSubModeSearcher search = [](const SEWSubModeRequest&, const std::vector<SEWSwing>&,
+                                       const SEWSubResolveOptions&, const SEWOrientedSwingValues&) {
