@@ -4258,4 +4258,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - 12M: duration=441.068s، Exit=0، PROBE_COMPLETE، Search/Validation complete، incomplete=0. Raw log=735,824 bytes/1,978 lines، SHA=`6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c`، byte-identical با reference؛ Engine payload=1,975 lines، SHA=`fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b`.
 - زمان 441.068s در برابر اجرای قبلی 526.599s کمتر است، اما این مقایسه paired نیست؛ Performance gain NOT YET ACCEPTED. Exact-output preservation=PASS.
 - Patch، گزارش و evidence در `research_artifacts/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228.patch`، `docs/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228_FA.md` و `evidence/LEGACY_SUBSWING_CACHE_UNORDERED_MAP_20261228.txt` نگهداری می‌شوند.
-- 24M replay با Binary SHA=`a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a` روی همان CSV canonical 52,982 ردیفی و Snapshot ثابت آغاز شد؛ در زمان این ثبت هنوز در حال اجرا بود.
+- 24M replay با Binary SHA=`a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a` در 900.023s با Exit=124 و بدون Snapshot/PROBE_COMPLETE متوقف شد؛ وضعیت INCOMPLETE_TIMEOUT است.
+
+
+## 2026-12-28 — Unordered Child cache 24M replay: INCOMPLETE_TIMEOUT
+
+- اجرای 24M با Probe binary SHA=`a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a` روی CSV canonical با 52,982 ردیف و SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` انجام شد.
+- Duration=900.023s؛ Exit=124؛ CPU نزدیک 99.9% و RSS انتهایی در اجرای قبلی sample نشد. هیچ SNAPSHOT/ENGINE_SUMMARY/PROBE_COMPLETE صادر نشد.
+- Raw log=99 bytes/1 line؛ SHA=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`. Status=`INCOMPLETE_TIMEOUT`، نه رد ساختار.
+- Unordered map، exact-output 12M را حفظ کرده است اما به‌تنهایی زمان 24M را زیر 900s نیاورده. اجرای همین Binary تکرار نشود.
+- گام بعد: Profile تازه روی همین Binary و تعیین hotspotهای فعلی؛ سپس تصمیم مبتنی بر داده، نه افزودن بهینه‌سازی حدسی. Patch research-only می‌ماند؛ Release v0.2.139 دست‌نخورده است.
