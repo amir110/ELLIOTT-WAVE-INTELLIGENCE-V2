@@ -123,18 +123,19 @@
  #include <vector>
  
  namespace {
-@@ -311,19 +312,49 @@
-     const auto cacheFirstId = lookupCacheLedger.MergeConfirmed(3000, 100.0, false, 3010);
-     Check(cacheFirstId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0,
-           "pivot lookup after a pre-insert miss resolves the newly inserted record");
--    const auto cacheSecondId = lookupCacheLedger.MergeConfirmed(3256, 105.0, false, 3266);
--    Check(cacheSecondId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0 &&
--          lookupCacheLedger.Find(3256, 105.0, false) == 1,
--          "pivot lookup cache tag protects correctness across a direct-map collision");
--    const auto cacheThirdId = lookupCacheLedger.MergeConfirmed(3512, 110.0, true, 3522);
--    Check(cacheThirdId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0 &&
--          lookupCacheLedger.Find(3512, 110.0, true) == 2,
-+    const auto cacheFirstSlot = [](std::uint64_t value, bool isHigh) {
+@@ -301,6 +302,65 @@ int main() {
+     Check(!ledger.TryGet(1, record) && ledger.PriceAt(-1) == 0.0 && ledger.ConfirmTimeAt(99) == 0,
+           "pivot ledger bounds checks");
+ 
++
++    // Positive-only direct-mapped cache for exact Pivot Ledger (time, side) lookup.
++    CEWPivotLedger lookupCacheLedger;
++    Check(lookupCacheLedger.Find(3000, 100.0, false) == -1,
++          "pivot lookup cache miss before insert is not cached as a negative result");
++    const auto cacheFirstId = lookupCacheLedger.MergeConfirmed(3000, 100.0, false, 3010);
++    Check(cacheFirstId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0,
++          "pivot lookup after a pre-insert miss resolves the newly inserted record");
++    const auto cacheSlot = [](std::uint64_t value, bool isHigh) {
 +        std::uint64_t mixed = value;
 +        if (isHigh) mixed ^= 0x9e3779b97f4a7c15ULL;
 +        mixed += 0x9e3779b97f4a7c15ULL;
@@ -146,7 +147,7 @@
 +    std::unordered_map<std::size_t, std::uint64_t> seenCacheSlots;
 +    std::uint64_t collisionTimeA = 0, collisionTimeB = 0;
 +    for (std::uint64_t candidate = 100000; candidate < 200000 && collisionTimeA == 0; ++candidate) {
-+        const auto slot = cacheFirstSlot(candidate, false);
++        const auto slot = cacheSlot(candidate, false);
 +        const auto prior = seenCacheSlots.find(slot);
 +        if (prior != seenCacheSlots.end()) {
 +            collisionTimeA = prior->second;
@@ -170,14 +171,19 @@
 +    const auto cacheFourthId = lookupCacheLedger.MergeConfirmed(351200, 115.0, true, 351210);
 +    Check(cacheFourthId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0 &&
 +          lookupCacheLedger.Find(351200, 115.0, true) == 3,
-           "pivot lookup cache retains stable indices across append-only inserts");
--    lookupCacheLedger.PruneBefore(3100);
++          "pivot lookup cache retains stable indices across append-only inserts");
 +    lookupCacheLedger.PruneBefore(static_cast<datetime>(collisionTimeA + 1));
-     Check(lookupCacheLedger.Count() == 2 &&
-           lookupCacheLedger.Find(3000, 100.0, false) == -1 &&
--          lookupCacheLedger.Find(3256, 105.0, false) == 0 &&
--          lookupCacheLedger.Find(3512, 110.0, true) == 1,
++    Check(lookupCacheLedger.Count() == 2 &&
++          lookupCacheLedger.Find(3000, 100.0, false) == -1 &&
 +          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeA), 105.0, false) == -1 &&
 +          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeB), 110.0, false) == 0 &&
 +          lookupCacheLedger.Find(351200, 115.0, true) == 1,
-           "pivot lookup cache is invalidated when pruning shifts ledger indices");
++          "pivot lookup cache is invalidated when pruning shifts ledger indices");
++    lookupCacheLedger.Reset("XAUUSD", 16385);
++    Check(lookupCacheLedger.Count() == 0 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeB), 110.0, false) == -1 &&
++          lookupCacheLedger.MergeConfirmed(400000, 120.0, false, 400010) > 0 &&
++          lookupCacheLedger.Find(400000, 120.0, false) == 0,
++          "pivot lookup cache and index state are cleared on reset");
+ 
+     bool isLimit = false, atMarket = false, reclassified = false, passed = false;
