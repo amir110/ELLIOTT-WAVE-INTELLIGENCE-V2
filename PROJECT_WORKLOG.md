@@ -4240,3 +4240,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Runtime 526.599s در برابر اجرای منفرد قبلی 504.150s است؛ مقایسه paired نیست، پس performance gain یا regression پذیرفته نمی‌شود. Exact-output preservation پذیرفته است.
 - Patch، گزارش و evidence در `research_artifacts/RESOLVER_SPARSE_RANGE_20261228.patch`، `docs/RESOLVER_SPARSE_RANGE_20261228_FA.md` و `evidence/RESOLVER_SPARSE_RANGE_20261228.txt` ثبت شدند. این Patch research-only است.
 - Replay 24M با همان CSV canonical 52,982 ردیفی، SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`، Snapshot ثابت، LEGACY/90D/Parent-scoped Child، همهٔ caps صفر و Probe binary SHA=`8e8f13560b7639f86e859b4f9d1e24c351035f13f866ad6fcab4430b7c8bd8f0` آغاز شد؛ در زمان این ثبت هنوز در حال اجراست، نتیجه‌ای استنتاج نمی‌شود.
+
+
+## 2026-12-28 — Resolver sparse-range 24M replay: INCOMPLETE_TIMEOUT
+
+- Replay روی CSV canonical 24M با 52,982 مشاهده، SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`، Probe binary SHA=`8e8f13560b7639f86e859b4f9d1e24c351035f13f866ad6fcab4430b7c8bd8f0`، LEGACY/90D/Parent-scoped Child و تمام caps صفر اجرا شد.
+- مدت اجرا=900.164s؛ Exit=124؛ CPU نزدیک 99.8% و RSS مشاهده‌شده در نمونهٔ انتهایی حدود 140,416KB بود.
+- هیچ SNAPSHOT، ENGINE_SUMMARY یا PROBE_COMPLETE تولید نشد؛ لاگ خام 99 بایت/1 خط، SHA=`1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`. Status=`INCOMPLETE_TIMEOUT`، نه رد ساختار.
+- نتیجه: Range Index در 12M exact-output را حفظ کرد ولی برای پذیرش مقیاس 24M هنوز کافی نیست. اجرای عین همین Binary تکرار نشود؛ Profile تازه از همین Binary پیش از انتخاب بهینه‌سازی بعدی لازم است.
+- گزارش و evidence در اسناد Resolver sparse-range به‌روزرسانی شدند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر است.
