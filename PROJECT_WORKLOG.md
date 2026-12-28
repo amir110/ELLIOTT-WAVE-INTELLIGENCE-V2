@@ -9,7 +9,7 @@
 - **High-first WithinLimits:** تغییر تک‌فایلی و معادل منطقی شرط قبل. دو جفت 12M با ترتیب معکوس، چهار Engine payload برابر؛ میانگین baseline=469.032s و High-first=447.564s، speedup=4.577%. GCC 14.2/CMake 3.31.6 Release build=39/39؛ CTest=6/6 PASS؛ Foundation PASS. فقط برای پژوهش 24M پذیرفته شده، نه Production.
 - **12M تأییدی:** اجرای پاک در 523.674s، Exit=0، PROBE_COMPLETE، Search/Validation کامل، incomplete=0؛ Engine payload با SHA fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b برابر چهار اجرای paired است. Hash خام به‌دلیل مسیر preset متفاوت است؛ Gate بر Engine payload است.
 - **24M:** CSV واقعی 52,982 کندلی با SHA 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ 579 gaps بیش از 45 دقیقه؛ max gap=263,700s؛ synthetic/resampling/interpolation/gapfill صفر. اجرای High-first 24M در 900.017s با Exit=124 و بدون Snapshot/PROBE_COMPLETE متوقف شد؛ وضعیت INCOMPLETE_TIMEOUT است. Profile تازهٔ 24M انجام شد و hotspotهای اصلی شامل ImpulseFromW1، Resolve، MergeSwingLedger، FindFiveLeg، BuildSubSwings و LegsConsistent هستند.
-- **اولویت بعدی:** پس از پذیرش exact-output 12M و کاهش 98.01% فراخوانی MergeSwingLedger با cache revision-aware، بهینه‌سازی Range scan در CEWSubResolver::Resolve با استفاده از MaxHigh/MinLow sparse index؛ سپس Build/Test و exact-output 12M و اجرای 24M. 24M هنوز Timeout می‌شود. هیچ cap یا کاهش دامنهٔ Degree مجاز نیست.
+- **اولویت بعدی:** Resolver sparse-range index در Build 11/11 و CTest 6/6 پذیرفته شد و 12M را با Engine payload byte-identical تکمیل کرد؛ اجرای 24M با این زنجیره در جریان است. پس از نتیجهٔ کامل، performance را از structural acceptance جداگانه ارزیابی کن. هیچ cap یا کاهش دامنهٔ Degree مجاز نیست.
 - **گیت‌های بعد از 24M:** Root/Count lineage و ثبات Context؛ سپس Target/Projection/Trade Geometry شامل RR، احتمال رسیدن به اهداف و Stop ساختاری انتهای C؛ بعد پوشش قدیمی‌تر و MDF/ATR. هیچ provisional/unconfirmed trade مجاز نیست؛ SMC در شمارش Elliott وارد نمی‌شود.
 - **ثبت:** گزارش، Patch، Build/Test evidence، Manifest، 12M confirmation metadata، اسکریپت بازسازی، metadata ورودی، Runner، گزارش Timeout و گزارش Profile در main نگهداری می‌شوند.
 
@@ -4230,3 +4230,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - اجرای کامل 24M با این Patch نیز در 900.021s با Exit=124 Timeout شد؛ هیچ Snapshot یا PROBE_COMPLETE وجود ندارد. وضعیت `INCOMPLETE_TIMEOUT` است، نه رد ساختار.
 - Patch، گزارش و evidence در `research_artifacts/LEGACY_SUBSWING_MERGE_REVISION_CACHE_20261228.patch`، `docs/LEGACY_SUBSWING_MERGE_REVISION_CACHE_20261228_FA.md` و `evidence/LEGACY_SUBSWING_MERGE_REVISION_CACHE_20261228.txt` ثبت شدند. این Patch research-only است و Production/Release نشده است.
 - گام بعدی: استفاده از `CEWRangeExtremaIndex::MaxHigh/MinLow` برای جایگزینی range scan خطی در `CEWSubResolver::Resolve`؛ fallback اسکن برای حالت بدون index حفظ شود؛ سپس exact-output 12M و 24M.
+
+
+## 2026-12-28 — Resolver sparse-range index: exact-output 12M; 24M replay started
+
+- Patch `RESOLVER_SPARSE_RANGE_20261228` روی زنجیرهٔ revision-aware Child Merge اعمال شد. `CEWSubResolver::Resolve` برای MaxHigh/MinLow بازهٔ inclusive از `CEWRangeExtremaIndex` استفاده می‌کند و در صورت نبود index آماده/کافی، اسکن خطی قبلی را حفظ می‌کند. هیچ قانون یا دامنهٔ جست‌وجو تغییر نکرد.
+- Release build targetهای پیکربندی‌شده 11/11 PASS؛ Probe و Foundation ساخته شدند؛ CTest=6/6 PASS؛ Foundation PASS؛ Patch dry-run روی baseline درست PASS.
+- 12M: ورودی 29,429 ردیف، مدت 526.599s، Exit=0، PROBE_COMPLETE، Search/Validation کامل، incomplete=0. Raw log SHA=`6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c` (735,824 bytes/1,978 lines) و byte-identical با اجرای 12M revision-aware merge cache؛ Engine payload=1,975 lines، SHA=`fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b`.
+- Runtime 526.599s در برابر اجرای منفرد قبلی 504.150s است؛ مقایسه paired نیست، پس performance gain یا regression پذیرفته نمی‌شود. Exact-output preservation پذیرفته است.
+- Patch، گزارش و evidence در `research_artifacts/RESOLVER_SPARSE_RANGE_20261228.patch`، `docs/RESOLVER_SPARSE_RANGE_20261228_FA.md` و `evidence/RESOLVER_SPARSE_RANGE_20261228.txt` ثبت شدند. این Patch research-only است.
+- Replay 24M با همان CSV canonical 52,982 ردیفی، SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`، Snapshot ثابت، LEGACY/90D/Parent-scoped Child، همهٔ caps صفر و Probe binary SHA=`8e8f13560b7639f86e859b4f9d1e24c351035f13f866ad6fcab4430b7c8bd8f0` آغاز شد؛ در زمان این ثبت هنوز در حال اجراست، نتیجه‌ای استنتاج نمی‌شود.
