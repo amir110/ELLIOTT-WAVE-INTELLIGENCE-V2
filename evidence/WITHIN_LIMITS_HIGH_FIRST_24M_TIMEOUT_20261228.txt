@@ -1,0 +1,24 @@
+# High-first 24M replay — 2026-12-28
+
+Status: INCOMPLETE_TIMEOUT (not structural rejection).
+
+## Input and gate
+- Input: canonical observed XAUUSD M15 24M CSV, 52,982 rows.
+- Input SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- Snapshot: `2026-05-18T00:00:00Z`; warm-up/calibration metadata: `inputs/XAUUSD_M15_HF_24M.meta.txt`.
+- 12M normalized Engine gate: PASS; 1,975 lines; SHA-256 `fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b`.
+
+## Configuration
+- High-first `WithinLimits` research binary; official base v0.2.139 plus six accepted research patches.
+- Sideways Memo excluded.
+- LEGACY; causal calibration 90 days; Parent-scoped Child; minSwingBars=2.5.
+- `--max-sub-tests 0`; Anchor/Candidate/Sub-test caps remain zero; market-structure-only; TradeAdvisor suppressed.
+
+## Result
+- Duration: 900.017 seconds.
+- Exit code: 124 (900-second external timeout).
+- CPU observed near 99.9%; final observed RSS approximately 126 MB.
+- No `SNAPSHOT`, `PIVOT_CALIBRATION_SUMMARY`, `ENGINE_SUMMARY`, or `PROBE_COMPLETE` was emitted.
+- Raw log: 99 bytes, 1 line; SHA-256 `1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0`.
+
+The run is incomplete due to the external time limit. It does not reject the Elliott structure and cannot be used for Root/Count acceptance. Do not rerun this exact binary unchanged. Profile the current High-first build, preserve full search scope, prove exact output on the known 12M input after any optimization, and only then retry 24M.
