@@ -1,0 +1,43 @@
+# بستهٔ اجرای پروفایل ۲۴ماههٔ EWI روی HF — ۲۸ دسامبر ۲۰۲۶
+
+## هدف
+بستهٔ محلی `EWI_24M_PROFILE_KIT.zip` برای گرفتن یک Sample تشخیصی از اجرای نهایی ۲۴ماهه با GCC `gprof` ساخته شد. این بستهٔ پژوهشی است و هیچ فایل Production، ABI یا Release رسمی را تغییر نمی‌دهد.
+
+## منبع داده و مسیر بازتولید
+- GitHub Release: `hf-xauusd-ticks-2021-2026-v1`
+- HF source: `CarlosSilva1/xauusd-ticks`
+- Revision: `d14fc64dc3b0452732e60662d94b500a6bb3d534`
+- License declared by source card: CC-BY-4.0
+- 10 ZIP shards، 174 Parquet partition، 286,823,542 Tick rows؛ آرشیوها در مجموع حدود 2.65GB هستند.
+- Runner اندازه، SHA-256 و CRC هر 10 ZIP را کنترل می‌کند؛ سپس 174 Parquet را استخراج و با Converter رسمی v0.2.139 فقط OHLC مشاهده‌شدهٔ M15 را تولید می‌کند. هیچ synthetic bar، interpolation، resampling یا gap-fill انجام نمی‌شود.
+- پنج‌سالهٔ M15 باید 118,272 ردیف و SHA-256 زیر را داشته باشد: `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`.
+- Slice دقیق 24M باید 52,982 ردیف و SHA-256 زیر را داشته باشد: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- Window warm-up از 2024-02-18، شروع Analysis برابر 2024-05-18 و Snapshot ثابت برابر 2026-05-18 UTC است.
+
+## زنجیرهٔ کد
+- Base: رسمی v0.2.139، ABI `0x00020009`، ZIP SHA-256 `bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`.
+- Runner ده Patch پژوهشی ثبت‌شده را از Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` دریافت می‌کند و Git blob ID هر فایل را پیش از اعمال کنترل می‌کند.
+- Sideways Memo عمداً در Patch chain نیست؛ paired replay آن بهبود سرعت نشان نداده است.
+- Patchها فقط روی کپی پژوهشی محلی اعمال می‌شوند؛ ZIP رسمی v0.2.139 دست‌نخورده باقی می‌ماند.
+
+## روش Profiling
+- Build: GCC Release با `-pg` و frame pointer؛ ابزار `ew_target_coverage_probe`.
+- Probe روی Snapshot نهایی 24M، M15، روش LEGACY، Calibration=90D، Child=Parent-scoped، `minSwingBars=2.5`، `maxSubTests=0` و market-structure-only اجرا می‌شود.
+- پیش‌فرض 75 ثانیه Sample (قابل تنظیم 30 تا 300 ثانیه) و سپس SIGUSR1 برای خروج کنترل‌شده و نوشتن `gmon.out`.
+- `gprof` گزارش کامل و Flat Profile می‌سازد. هیچ سقف مصنوعی برای Anchor/Candidate/Sub-test یا Degree اضافه نمی‌شود.
+- این یک Sample از تحلیل 24M است، نه اجرای کامل و نه پذیرش ساختاری Root/Count. هیچ نتیجهٔ معاملاتی از آن استنتاج نمی‌شود.
+
+## اجرا و خروجی
+- Windows: Windows 10/11 + WSL2 Ubuntu 24.04. اجرای `Run-24M-Profile.ps1` با PowerShell؛ نصب پیش‌نیازها در `README_FA.md`.
+- Linux/WSL مستقیم: `bash run_24m_profile.sh --seconds 75`.
+- داده‌ها به‌صورت خودکار از GitHub Release دانلود می‌شوند؛ امکان قرار دادن دستی ده ZIP در `~/ewi_24m_profile_work/downloads` و اجرای `--skip-download` نیز وجود دارد.
+- خروجی بازگشتی: `profile-results/EWI_24M_PROFILE_RETURN.zip`؛ شامل gprof، gmon، لاگ Probe، Build/CTest، Hashها و اطلاعات سخت‌افزار؛ فاقد Tick/Parquet/CSV حجیم.
+
+## اعتبارسنجی محلی بسته در زمان ساخت
+- `bash -n` برای Runner: PASS.
+- `py_compile` برای helperهای Python: PASS.
+- بازسازی Slice 24M از M15 پنج‌سالهٔ Evidence واقعی: 52,982 rows، SHA مورد انتظار؛ PASS.
+- تست hook توقف `SIGUSR1` روی Build آزمایشی v0.2.139 با GCC 14.2: خروج کد 75، ایجاد `gmon.out` و تولید گزارش gprof؛ PASS.
+- دانلود 10 آرشیو و اجرای کامل زنجیرهٔ 10 Patch در همین محیط انجام نشد (دسترسی DNS/شبکهٔ کانتینر در دسترس نبود). Runner در دستگاه کاربر تمام Hashها و Patch dry-run/apply را کنترل می‌کند و در هر اختلاف متوقف می‌شود.
+
+**Status:** Profile kit prepared and local helper tests PASS. HF end-to-end run and current optimized-chain build remain NOT RUN until the user runs the kit.
