@@ -1,0 +1,77 @@
+--- a/include/ew_v17014/ew_sub_resolver.hpp
++++ b/include/ew_v17014/ew_sub_resolver.hpp
+@@ -170,7 +170,8 @@
+                    const EWSubResolverPatternBit& patternBit,
+                    const EWSubResolverMetric& metric,
+                    const EWSwingConfirmationResolver& confirmationTime,
+-                   const EWSubResolverCounterSink& counterSink = {});
++                   const EWSubResolverCounterSink& counterSink = {},
++                   const CEWRangeExtremaIndex* rangeExtremaIndex = nullptr);
+ 
+     SEWSubResolveResult Resolve(const SEWSubResolveOptions& options) const;
+ 
+@@ -196,6 +197,7 @@
+     const EWSubResolverMetric& metric_;
+     const EWSwingConfirmationResolver& confirmationTime_;
+     EWSubResolverCounterSink counterSink_;
++    const CEWRangeExtremaIndex* rangeExtremaIndex_ = nullptr;
+ };
+ 
+ } // namespace ew::v17014
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -2311,7 +2311,8 @@
+         }
+     };
+     CEWSubResolver resolver(config_, current_.time, current_.high, current_.low, current_.close,
+-                            build, merge, searchMode, classify, metric, confirmation, counterSink);
++                            build, merge, searchMode, classify, metric, confirmation, counterSink,
++                            &rangeExtremaIndex_);
+     auto result = resolver.Resolve(options);
+     stats.diagnostics.subChronologyRejectedScales += result.stats.chronologyRejectedScales;
+     // Do not reject provisional direct ResolveSub() results here. DetectSub()
+--- a/src/ew_sub_resolver.cpp
++++ b/src/ew_sub_resolver.cpp
+@@ -1,6 +1,7 @@
+ // Source-faithful C++17 port of ResolveSub and inherited fractal-anchor logic.
+ #include "ew_v17014/ew_sub_resolver.hpp"
+ #include "ew_v17014/ew_swing_builders.hpp"
++#include "ew_v17014/ew_count_evaluator.hpp"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -17,11 +18,12 @@
+                                const EWSubResolverPatternBit& patternBit,
+                                const EWSubResolverMetric& metric,
+                                const EWSwingConfirmationResolver& confirmationTime,
+-                               const EWSubResolverCounterSink& counterSink)
++                               const EWSubResolverCounterSink& counterSink,
++                               const CEWRangeExtremaIndex* rangeExtremaIndex)
+     : cfg_(cfg), times_(times), high_(high), low_(low), close_(close),
+       buildSwings_(buildSwings), mergeLedger_(mergeLedger), searchMode_(searchMode),
+       patternBit_(patternBit), metric_(metric), confirmationTime_(confirmationTime),
+-      counterSink_(counterSink) {}
++      counterSink_(counterSink), rangeExtremaIndex_(rangeExtremaIndex) {}
+@@ -80,9 +82,19 @@
+ 
+     double highMaximum = high_[static_cast<std::size_t>(startBar)];
+     double lowMinimum = low_[static_cast<std::size_t>(startBar)];
+-    for (int bar = startBar; bar <= endBar; ++bar) {
+-        highMaximum = std::max(highMaximum, high_[static_cast<std::size_t>(bar)]);
+-        lowMinimum = std::min(lowMinimum, low_[static_cast<std::size_t>(bar)]);
++    const bool indexedRangeReady = rangeExtremaIndex_ != nullptr &&
++        rangeExtremaIndex_->Ready() &&
++        rangeExtremaIndex_->Size() > static_cast<std::size_t>(endBar);
++    if (indexedRangeReady) {
++        highMaximum = rangeExtremaIndex_->MaxHigh(static_cast<std::size_t>(startBar),
++                                                  static_cast<std::size_t>(endBar));
++        lowMinimum = rangeExtremaIndex_->MinLow(static_cast<std::size_t>(startBar),
++                                                static_cast<std::size_t>(endBar));
++    } else {
++        for (int bar = startBar; bar <= endBar; ++bar) {
++            highMaximum = std::max(highMaximum, high_[static_cast<std::size_t>(bar)]);
++            lowMinimum = std::min(lowMinimum, low_[static_cast<std::size_t>(bar)]);
++        }
+     }
+     if (highMaximum <= 0.0 || lowMinimum <= 0.0 || options.startPrice <= 0.0 || options.endPrice <= 0.0) {
+         result.status = EW_SUB_UNRESOLVED_CANDIDATE;
