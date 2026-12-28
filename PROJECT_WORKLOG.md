@@ -4136,3 +4136,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - هیچ Candidate/Release ZIP جدیدی ساخته نشد. نسخهٔ رسمی و ABI رسمی دست‌نخورده‌اند.
 - Next action: clean recovery/replay دقیق Sideways Memo روی 12M و exact-payload comparison؛ پس از آن fresh profiling و 24M. Root stability و Count همچنان معیار پذیرش‌اند.
 - کاربر برای این مرحله داده یا فایل تازه‌ای لازم نیست؛ **فعلاً چیزی از تو لازم ندارم.**
+
+
+### 2026-12-28 — تأیید Commit و بازخوانی پس از همگام‌سازی main
+
+- Commit همگام‌سازی اسناد/شواهد و به‌روزرسانی Worklog: `dbfe5197f88695da4a3242b11f712f20a2660250`؛ Parent قبلی main: `c09330b8ab563cada3d6208d1b9b0f89aa43e7ee`؛ Tree: `4649abd03037cb316a1d5e992942c70abc06253b`.
+- این Commit شامل ۲۸ ورودی در Git tree است: Worklog به‌روزشده، گزارش جامع مستقل و ۲۶ سند/Patch/evidence پشتیبان دیگر. تمام ۲۷ مسیر افزوده‌شده (غیر از خود Worklog) در Tree شاخهٔ main بررسی شدند؛ missing=0.
+- Read-back از main انجام شد: Worklog با Blob `1ed9a21997059f953678bb5e9644d8fd1858c241` و گزارش جامع با Blob `aa181ad386bb5b6803d552f1769770fcbbd7bd67` دریافت شدند. عنوان جاری Worklog تاریخ 2026-12-28 را نشان می‌دهد و اصلاح وضعیت Sideways Memo در انتهای ثبت جدید موجود است.
+- Patchهای Causal LEGACY، Child Cache، Pivot Lookup و Sideways Memo با Blobهای GitHub شاخهٔ پژوهشی تطبیق داده شدند؛ نسخه‌های منتقل‌شده به main بازسازی دستی نیستند.
+- هیچ فایل تاریخی حذف یا بازنویسی نشده است؛ فقط بلوک وضعیت جاری در بالای Worklog تازه‌سازی شده و اصلاحات/شواهد جدید به انتهای آن append شده‌اند. Source/Release رسمی و ABI تغییر نکرده‌اند.
+- این ثبت صرفاً تأیید مستندسازی و نگهداری در main است؛ هیچ Build، Probe یا پذیرش ساختاری تازه‌ای ادعا نمی‌شود.
