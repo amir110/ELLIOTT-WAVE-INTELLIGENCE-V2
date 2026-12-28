@@ -1,17 +1,20 @@
-## وضعیت جاری پروژه — آخرین بازبینی 2026-12-27
+## وضعیت جاری پروژه — آخرین بازبینی 2026-12-28
 
-- **نسخهٔ رسمی نرم‌افزار:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`، ABI `0x00020009`؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`. هیچ Release نرم‌افزاری جدیدی ساخته نشده؛ Patchهای Causal LEGACY و Child Cache فقط در شاخهٔ پژوهشی هستند.
-- **تأیید کاربر:** Build/اجرای بستهٔ رسمی و Indicator روی MT5 تأیید شده؛ Parity سه‌پروفایلی و Smoke بسته‌اند و نباید تکرار شوند.
-- **دادهٔ واقعی Hugging Face:** Release داده با tag `hf-xauusd-ticks-2021-2026-v1` شامل هر ۱۰ پارت آرشیو Tick و Index است. نسخهٔ محلی `HF_XAUUSD_TICKS_part-01.zip` از Library حذف شد چون SHA-256 و اندازه‌اش دقیقاً با دارایی Release برابر بود. داده در Release باقی است.
-- **Target/Projection/Trade:** ممیزی قبلی ۱۰ Snapshot، ۲۷ Target و ۵ چرخهٔ Quote-aware دارد؛ برای Win rate/Expectancy مستقل کافی نیست. Target، Projection، Trade Geometry، RR و احتمال لمس اهداف همچنان OPEN هستند.
-- **Count/Root:** Lookbackهای ۱ تا ۵ ساله حساسیت واقعی threshold و Parent/Child lineage را نشان داده‌اند. در شاخهٔ Causal LEGACY با پنجرهٔ ۹۰روزه و Parent-scoped child، اجرای ۶M کامل شد: ۹۵۷ Pivot، ۱۲۳ Wave، ۷ Validated، ۱۱۶ Provisional و ۱ In-progress. Root باقی‌مانده ۱۲ Leg کامل با ۶ Validated و ۶ Unvalidated دارد؛ پذیرش Count باز است.
-- **Causal LEGACY performance:** Child raw-swing cache در ۶M زمان اجرا را از 34.659s به 15.77s کاهش داد (54.5%)، با امضای ساختاری ثبت‌شدهٔ یکسان و CTest برابر 6/6 PASS. اجرای ۱۲M بدون Cache در 900.005s و اجرای ۱۲M با Cache در 900.006s هر دو `INCOMPLETE_TIMEOUT` شدند؛ هیچ Snapshot کامل ۱۲M وجود ندارد. ۲۴M نهایی هنوز اجرا نشده است.
-- **گام فنی فوری:** instrumentation/profiling برای تفکیک هزینهٔ CHILD_HIERARCHY، تعداد و عمق درخواست‌های recursive، ساخت Child Swing، Validation و Root refinement؛ بدون سقف پنهان برای Anchor/Candidate/Sub-tests. پس از رفع گلوگاه، ۱۲M و سپس ۲۴M با همان Snapshot/Hash اجرا شوند.
-- **ترتیب پذیرش:** (۱) رفع گلوگاه و تثبیت Count/Root/Parent-Child در ۱۲M و ۲۴M؛ (۲) تکمیل Target/Projection/Trade Geometry و Reward/Risk با Snapshotهای مستقل و بازارهای متفاوت؛ (۳) پوشش ساختاری M1 قدیمی‌تر به‌صورت structure-only؛ (۴) ارزیابی بلندمدت ATR/MDF و بهینه‌سازی Performance. هیچ Trade از ساختار Provisional/Unconfirmed مجاز نیست.
-- **Library:** 350 فایل پیش از پاک‌سازی؛ 76 باقی‌مانده؛ 274 حذف‌شده. گزارش پاک‌سازی و نتیجهٔ آخرین اجرای Causal در ضمیمه‌های زیر ثبت شده‌اند.
-- **گزارش‌ها:** `docs/PROJECT_WORKLOG_APPEND_20261227_LIBRARY_CLEANUP_AND_CAUSAL_REPLAY_FA.md` و `docs/PROJECT_WORKLOG_APPEND_20261227_CHILD_CACHE_PERFORMANCE_FA.md`. آخرین وضعیت ۱۲M در شاخهٔ `research/causal-legacy-child-20261227` ثبت شده است.
+- **مرجع رسمی دفتر کار:** شاخهٔ `main` در همین مخزن؛ همهٔ وضعیت جاری، تصمیم‌ها، گزارش‌ها و شواهد لازم باید در main ثبت و نگهداری شوند. Worklog پیش از هر اقدام خوانده و پس از هر اقدام معنادار به‌روزرسانی و دوباره بررسی می‌شود. شاخه‌های پژوهشی فقط منبع provenance و آزمایش‌اند و بدون تطبیق نباید جای مرجع main بنشینند.
+- **نسخهٔ رسمی نرم‌افزار:** `ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip`، ABI `0x00020009`؛ SHA-256=`bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2`. Build/کامپایل و اجرای Indicator روی چارت MT5 قبلاً توسط کاربر تأیید شده است؛ این گیت بسته است و نباید تکرار شود. Parity/Smoke بسته نیز تکرار نشوند.
+- **موضوع فنی محوری:** مشکل حساسیت Count/Root به پنجره از وابستگی upstream آستانهٔ Top Swing به `windowRange` و `averageLogRange` کل تاریخچه تشخیص داده شد. کالیبراسیون علّی LEGACY، Metadata فریز‌شده در Pivot تأییدشده، Parent-scoped Child و Parent-confirmation gate تا تمام Degreeهای LEGACY در شاخهٔ پژوهشی پیاده‌سازی شده‌اند؛ هنوز Market Acceptance ندارند و وارد Release رسمی نشده‌اند.
+- **Context/Root:** مرز چپ ناقص، Context expansion و Root fingerprint دوگسترشی در ABI پژوهشی `0x0002000A` پیاده‌سازی شده‌اند؛ Build C++/CTest=6/6 PASS و MQL static scan=18 فایل/صفر issue. MetaEditor و MT5 برای ABI پژوهشی اجرا نشده‌اند. شرط دو Transition متوالی با Root fingerprint یکسان در بازار هنوز اثبات نشده است.
+- **شاهد 6M:** 17,419 کندل، 957 Pivot، 123 Wave، 7 Validated، 116 Provisional، 1 In-progress؛ Root منتخب 12 Leg کامل / 6 Validated / 6 unresolved؛ Count پذیرفته نیست.
+- **شاهد 12M بهینه‌شده:** ورودی 29,429 کندلی با SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`; یک اجرای کامل 358.53s با 1,955 Pivot، 217 Wave، 19 Validated، 198 Provisional و 1 In-progress ثبت شد. Root 17 Leg کامل / 10 Validated / 7 unresolved دارد (G2 A/C/E، G4 A/B/C، G5 W1). Targets=0 و TradeAdvisor در این Probe خاموش بوده است؛ Count هنوز OPEN است.
+- **Performance:** Triangle terminal fast path، VUnchecked، Sparse Table و Pivot Lookup Cache در Patchهای پژوهشی، با Replayهای exact-output جداگانه تست شدند. Pivot cache در جفت اجرای مستقل 12M زمان را از 614.728s به 519.565s (15.48%) کاهش داد و 1,979 خط Engine را دقیقاً حفظ کرد؛ Sparse Table یک Replay 315s با خروجی مرجع برابر داشت. این اعداد از جفت/نسخه‌های متفاوت‌اند و نباید به‌صورت یک Benchmark واحد مخلوط شوند.
+- **24M:** ورودی واقعی 52,982 کندلی با SHA `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` در اجرای Pivot Cache پس از 900s Timeout شد؛ بدون Snapshot/PROBE_COMPLETE. وضعیت INCOMPLETE_TIMEOUT است، نه رد ساختار.
+- **Sideways Memo:** Patch محلی resolver Build شد و CTest=6/6 و Foundation PASS ثبت شده‌اند؛ اما Replay دقیق 12M پس از قطع محیط نتیجهٔ نهایی قابل بازیابی ندارد. پس `NOT VERIFIED / NOT ACCEPTED` است؛ هیچ PASS یا بهبود Performance ادعا نمی‌شود.
+- **داده:** M15 واقعی HF با 118,272 کندل مشاهده‌شده، SHA `6b33f21ac2ed8636eb40662c4e0eb33dbc6e15480ed1bcbdd061ba956f608c086`. هیچ synthetic/resampling/interpolation/gap-fill در تست‌های گزارش‌شده استفاده نشده است. پوشش Native M1 قدیمی‌تر و اجرای 2011–2024 هنوز کامل/اجرا نشده‌اند.
+- **اولویت ادامهٔ همین Workstream:** تعیین تکلیف Sideways Memo روی 12M با برابری دقیق 1,979 خط Engine؛ سپس پروفایل به‌روز و 24M فقط بعد از اثبات exact-output. بعد، Root/Count و دوگسترشی Context؛ هیچ سقف پنهان Anchor/Candidate/Sub-test و هیچ تضعیف قانون Elliott مجاز نیست.
+- **Target/Projection/Trade Geometry، RR و احتمال لمس اهداف** همچنان گیت پذیرش مستقل و باز هستند؛ MDF/ATR بلندمدت نیز هنوز پذیرش نشده‌اند. هیچ ساختار provisional/unconfirmed مجوز Trade ندارد. SMC وارد شمارش Elliott/Calibration فعلی نمی‌شود.
+- **ثبت و نگهداری:** گزارش جامع وضعیت ۲۸ دسامبر در `docs/PROJECT_WORKLOG_APPEND_20261228_WINDOW_CONTEXT_STABILITY_RESEARCH_FA.md` و گزارش‌ها، Patchها و شواهد قابل‌بازیابی در `docs/`، `research_artifacts/` و `evidence/` همین شاخه main نگهداری می‌شوند.
 
-> ثبت‌های Candidate و شماره‌نسخه‌های میانی در ادامهٔ دفتر، سوابق تاریخی مراحل توسعه‌اند؛ وضعیت جاری، نسخهٔ رسمی `v0.2.139` و شاخهٔ Causal LEGACY به‌عنوان پژوهشِ منتشرنشده است.
+> ثبت‌های Candidate و شماره‌نسخه‌های میانی سوابق تاریخی‌اند؛ Release قابل استفاده همچنان v0.2.139 است و هیچ Patch پژوهشی به‌عنوان Release یا رفتار Production پذیرفته نشده است.
 ---
 
 ## 2026-12-22 — User confirmed MetaEditor compilation after BOM repair
@@ -4088,3 +4091,48 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Same 12M input (29,429 rows, SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`) is currently running under detached 900s wrapper; durable local log is `/mnt/data/ew_work/recovery/sideways_memo_12m_probe.log`. At report time it had no final Snapshot yet. No 12M acceptance or runtime improvement is claimed until `PROBE_COMPLETE` and exact output comparison.
 - Required exact baseline: 1,979 engine lines, normalized SHA `c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e`. Any engine payload/diagnostic drift rejects this optimization.
 - Current profiling samples and hashes are summarized in `docs/SIDEWAYS_RESOLVER_LOCAL_MEMO_20261228_FA.md`. This remains research-only; official v0.2.139/ABI `0x00020009` and the user-approved MT5 gate are unchanged. No software Release or Delivery ZIP.
+
+
+## 2026-12-28 — همگام‌سازی مرجع main و ثبت جامع پنجرهٔ تحلیل / Count stability
+
+### قاعدهٔ مرجع و فرآیند اجباری
+- کاربر مجدداً و صریحاً تعیین کرد که شاخهٔ `main` مرجع اصلی دفتر کار است و تمام وضعیت‌ها، تصمیم‌ها، اسناد کاری، Patchهای قابل‌بازیابی و شواهد لازم باید در همین شاخه به‌روزرسانی و نگهداری شوند.
+- بند 9.5 این Worklog بدون تغییر معتبر است: پیش از هر اقدام باید نسخهٔ جاری Worklog و اسناد مرتبط از GitHub خوانده شود؛ پس از هر اقدام معنادار، Worklog به‌صورت افزایشی ثبت و سپس از main دوباره خوانده و تأیید شود.
+- در این نوبت ابتدا Worklog کامل main (4,091 خط در زمان شروع) خوانده شد؛ وضعیت فعلی، آخرین ثبت Sideways Memo، قراردادهای ثابت پروژه و گیت‌های بسته بررسی شدند. سپس اسناد RCA/Calibration/Count و گزارش‌های پژوهشی جدید با یکدیگر تطبیق داده شدند. هیچ Smoke، Parity، Build رسمی یا MT5 گیت بسته‌ای تکرار نشد.
+- Branch `research/causal-legacy-sideways-memo-20261228` نسبت به main واگرا بود: 61 commit ahead و 38 commit behind. به‌جای Merge کامل و ورود تاریخچهٔ نامرتبط/متعارض، فقط گزارش‌ها، Patchها و evidence مرتبط به‌صورت انتخابی به main منتقل شدند. محتوای تاریخی اسناد اصلی دستکاری یا حذف نشد.
+- گزارش جامع این مرحله: `docs/PROJECT_WORKLOG_APPEND_20261228_WINDOW_CONTEXT_STABILITY_RESEARCH_FA.md`.
+
+### اصلاح صریح وضعیت معلق Sideways Memo
+- ثبت قبلی main در خطوط تاریخی 4081–4091 می‌گفت Replay دوازده‌ماههٔ Sideways Memo زیر wrapper اجرا می‌شود. این عبارت فقط وضعیت هنگام ثبت بود و اکنون دیگر وضعیت جاری نیست.
+- طبق گزارش و بررسی Workspace پس از reset، process و log نهایی قابل بازیابی نبودند. هیچ `PROBE_COMPLETE`، Snapshot نهایی، Hash خروجی نهایی یا مقایسهٔ exact-output در دسترس نیست.
+- **Correction:** وضعیت Replay این Patch برابر `NOT VERIFIED / NOT ACCEPTED` است؛ نه در حال اجرا، نه PASS و نه structural FAIL. Build/CTest خود Patch همچنان PASS مستند دارد.
+- معیار پذیرش بدون تغییر است: اجرای همان 12M، 29,429 ردیف، ورودی SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`، Snapshot ثابت `2026-05-18T00:00:00Z`، LEGACY/90D/Parent-scoped Child و Anchor/Candidate/Sub-test caps صفر؛ نیازمند `PROBE_COMPLETE`، Search/Validation کامل، `incomplete=0`، Budget Stop صفر و برابری دقیق 1,979 خط Engine با Hash نرمال‌شدهٔ `c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e`.
+- اگر خروجی دقیقاً برابر نباشد، Memo برای استفاده پذیرفته نمی‌شود؛ خروجی baseline قبلی حفظ می‌شود و هیچ قانون Elliott یا دامنهٔ جست‌وجو برای سبزکردن تست تغییر نمی‌کند.
+
+### وضعیت Window/Calibration/Root پس از تطبیق
+- علت ریشه‌ای همان RCA اصلی 25 دسامبر است: Threshold وابسته به دامنهٔ کل Context، پیش از Root ranking، Swing/Pivot universe را تغییر می‌دهد. شواهد پنج Lookback و Candidateهای Segment مشترک در `docs/WINDOW_SENSITIVITY_RCA_20261225_FA.md` حفظ شده‌اند.
+- کالیبراسیون Rolling causal از Top-level به Child و تمام Degreeهای LEGACY تعمیم یافته، Metadata Pivot در تأیید فریز می‌شود و Child range به Parent محدود است. این کد پژوهشی است؛ Release رسمی v0.2.139/ABI 0x00020009 تغییر نکرده است.
+- Boundary incomplete، request برای Context قدیمی‌تر و Root fingerprint دوگسترشی در ABI پژوهشی 0x0002000A مستندند. قرارداد C++ و CTest=6/6 PASS است؛ MQL static scan=18/0؛ MetaEditor/MT5 برای ABI پژوهشی NOT RUN.
+- 6M نهایی پس از Parent-scoped Child: 957 Pivot، 123 Wave، 7 Validated؛ Root 12 Leg کامل / 6 Validated / 6 unresolved.
+- 12M بهینه‌شده: 1,955 Pivot، 217 Wave، 19 Validated؛ Root 17 Leg کامل / 10 Validated / 7 unresolved (G2 A/C/E؛ G4 A/B/C؛ G5 W1). محاسبات کامل بودنش Root/Count را نمی‌پذیرد.
+- 24M با 52,982 کندل در اجرای Pivot Cache پس از 900 ثانیه Timeout شد، بدون Snapshot و PROBE_COMPLETE. این وضعیت INCOMPLETE_TIMEOUT است.
+- هیچ دو انتقال متوالی Context با Root کاملاً validated و fingerprint یکسان در شواهد واقعی ثبت نشده؛ Count/Root acceptance همچنان OPEN است.
+
+### بهینه‌سازی و شواهد قابل‌بازیابی
+- Triangle terminal fast path، VUnchecked، Sparse RMQ، Pivot Lookup Cache و Sideways Memo همگی به‌عنوان تغییرات research-only نگهداری می‌شوند؛ هیچ‌کدام به Release رسمی منتقل نشده‌اند.
+- Pivot Lookup Cache در جفت 12M هم‌ورودی، 614.728s در baseline و 519.565s در نسخهٔ Cache داشت؛ صرفه‌جویی 15.48%. تمام 1,979 خط Engine پس از normalization برابر و Hash نرمال‌شده `c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e` بود.
+- Sparse RMQ یک 12M Replay برابر 315s داشت که 1,977 خط Engine غیر-footer آن با مرجع دقیقاً برابر بود؛ CTest=6/6 و Foundation PASS. این Benchmark مستقل از جفت 614.728/519.565s است و نباید به‌صورت یک سری واحد گزارش شود.
+- Sideways Resolver Memo از نظر Build/Test PASS است؛ ولی replay 12M نتیجهٔ قابل‌بازیابی ندارد و باید یک‌بار از روی chain دقیق و تمیز دوباره اجرا شود. پس از تأیید exact-output، 24M فقط با پروفایل گلوگاه به‌روز اجرا می‌شود؛ اجرای 24M قبلی با همان binary بدون تشخیص گلوگاه تکرار نمی‌شود.
+
+### فایل‌های اضافه/به‌روزرسانی‌شده در main
+- گزارش‌های موجود پژوهشی در `docs/` منتقل شدند: Build replay، Causal Child، Child cache، Execution resume، Performance optimization، Triangle fast path، Sparse RMQ، Pivot Lookup Cache و Sideways Resolver Memo.
+- زنجیرهٔ بازتولید Patchها، شامل Patch اصلی Causal LEGACY، Child cache، profile optimizations، Triangle fast path، Sparse RMQ، Pivot cache و Sideways Memo در مسیرهای اصلی/ `research_artifacts/` نگهداری شد.
+- شواهد CMake/CTest/dry-run، manifest Hashها، metadata ورودی 24M، لاگ Timeout و نتایج rebuild به main منتقل شدند. Hash فایل‌های Patch و evidence در گزارش‌های همراه ثبت شده‌اند؛ فایل‌های تاریخی دستکاری نشدند.
+- فایل‌های RCA پنجره، گزارش Calibration/Context و گزارش تعمیم تمام Degreeها که از قبل در main موجود بودند، حفظ شدند و به‌جای ساختن duplicate، از همان اسناد استفاده شده است.
+
+### وضعیت پذیرش و اقدام بعدی
+- این Commit فقط همگام‌سازی Worklog، انتقال اسناد/شواهد و اصلاح وضعیت ثبت‌شده است؛ هیچ کد Production تغییر نکرده و هیچ Probe جدیدی اجرا نشده است.
+- گیت کاربر برای v0.2.139، Parity سه‌پروفایلی و Smoke تکرار نشدند.
+- هیچ Candidate/Release ZIP جدیدی ساخته نشد. نسخهٔ رسمی و ABI رسمی دست‌نخورده‌اند.
+- Next action: clean recovery/replay دقیق Sideways Memo روی 12M و exact-payload comparison؛ پس از آن fresh profiling و 24M. Root stability و Count همچنان معیار پذیرش‌اند.
+- کاربر برای این مرحله داده یا فایل تازه‌ای لازم نیست؛ **فعلاً چیزی از تو لازم ندارم.**

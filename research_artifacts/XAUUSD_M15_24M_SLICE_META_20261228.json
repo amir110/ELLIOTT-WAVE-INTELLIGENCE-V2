@@ -1,0 +1,19 @@
+{
+  "window": "24M",
+  "analysis_start_utc": "2024-05-18T00:00:00+00:00",
+  "warmup_start_utc": "2024-02-18T00:00:00+00:00",
+  "snapshot_bar_timestamp_utc": "2026-05-18T00:00:00+00:00",
+  "rows": 52982,
+  "first_bar_utc": "2024-02-18T23:00:00+00:00",
+  "last_bar_utc": "2026-05-18T00:00:00+00:00",
+  "extended_gap_count_gt_45m": 579,
+  "largest_gap_ms": 263700000,
+  "csv_sha256": "2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff",
+  "source": "CarlosSilva1/xauusd-ticks",
+  "dataset_revision": "d14fc64dc3b0452732e60662d94b500a6bb3d534",
+  "license": "CC-BY-4.0",
+  "synthetic_bars": 0,
+  "interpolation": 0,
+  "gap_filling": 0,
+  "resampling": 0
+}

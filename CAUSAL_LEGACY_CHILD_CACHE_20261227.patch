@@ -1,0 +1,66 @@
+--- a/include/ew_v17014/ew_analysis_engine.hpp
++++ b/include/ew_v17014/ew_analysis_engine.hpp
+@@ -528,6 +528,7 @@
+         CEWRangeExtremaIndex rangeExtremaIndex;
+         std::map<std::pair<int, int>, std::vector<SEWSwing>> atrSubSwingCache;
+         std::map<std::tuple<int, int, int>, std::vector<SEWSwing>> mdfSubSwingCache;
++        std::map<std::tuple<int, int, bool, int, std::uint64_t>, std::vector<SEWSwing>> legacySubSwingCache;
+         std::map<std::pair<int, int>, int> pivotIntervalFingerprints;
+         std::uint64_t pivotIntervalFingerprintRevision = std::numeric_limits<std::uint64_t>::max();
+         std::array<CEWMultiDegreeFractalDetector, EW_MAX_DEGREES> fractalDetectors;
+@@ -580,6 +581,11 @@
+     // ATR settings are immutable for one Analyze() invocation; returned
+     // vectors are copied so downstream ledger merges cannot mutate cached data.
+     std::map<std::pair<int, int>, std::vector<SEWSwing>> atrSubSwingCache_;
++    // Parent-scoped causal LEGACY child swings are a pure function of the
++    // immutable Analyze snapshot plus interval, direction, confirmation bar,
++    // and sensitivity. Cache raw swings only; downstream validation/ledger
++    // state is never cached.
++    std::map<std::tuple<int, int, bool, int, std::uint64_t>, std::vector<SEWSwing>> legacySubSwingCache_;
+     // MDF child swing construction is a pure function of (degree, from, to)
+     // within one immutable Analyze() snapshot and config; cache only raw swings.
+     std::map<std::tuple<int, int, int>, std::vector<SEWSwing>> mdfSubSwingCache_;
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -1071,12 +1071,17 @@
+ std::vector<SEWSwing> CEWElliottAnalysisEngine::BuildSubSwings(const SEWSubBuildRequest& request) {
+     if (config_.swingMethod == EW_SWING_LEGACY && config_.causalLegacyCalibrationDays > 0 &&
+         request.causalSensitivity > 0.0) {
++        const auto key = std::make_tuple(request.startBar, request.endBar, request.startIsHigh,
++            request.startConfirmationBar, DoubleBits(request.causalSensitivity));
++        const auto cached = legacySubSwingCache_.find(key);
++        if (cached != legacySubSwingCache_.end()) return cached->second;
+         std::vector<SEWSwing> built;
+         (void)EWBuildCausalLegacySwings(current_.high, current_.low,
+             legacyCalibrationProfiles_, request.startBar, request.endBar,
+             request.startIsHigh, request.causalSensitivity, config_.minSwingBars,
+             config_.useLog, built, request.startConfirmationBar, nullptr,
+             request.startBar, current_.time[static_cast<std::size_t>(request.startBar)]);
++        legacySubSwingCache_.emplace(key, built);
+         return built;
+     }
+     // ATR swing construction is a pure function of the exact bar interval and
+@@ -2449,6 +2454,7 @@
+     state.rangeExtremaIndex = rangeExtremaIndex_;
+     state.atrSubSwingCache = atrSubSwingCache_;
+     state.mdfSubSwingCache = mdfSubSwingCache_;
++    state.legacySubSwingCache = legacySubSwingCache_;
+     state.pivotIntervalFingerprints = pivotIntervalFingerprints_;
+     state.pivotIntervalFingerprintRevision = pivotIntervalFingerprintRevision_;
+     state.fractalDetectors = fractalDetectors_;
+@@ -2468,6 +2474,7 @@
+     rangeExtremaIndex_ = state.rangeExtremaIndex;
+     atrSubSwingCache_ = state.atrSubSwingCache;
+     mdfSubSwingCache_ = state.mdfSubSwingCache;
++    legacySubSwingCache_ = state.legacySubSwingCache;
+     pivotIntervalFingerprints_ = state.pivotIntervalFingerprints;
+     pivotIntervalFingerprintRevision_ = state.pivotIntervalFingerprintRevision;
+     fractalDetectors_ = state.fractalDetectors_;
+@@ -3361,6 +3368,7 @@
+     pivotMergeTrace_.clear();
+     atrSubSwingCache_.clear();
+     mdfSubSwingCache_.clear();
++    legacySubSwingCache_.clear();
+     pivotMergeTraceCallCount_ = 0;
+     subBuildRequestTraceRecorded_ = 0;
+     subBuildRequestTraceDropped_ = 0;

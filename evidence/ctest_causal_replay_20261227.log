@@ -1,0 +1,17 @@
+Internal ctest changing into directory: /mnt/data/ew_work/research/CPP_Migration_v1.70.14/build
+Test project /mnt/data/ew_work/research/CPP_Migration_v1.70.14/build
+    Start 1: ew_legacy_real_market_tests
+1/6 Test #1: ew_legacy_real_market_tests ..........   Passed    0.01 sec
+    Start 2: ew_registry_abi_real_market_tests
+2/6 Test #2: ew_registry_abi_real_market_tests ....   Passed    0.05 sec
+    Start 3: ew_alternate_count_model_tests
+3/6 Test #3: ew_alternate_count_model_tests .......   Passed    0.00 sec
+    Start 4: ew_analysis_abi_tests
+4/6 Test #4: ew_analysis_abi_tests ................   Passed    0.06 sec
+    Start 5: ew_sub_resolver_chronology_tests
+5/6 Test #5: ew_sub_resolver_chronology_tests .....   Passed    0.00 sec
+    Start 6: ew_legacy_causal_calibration_tests
+6/6 Test #6: ew_legacy_causal_calibration_tests ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 6
+Total Test time (real) = 0.14 sec

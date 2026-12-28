@@ -1,0 +1,30 @@
+Clean reconstruction verification — 28 Dec 2026
+Official package:
+- ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip
+- SHA-256 bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2
+
+Patch chain:
+1. CAUSAL_LEGACY_CHILD.patch — dry-run/apply PASS
+2. CAUSAL_LEGACY_CHILD_CACHE.patch — dry-run/apply PASS; Hunk #3 fuzz=1
+3. PROFILE_OPTIMIZATIONS.patch — dry-run/apply PASS
+4. TRIANGLE_FASTPATH_V_UNCHECKED.patch — dry-run/apply PASS
+5. SPARSE_RMQ.patch — dry-run/apply PASS
+6. PIVOT_LOOKUP_CACHE_20261227.patch — clean-base dry-run PASS after correcting test hunk
+
+Final Pivot patch:
+- SHA-256 4143dac2c164474f5cec1f57a3dcbc37029928d43643a69245a0492cff0925e5
+- 9,437 bytes
+- Git blob 5fa498b0b2033ba342a2c1c549e599f787f83a82
+
+Build and tests:
+- GNU C++ 14.2 / CMake Release configure PASS
+- Full ordinary Release targets built; ew_target_coverage_probe separately built PASS
+- ew_v17014_foundation_tests separately built PASS
+- CTest 6/6 PASS
+- Foundation: PASS: v1.70.14 domain foundation tests
+- Configure log SHA-256 4b27290afacd80dee73e07f0af748905b0ac4dc8a2e7fa7c8ee1402aca5c9316
+- Build log SHA-256 61cca14b798af53dc59a12d5716d627e7723bab47421641ad6af7bd7f85d86dd
+- CTest log SHA-256 636bc147831e7a4e3b5548f2eac5c5245888b1ab36268b411f9a984522c015a3
+- Foundation log SHA-256 a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a
+
+The official v0.2.139 archive was only read/extracted; no MQL5/ABI files or Release package were modified.

@@ -1,0 +1,191 @@
+--- a/include/ew_v17014/ew_pivot_ledger.hpp
++++ b/include/ew_v17014/ew_pivot_ledger.hpp
+@@ -46,11 +46,25 @@
+                                         bool isHigh, datetime confirmedTime,
+                                         const SEWPivotCalibrationMeta* calibration,
+                                         int* resultingIndex);
++    struct STimeSideCacheEntry {
++        datetime time = 0;
++        int index = -1;
++        bool isHigh = false;
++    };
++    static constexpr std::size_t kTimeSideCacheSize = 4096;
++    static_assert((kTimeSideCacheSize & (kTimeSideCacheSize - 1U)) == 0U,
++                  "time-side cache size must be a power of two");
++    static std::size_t TimeSideCacheSlot(datetime time, bool isHigh) noexcept;
++    void StoreTimeSideCache(datetime time, bool isHigh, int index) const noexcept;
++    void ClearTimeSideCache() noexcept;
+ 
+     std::vector<SEWPivotRec> m_pivots;
+     // Side index keeps vector positions stable for public indexed access while
+     // making the frequent (extremeTime, side) lookup constant-time.
+     std::unordered_map<datetime, std::array<int, 2>> m_indexByTime;
++    // Positive-only direct-mapped cache for frequently repeated (time, side)
++    // lookups. Indices remain stable on append; Reset/PruneBefore clear it.
++    mutable std::array<STimeSideCacheEntry, kTimeSideCacheSize> m_timeSideCache{};
+     std::uint64_t m_nextId = 1;
+     std::uint64_t m_revision = 0;
+     std::string m_symbol;
+--- a/src/ew_pivot_ledger.cpp
++++ b/src/ew_pivot_ledger.cpp
+@@ -11,6 +11,7 @@
+ void CEWPivotLedger::Reset(const std::string& symbol, const std::int32_t timeframe) {
+     m_pivots.clear();
+     m_indexByTime.clear();
++    ClearTimeSideCache();
+     m_nextId = 1;
+     ++m_revision;
+     m_symbol = symbol;
+@@ -31,10 +32,44 @@
+     return std::abs(m_pivots[static_cast<std::size_t>(index)].price - price) <= eps;
+ }
+ 
++std::size_t CEWPivotLedger::TimeSideCacheSlot(const datetime time,
++                                                  const bool isHigh) noexcept {
++    // Datetime keys are regularly spaced (e.g. observed M15 timestamps), so
++    // masking their low bits directly creates severe aliasing. SplitMix64
++    // avalanches the full timestamp before selecting a direct-mapped slot.
++    std::uint64_t mixed = static_cast<std::uint64_t>(time);
++    if (isHigh) mixed ^= 0x9e3779b97f4a7c15ULL;
++    mixed += 0x9e3779b97f4a7c15ULL;
++    mixed = (mixed ^ (mixed >> 30U)) * 0xbf58476d1ce4e5b9ULL;
++    mixed = (mixed ^ (mixed >> 27U)) * 0x94d049bb133111ebULL;
++    mixed ^= mixed >> 31U;
++    return static_cast<std::size_t>(mixed) & (kTimeSideCacheSize - 1U);
++}
++
++void CEWPivotLedger::StoreTimeSideCache(const datetime time, const bool isHigh,
++                                        const int index) const noexcept {
++    if (index < 0) return;
++    auto& entry = m_timeSideCache[TimeSideCacheSlot(time, isHigh)];
++    entry.time = time;
++    entry.isHigh = isHigh;
++    entry.index = index;
++}
++
++void CEWPivotLedger::ClearTimeSideCache() noexcept {
++    for (auto& entry : m_timeSideCache) entry = STimeSideCacheEntry{};
++}
++
+ int CEWPivotLedger::FindIndexTimeSide(const datetime time, const bool isHigh) const {
++    const auto& cached = m_timeSideCache[TimeSideCacheSlot(time, isHigh)];
++    if (cached.index >= 0 && cached.time == time && cached.isHigh == isHigh &&
++        static_cast<std::size_t>(cached.index) < m_pivots.size())
++        return cached.index;
++
+     const auto found = m_indexByTime.find(time);
+     if (found == m_indexByTime.end()) return -1;
+-    return found->second[isHigh ? 1U : 0U];
++    const int index = found->second[isHigh ? 1U : 0U];
++    StoreTimeSideCache(time, isHigh, index);
++    return index;
+ }
+ 
+ std::uint64_t CEWPivotLedger::MergeConfirmed(const datetime extremeTime,
+@@ -93,9 +128,11 @@
+         extremeTime, std::array<int, 2>{{-1, -1}});
+     const std::size_t side = isHigh ? 1U : 0U;
+     if (!inserted.second && inserted.first->second[side] >= 0) {
+-        // Defensive fallback for a stale precomputed index. The analysis engine
+-        // is single-threaded, so this is not expected in normal execution.
+-        return MergeConfirmedAtIndex(inserted.first->second[side], extremeTime, price,
++        // Defensive fallback for a stale precomputed index. Populate the cache
++        // with the authoritative map index before following the merge path.
++        const int existingIndex = inserted.first->second[side];
++        StoreTimeSideCache(extremeTime, isHigh, existingIndex);
++        return MergeConfirmedAtIndex(existingIndex, extremeTime, price,
+                                      isHigh, confirmedTime, calibration, resultingIndex);
+     }
+     SEWPivotRec record;
+@@ -110,6 +147,7 @@
+     const int newIndex = static_cast<int>(m_pivots.size());
+     m_pivots.push_back(record);
+     inserted.first->second[side] = newIndex;
++    StoreTimeSideCache(extremeTime, isHigh, newIndex);
+     if (resultingIndex != nullptr) *resultingIndex = newIndex;
+     ++m_revision;
+     return record.pivotId;
+@@ -152,6 +190,7 @@
+             if (index < 0) index = static_cast<int>(i);
+         }
+         ++m_revision;
++        ClearTimeSideCache();
+     }
+ }
+ 
+--- a/tests/ew_v17014_foundation_tests.cpp
++++ b/tests/ew_v17014_foundation_tests.cpp
+@@ -29,6 +29,7 @@
+ #include <iostream>
+ #include <limits>
+ #include <string>
++#include <unordered_map>
+ #include <vector>
+ 
+ namespace {
+@@ -301,6 +302,65 @@ int main() {
+     Check(!ledger.TryGet(1, record) && ledger.PriceAt(-1) == 0.0 && ledger.ConfirmTimeAt(99) == 0,
+           "pivot ledger bounds checks");
+ 
++
++    // Positive-only direct-mapped cache for exact Pivot Ledger (time, side) lookup.
++    CEWPivotLedger lookupCacheLedger;
++    Check(lookupCacheLedger.Find(3000, 100.0, false) == -1,
++          "pivot lookup cache miss before insert is not cached as a negative result");
++    const auto cacheFirstId = lookupCacheLedger.MergeConfirmed(3000, 100.0, false, 3010);
++    Check(cacheFirstId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0,
++          "pivot lookup after a pre-insert miss resolves the newly inserted record");
++    const auto cacheSlot = [](std::uint64_t value, bool isHigh) {
++        std::uint64_t mixed = value;
++        if (isHigh) mixed ^= 0x9e3779b97f4a7c15ULL;
++        mixed += 0x9e3779b97f4a7c15ULL;
++        mixed = (mixed ^ (mixed >> 30U)) * 0xbf58476d1ce4e5b9ULL;
++        mixed = (mixed ^ (mixed >> 27U)) * 0x94d049bb133111ebULL;
++        mixed ^= mixed >> 31U;
++        return static_cast<std::size_t>(mixed) & 4095U;
++    };
++    std::unordered_map<std::size_t, std::uint64_t> seenCacheSlots;
++    std::uint64_t collisionTimeA = 0, collisionTimeB = 0;
++    for (std::uint64_t candidate = 100000; candidate < 200000 && collisionTimeA == 0; ++candidate) {
++        const auto slot = cacheSlot(candidate, false);
++        const auto prior = seenCacheSlots.find(slot);
++        if (prior != seenCacheSlots.end()) {
++            collisionTimeA = prior->second;
++            collisionTimeB = candidate;
++        } else {
++            seenCacheSlots.emplace(slot, candidate);
++        }
++    }
++    Check(collisionTimeA > 0 && collisionTimeB > 0,
++          "pivot lookup test finds two exact same-side cache-slot collisions");
++    const auto cacheSecondId = lookupCacheLedger.MergeConfirmed(
++        static_cast<datetime>(collisionTimeA), 105.0, false,
++        static_cast<datetime>(collisionTimeA + 10));
++    const auto cacheThirdId = lookupCacheLedger.MergeConfirmed(
++        static_cast<datetime>(collisionTimeB), 110.0, false,
++        static_cast<datetime>(collisionTimeB + 10));
++    Check(cacheSecondId > 0 && cacheThirdId > 0 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeA), 105.0, false) == 1 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeB), 110.0, false) == 2,
++          "pivot lookup cache tag protects correctness across a real direct-map collision");
++    const auto cacheFourthId = lookupCacheLedger.MergeConfirmed(351200, 115.0, true, 351210);
++    Check(cacheFourthId > 0 && lookupCacheLedger.Find(3000, 100.0, false) == 0 &&
++          lookupCacheLedger.Find(351200, 115.0, true) == 3,
++          "pivot lookup cache retains stable indices across append-only inserts");
++    lookupCacheLedger.PruneBefore(static_cast<datetime>(collisionTimeA + 1));
++    Check(lookupCacheLedger.Count() == 2 &&
++          lookupCacheLedger.Find(3000, 100.0, false) == -1 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeA), 105.0, false) == -1 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeB), 110.0, false) == 0 &&
++          lookupCacheLedger.Find(351200, 115.0, true) == 1,
++          "pivot lookup cache is invalidated when pruning shifts ledger indices");
++    lookupCacheLedger.Reset("XAUUSD", 16385);
++    Check(lookupCacheLedger.Count() == 0 &&
++          lookupCacheLedger.Find(static_cast<datetime>(collisionTimeB), 110.0, false) == -1 &&
++          lookupCacheLedger.MergeConfirmed(400000, 120.0, false, 400010) > 0 &&
++          lookupCacheLedger.Find(400000, 120.0, false) == 0,
++          "pivot lookup cache and index state are cleared on reset");
++
+     bool isLimit = false, atMarket = false, reclassified = false, passed = false;
+     Check(EWResolvePendingOrderGeometry(1, 99.0, 100.0, 100.1, 0.01, isLimit, atMarket) &&
+           isLimit && !atMarket, "buy below ask is limit");
