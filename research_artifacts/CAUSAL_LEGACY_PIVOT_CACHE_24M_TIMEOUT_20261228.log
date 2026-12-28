@@ -1,0 +1,10 @@
+INPUT_SHA256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+INPUT_ROWS=52982
+COMMAND=build-causal/ew_target_coverage_probe real_context_matrix_90d_parent_scoped/windows/XAUUSD_M15_24M_WITH_90D_WARMUP_TO_20260518.csv --timeframe 15 --symbol XAUUSD_HF_PUBLIC --point 0.001 --digits 3 --meta real_context_matrix_90d_parent_scoped/windows/XAUUSD_M15_24M_WITH_90D_WARMUP_TO_20260518.meta.txt --set-file docs/MT5_XAUUSD_EXHAUSTIVE_CHART_PROFILE_v0.2.134.set --method LEGACY --final-only --market-structure-only --causal-legacy-calibration-days 90 --min-swing-bars 2.5
+STARTED_UTC=2026-12-28T07:00:09+00:00
+INFO market-structure-only: TradeAdvisor will be suppressed even though the input contains spread.
+FINISHED_CHECK_UTC=2026-12-28T07:15:29+00:00
+PROCESS_GONE_PID=983
+PROBE_TIMEOUT=900s
+PROBE_EXIT_CODE=124
+STATUS=INCOMPLETE_TIMEOUT
