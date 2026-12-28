@@ -4287,3 +4287,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 ### اصلاح محتوای بستهٔ EWI_24M_PROFILE_KIT.zip — نسخهٔ نهایی
 - بستهٔ اولیه با Hash ثبت‌شده در ورودی قبلی شامل Runner و README بود؛ در کنترل نهایی مشخص شد ابزار سیستم `zip` که برای ساخت ZIP برگشتی لازم است باید در preflight و دستور نصب Ubuntu نیز صریحاً لحاظ شود.
 - نسخهٔ نهایی با این اصلاح ساخته و دوباره با `unzip -t` اعتبارسنجی شد؛ SHA-256 نهایی بسته: `0262459b8a89a1b1e44ea7bab59e4b1be77e1b09624f183f22a642dbf5293e83`. این Hash جایگزین Hash بستهٔ اولیه برای تحویل است.
+
+
+## 2026-12-28 — رفع خطای انتخاب توزیع WSL در Profile Kit
+
+- گزارش PowerShell کاربر و خروجی سه فرمان WSL بررسی شد. `wsl -l -v` نشان داد default distro برابر `docker-desktop` است و `Ubuntu-24.04` در حال اجراست. `wsl -d Ubuntu-24.04 -- /bin/bash --version` نسخهٔ Bash 5.2.21 را با موفقیت نمایش داد؛ اما `wsl -- /bin/bash --version` در default distro با `/bin/sh: /bin/bash: not found` شکست خورد.
+- Root cause قطعی: Runner قبلی `wsl.exe wslpath ...` و `wsl.exe -- bash -lc ...` را بدون `-d` اجرا می‌کرد؛ بنابراین به default یعنی docker-desktop می‌رفت، نه Ubuntu.
+- `Run-24M-Profile.ps1` اصلاح شد: پارامتر `-Distribution` با پیش‌فرض `Ubuntu-24.04` اضافه شد؛ فهرست توزیع‌ها قبل از اجرا بررسی می‌شود؛ هر دو `wslpath` و اجرای نهایی `/bin/bash` صریحاً با `wsl.exe -d $Distribution` اجرا می‌شوند. README بسته نیز توضیح داده شد.
+- ZIP تازه ساخته و `unzip -t` موفق شد. SHA-256 بستهٔ اصلاح‌شده: `09180cd7ce2216f3bfcb43e2f915fddd9aa39b56c0f4df58513e5347e4906251`.
+- راهنمای GitHub در main به‌روزرسانی شد؛ commit=`7edae4fe807d0d0bff880d55f0f98946f35d7d24`، blob=`809d184e1d3faeb9f0d2773d2cd3b34e0f838f85`.
+- محدودیت اعتبارسنجی: ZIP integrity بررسی شد؛ اجرای واقعی Windows PowerShell/WSL روی دستگاه کاربر پس از اصلاح هنوز انجام نشده است. HF download، Patch-chain Build و Profile همچنان NOT RUN تا اجرای مجدد کاربر.
+- گام بعد: تحویل ZIP اصلاح‌شده به کاربر؛ پس از اجرای آن، فقط در صورت عبور از preflight و بازسازی ورودی canonical، ادامهٔ Sample/Profile را بررسی می‌کنیم. این تغییر پژوهشی/Runner-only است؛ Release رسمی v0.2.139 و ABI دست‌نخورده‌اند.
