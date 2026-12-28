@@ -71,3 +71,31 @@
 
 
 بستهٔ ZIP به‌صورت flat بسته‌بندی شده است؛ فایل‌های آن مستقیماً در پوشهٔ فعلی `EWI_24M_PROFILE_KIT` استخراج می‌شوند و زیرپوشهٔ اضافی ندارند. Cache داده در `~/ewi_24m_profile_work` مستقل از پوشهٔ Kit حفظ می‌شود.
+
+
+## الحاقیهٔ اصلاح Hunkهای ناقص Patchهای 08 تا 10 — ۲۸ دسامبر ۲۰۲۶
+
+اجرای واقعی دوم کاربر در Full به Patch 08 رسید: Base و تمام 10 آرشیو HF تأیید شدند و Patchهای 01 تا 07 اعمال شدند، اما Patch 08 به‌دلیل Unified Diff ناقص با `malformed patch` متوقف شد. Build/Probe آغاز نشده است.
+
+بازبینی Blobهای ثابت در Commit `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea`، پنج Hunk ناقص را مشخص کرد: سه مورد در Patch 08، یک مورد در Patch 09 و یک مورد در Patch 10. بدنهٔ هر Hunk چند خط Context انتهایی را حذف کرده، درحالی‌که شمارنده‌های Header همچنان تعداد کامل را اعلام می‌کنند.
+
+Runner از این نسخه به بعد:
+- ابتدا Hash اصل هر Patch را با SHA-256 یا Git Blob SHA-1 کنترل می‌کند.
+- فقط برای پنج Hunk دقیقاً فهرست‌شده، Context انتهایی را از Source همان لحظه بازسازی می‌کند.
+- خطوط حذف‌شونده و محتوای Source را کنترل می‌کند و هر Hunk ناقص خارج از Allowlist را رد می‌کند.
+- شمارنده‌های Hunk یا خطوط اضافه/حذف را تغییر نمی‌دهد.
+- `patch --dry-run --batch --fuzz=2` را قبل از Apply اجباری نگه می‌دارد؛ fuzz بالاتر استفاده نمی‌شود.
+
+Helper: `scripts/repair_truncated_unified_patch.py`
+Tests: `tests/test_patch_context_repair.py` — 9 tests PASS.
+Hash utility tests — PASS.
+Patch 01 تا 05 در استخراج پاک Base v0.2.139 با Runner/helper جدید به‌صورت واقعی اعمال شدند. Hunkهای ناقص Patch 09 و Patch 10 با fixtureهای استخراج‌شده از Hunkهای Blob پین‌شده بازیابی و dry-run شدند. Patch 08 نیز روی transcription محلی موجود بازیابی و dry-run همهٔ فایل‌های آن را گذراند؛ آن transcription byte-identical به Blob پین‌شده نبود، بنابراین این آزمون، اجرای exact-byte آن محسوب نمی‌شود. اجرای کامل exact-byte Patchهای 08 تا 10 و Build/CTest در محیط بسته‌بندی به‌دلیل نبود DNS خروجی انجام نشد.
+
+**بستهٔ فعلی جایگزین نسخهٔ قبلی است:**
+`EWI_24M_PROFILE_KIT_REBUILT.zip`
+SHA-256:
+`a99034ec17bb36955193c79b5a40162662648ea4235af60f647eb3f2ec521e81`
+
+فایل در مسیر Library `/EWI_24M_PROFILE_KIT_REBUILT.zip` به Version 3 جایگزین شده و با Materialize مجدد، یکسانی بایت‌به‌بایت و SHA آن تأیید شده است. Sidecar checksum در `/EWI_24M_PROFILE_KIT_REBUILT.zip.sha256` قرار دارد.
+
+در اجرای بعدی فقط Kit جایگزین شود و Full 24M اجرا گردد. WSL work cache شامل downloads، parquet، data و Patchهای اصلی حفظ می‌شود. Profile دقیقاً 120ثانیه‌ای اجرای جداگانه است. Release رسمی v0.2.139 / ABI 0x00020009 تغییری نکرده است.
