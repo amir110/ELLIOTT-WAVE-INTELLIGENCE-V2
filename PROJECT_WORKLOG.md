@@ -4076,3 +4076,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Both temporary GitHub Actions patch-transfer workflows were removed from `main` and verified absent. No temporary workflow remains.
 - Next: profile the current **Pivot Cache + Sparse Table + Triangle terminal fast path + VUnchecked** build and identify the new dominant functions before any further 24M replay. Do not retry the same binary unchanged; do not constrain Anchor/Candidate/Sub-test enumeration or add hidden budgets. Keep exact 12M paired result (519.565s vs 614.728s, -15.48%, all 1,979 engine lines identical) intact.
 - Official v0.2.139, ABI `0x00020009`, MQL5/MT5 integration and user's accepted build gate remain unchanged. No software Release or Delivery ZIP.
+
+
+## 2026-12-28 — Sideways resolver repeated-pair memo experiment (12M acceptance pending)
+- New research branch: `research/causal-legacy-sideways-memo-20261228`, based on the verified Pivot Cache branch. Report: `docs/SIDEWAYS_RESOLVER_LOCAL_MEMO_20261228_FA.md`.
+- Current-profile evidence on the same 12M real slice shows Sideways resolver repeat opportunities: during a 15s sample, 273,352 nonterminal Sideways requests reduced to 54,659 unique `(from,to,ledgerRevision)` tuples; 218,693 requests were repeats (~79.9%). Fixed-terminal traffic remains on the existing batched terminal path and is not part of this memo.
+- Implemented a SearchMode-local memo keyed by exact `(from,to,PivotLedger revision,validation phase,parent index)`. It reuses only outcomes already present in the authoritative stable resolver cache. Provisional and budget-dependent results are excluded, terminal calls remain excluded, and request/cache diagnostics are mirrored on a local hit. No search limits or Elliott rules changed.
+- Patch preserved at `research_artifacts/SIDEWAYS_RESOLVER_LOCAL_MEMO_20261228.patch`; SHA-256 `8673bfad43352233069ff63b3bf844f2414c068cc2ec89de6bb804dae6f305f9`; 9,638 bytes / 175 lines.
+- Patch replays cleanly on an independent copy of the clean six-patch baseline: `patch --dry-run` PASS, application PASS, modified files byte-identical to tested source.
+- Fresh GNU 14.2/CMake Release build completed; `ew_target_coverage_probe` and Foundation targets were separately built. CTest 6/6 PASS; Foundation suite PASS.
+- Same 12M input (29,429 rows, SHA `2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c`) is currently running under detached 900s wrapper; durable local log is `/mnt/data/ew_work/recovery/sideways_memo_12m_probe.log`. At report time it had no final Snapshot yet. No 12M acceptance or runtime improvement is claimed until `PROBE_COMPLETE` and exact output comparison.
+- Required exact baseline: 1,979 engine lines, normalized SHA `c025bfa40d21f1b51e1dc9bbff7570e763b7ed261bc02a827c3dfc00f917737e`. Any engine payload/diagnostic drift rejects this optimization.
+- Current profiling samples and hashes are summarized in `docs/SIDEWAYS_RESOLVER_LOCAL_MEMO_20261228_FA.md`. This remains research-only; official v0.2.139/ABI `0x00020009` and the user-approved MT5 gate are unchanged. No software Release or Delivery ZIP.
