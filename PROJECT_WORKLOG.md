@@ -4181,3 +4181,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - هیچ Parity، Smoke یا MT5 گیت بسته‌ای تکرار نشد؛ هیچ Source/ABI/ZIP رسمی یا Candidate/Release تغییر نکرد.
 - Manifest نتیجه: evidence/SIDEWAYS_MEMO_12M_PAIRED_REPLAY_20261228.json.
 - فعلاً از کاربر داده یا فایل جدیدی لازم نیست.
+
+
+### 2026-12-28 — تفکیک گزارش Sideways از گزارش جامع Window و تأیید read-back
+
+- Commit نتیجهٔ paired replay روی main: `9d31086245acde8da119871f6addc3fe191fe188`.
+- گزارش Sideways ابتدا به‌اشتباه از همان محتوای گزارش جامع استفاده می‌کرد؛ برای جلوگیری از duplicate سندی، یک گزارش مستقل ۸۱ خطی فقط برای Sideways Memo ساخته و در Commit `6dc8ec78b2f52c49f57ea2207b9124eb4bfb085e` جایگزین شد.
+- Commit اصلاح سند Parent=`9d31086245acde8da119871f6addc3fe191fe188`. گزارش جامع Window/Context با Blob قبلی حفظ شد؛ Worklog و Manifest نیز در این اصلاح تغییر نکردند.
+- بازخوانی مجدد main تأیید کرد: Worklog شامل نتیجهٔ جدید 12M است؛ گزارش جامع Window برابر 157 خط باقی مانده؛ گزارش مستقل Sideways برابر 81 خط و با عنوان اختصاصی خود دریافت شد؛ Manifest JSON با موفقیت parse شد و byte-identical=true را نشان می‌دهد؛ هر دو مسیر سند و Manifest در Tree موجودند.
+- Source/Release رسمی تغییری نکرده است. این Commit فقط تفکیک سند و تأیید نگهداری در main است.
