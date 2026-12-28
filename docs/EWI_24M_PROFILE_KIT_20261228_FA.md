@@ -29,6 +29,7 @@
 
 ## اجرا و خروجی
 - Windows: Windows 10/11 + WSL2 Ubuntu 24.04. اجرای `Run-24M-Profile.ps1` با PowerShell؛ نصب پیش‌نیازها در `README_FA.md`.
+- Runner در نسخهٔ اصلاح‌شده به‌صورت پیش‌فرض توزیع `Ubuntu-24.04` را صریحاً هدف می‌گیرد؛ تمام فراخوانی‌های `wslpath` و Bash با `wsl.exe -d Ubuntu-24.04` انجام می‌شوند. بنابراین به توزیع پیش‌فرض WSL وابسته نیست و با وجود `docker-desktop` به‌عنوان default نیز در Ubuntu اجرا خواهد شد. در صورت نام متفاوت توزیع، پارامتر `-Distribution` قابل تنظیم است.
 - Linux/WSL مستقیم: `bash run_24m_profile.sh --seconds 75`.
 - داده‌ها به‌صورت خودکار از GitHub Release دانلود می‌شوند؛ امکان قرار دادن دستی ده ZIP در `~/ewi_24m_profile_work/downloads` و اجرای `--skip-download` نیز وجود دارد.
 - خروجی بازگشتی: `profile-results/EWI_24M_PROFILE_RETURN.zip`؛ شامل gprof، gmon، لاگ Probe، Build/CTest، Hashها و اطلاعات سخت‌افزار؛ فاقد Tick/Parquet/CSV حجیم.
@@ -38,6 +39,8 @@
 - `py_compile` برای helperهای Python: PASS.
 - بازسازی Slice 24M از M15 پنج‌سالهٔ Evidence واقعی: 52,982 rows، SHA مورد انتظار؛ PASS.
 - تست hook توقف `SIGUSR1` روی Build آزمایشی v0.2.139 با GCC 14.2: خروج کد 75، ایجاد `gmon.out` و تولید گزارش gprof؛ PASS.
+- ZIP اصلاح‌شده با `unzip -t` اعتبارسنجی شد؛ SHA-256: `09180cd7ce2216f3bfcb43e2f915fddd9aa39b56c0f4df58513e5347e4906251`.
 - دانلود 10 آرشیو و اجرای کامل زنجیرهٔ 10 Patch در همین محیط انجام نشد (دسترسی DNS/شبکهٔ کانتینر در دسترس نبود). Runner در دستگاه کاربر تمام Hashها و Patch dry-run/apply را کنترل می‌کند و در هر اختلاف متوقف می‌شود.
+- علت خطای اجرای اولیهٔ کاربر شناسایی شد: default WSL برابر `docker-desktop` بود، درحالی‌که Ubuntu 24.04 Bash سالم داشت. نسخهٔ قبلی Runner برای `wslpath` و Bash، distro را مشخص نمی‌کرد. این نقص در نسخهٔ حاضر اصلاح شده است؛ هنوز اجرای مجدد end-to-end کاربر انجام نشده است.
 
-**Status:** Profile kit prepared and local helper tests PASS. HF end-to-end run and current optimized-chain build remain NOT RUN until the user runs the kit.
+**Status:** Profile kit prepared and local helper tests PASS. WSL distro-selection fix prepared and ZIP integrity PASS. HF end-to-end run and current optimized-chain build remain NOT RUN until the user runs the kit.
