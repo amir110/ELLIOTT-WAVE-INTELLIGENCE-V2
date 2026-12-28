@@ -1,0 +1,13 @@
+# Build/Test evidence — High-first WithinLimits — 2026-12-28
+Official base v0.2.139 ZIP SHA-256: bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2.
+Patch chain: Causal LEGACY -> Child cache -> Profile optimizations -> Triangle/VUnchecked -> Sparse RMQ -> Pivot Lookup Cache. Sideways Memo excluded.
+GCC 14.2.0; CMake 3.31.6; Ninja; Release.
+Full build 39/39 PASS; Probe and Foundation targets built; CTest 6/6 PASS; Foundation PASS; patch dry-run PASS.
+Configure SHA: 6c974be30d8b95d1bb3e1f2548715e4d698917d963d7438c55c8da187facfc50.
+Full build SHA: 621493c5faeb3c8d653c54d3effdcd7e58880d26ef7909907eb1bd64e25e84e2.
+Probe/Foundation build SHA: b0e5b93ac158b10fa480b3619599bb3298f49344e93a290c964bf852db39a0f4.
+CTest SHA: 1b4d321aeac4abc8d51f57833e15834c953cc857dc6e0a65702def3c9727a865.
+Foundation SHA: a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a.
+Patch dry-run SHA: fa7fc7708464873b291c3519920406745cdc64a4ab25804e99a9770f46bfe7a6.
+Changed source SHA: 1eb816c01278ab1aa7ed2c5f47565c14cf9edcb8d2d91ffaf6e774c9c239b6be.
+Probe binary SHA: 596733aabc852663f53bab7982ff3b36ef9a5ea7d0821fb99260ef9522d58e61.

@@ -1,0 +1,18 @@
+--- a/src/ew_count_evaluator.cpp
++++ b/src/ew_count_evaluator.cpp
+@@ -121,9 +121,14 @@
+     const std::size_t offset = level * size_;
+     const double maxHigh = std::max(highMaxSparse_[offset + first],
+                                     highMaxSparse_[offset + rightStart]);
++    // Reject on the high-side bound before reading the low-side sparse table.
++    // This is logically identical to the original conjunction, but it avoids
++    // the second pair of sparse-table loads for intervals already rejected by
++    // their maximum high.
++    if (!(maxHigh <= highLimit)) return false;
+     const double minLow = std::min(lowMinSparse_[offset + first],
+                                    lowMinSparse_[offset + rightStart]);
+-    return maxHigh <= highLimit && minLow >= lowLimit;
++    return minLow >= lowLimit;
+ }
+ 
+ SEWOrientedSwingValues::SEWOrientedSwingValues(const std::vector<SEWSwing>& swings,

@@ -1,22 +1,20 @@
 ## وضعیت جاری پروژه — آخرین بازبینی 2026-12-28
 
-- **مرجع رسمی دفتر کار:** شاخهٔ main در همین مخزن؛ همهٔ وضعیت جاری، تصمیم‌ها، گزارش‌ها و شواهد لازم باید در main ثبت و نگهداری شوند. Worklog پیش از هر اقدام خوانده و پس از هر اقدام معنادار به‌روزرسانی و دوباره بررسی می‌شود. شاخه‌های پژوهشی فقط منبع provenance و آزمایش‌اند و بدون تطبیق نباید جای مرجع main بنشینند.
-- **نسخهٔ رسمی نرم‌افزار:** ElliottWave_MQL5_v1.70.14_CPP_Migration_v0.2.139.zip، ABI 0x00020009؛ SHA-256=bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2. Build/کامپایل و اجرای Indicator روی چارت MT5 قبلاً توسط کاربر تأیید شده است؛ این گیت بسته است و نباید تکرار شود. Parity/Smoke بسته نیز تکرار نشوند.
-- **موضوع فنی محوری:** مشکل حساسیت Count/Root به پنجره از وابستگی upstream آستانهٔ Top Swing به windowRange و averageLogRange کل تاریخچه تشخیص داده شد. کالیبراسیون علّی LEGACY، Metadata فریز‌شده در Pivot تأییدشده، Parent-scoped Child و Parent-confirmation gate تا تمام Degreeهای LEGACY در شاخهٔ پژوهشی پیاده‌سازی شده‌اند؛ هنوز Market Acceptance ندارند و وارد Release رسمی نشده‌اند.
-- **Context/Root:** مرز چپ ناقص، Context expansion و Root fingerprint دوگسترشی در ABI پژوهشی 0x0002000A پیاده‌سازی شده‌اند؛ Build C++/CTest=6/6 PASS و MQL static scan=18 فایل/صفر issue. MetaEditor و MT5 برای ABI پژوهشی اجرا نشده‌اند. شرط دو Transition متوالی با Root fingerprint یکسان در بازار هنوز اثبات نشده است.
-- **شاهد 6M:** 17,419 کندل، 957 Pivot، 123 Wave، 7 Validated، 116 Provisional، 1 In-progress؛ Root منتخب 12 Leg کامل / 6 Validated / 6 unresolved؛ Count پذیرفته نیست.
-- **شاهد 12M بهینه‌شده:** ورودی 29,429 کندلی با SHA 2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c؛ اجرای کامل 358.53s قبلی با 1,955 Pivot، 217 Wave، 19 Validated، 198 Provisional و 1 In-progress ثبت شده بود. اجرای کنترلی جدید روی همین ورودی نیز کامل شد؛ خروجی Memo با Build baseline فاقد Memo بایت‌به‌بایت برابر بود. در اجرای جدید Memo=481.677s و baseline=467.441s شد؛ Memo در این جفت 3.05% کندتر بود، پس برابری معنایی PASS ولی بهبود Performance اثبات نشده و Memo برای 24M پذیرفته نیست. Root همچنان 17 Leg کامل / 10 Validated / 7 unresolved دارد (G2 A/C/E، G4 A/B/C، G5 W1). Targets=0 و TradeAdvisor خاموش بوده است؛ Count هنوز OPEN است.
-- **Performance:** Triangle terminal fast path، VUnchecked، Sparse Table و Pivot Lookup Cache در Patchهای پژوهشی با Replayهای exact-output جداگانه تست شدند. Pivot cache در جفت اجرای مستقل قبلی 12M زمان را از 614.728s به 519.565s (15.48%) کاهش داد و 1,979 خط Engine را حفظ کرد؛ Sparse Table یک Replay 315s با خروجی مرجع برابر داشت. این اعداد از جفت/نسخه‌های متفاوت‌اند و نباید با اجرای جدید 481.677/467.441s مخلوط شوند.
-- **Sideways Memo:** Build، CTest 6/6 و Foundation PASS؛ Replay دوازده‌ماهه با تنظیمات و ورودی یکسان PROBE_COMPLETE، Search/Validation کامل، incomplete=0 و budget stops=0 داد. کل لاگ Memo و baseline دقیقاً یکسان است؛ SHA-256=7a42d176aa6ab9b596e3f570e9faf97839f046a91db3de1669b1157874b24289. با این حال سرعت بهبود نیافت (در یک جفت 3.05% کندتر)؛ بنابراین Patch به‌عنوان بهینه‌سازی Performance پذیرفته نیست و فقط برای provenance نگهداری می‌شود.
-- **24M:** ورودی واقعی 52,982 کندلی با SHA 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff در اجرای Pivot Cache قبلی پس از 900s Timeout شد؛ بدون Snapshot/PROBE_COMPLETE. وضعیت INCOMPLETE_TIMEOUT است، نه رد ساختار. اجرای 24M دوباره قبل از Profiling تازه انجام نمی‌شود.
-- **داده:** M15 واقعی HF با 118,272 کندل مشاهده‌شده، SHA 6b33f21ac2ed8636eb40662c4e0eb33dbc6e15480ed1bcbdd061ba956f608c086. هیچ synthetic/resampling/interpolation/gap-fill در تست‌های گزارش‌شده استفاده نشده است. پوشش Native M1 قدیمی‌تر و اجرای 2011–2024 هنوز کامل/اجرا نشده‌اند.
-- **اولویت ادامهٔ همین Workstream:** Profile تازه روی baseline شش-Patchی (بدون Sideways Memo) برای تشخیص گلوگاه جدید؛ سپس فقط پس از اعمال یک بهینه‌سازی با سود اندازه‌گیری‌شده و حفظ exact output، 24M اجرا شود. پس از آن Root/Count و دوگسترشی Context؛ هیچ سقف پنهان Anchor/Candidate/Sub-test و هیچ تضعیف قانون Elliott مجاز نیست.
-- **Target/Projection/Trade Geometry، RR و احتمال لمس اهداف** همچنان گیت پذیرش مستقل و باز هستند؛ MDF/ATR بلندمدت نیز هنوز پذیرش نشده‌اند. هیچ ساختار provisional/unconfirmed مجوز Trade ندارد. SMC وارد شمارش Elliott/Calibration فعلی نمی‌شود.
-- **ثبت و نگهداری:** گزارش جامع در docs/PROJECT_WORKLOG_APPEND_20261228_WINDOW_CONTEXT_STABILITY_RESEARCH_FA.md؛ نتیجهٔ paired replay در docs/SIDEWAYS_MEMO_12M_PAIRED_REPLAY_20261228_FA.md و manifest در evidence/SIDEWAYS_MEMO_12M_PAIRED_REPLAY_20261228.json ثبت شده‌اند.
+- **مرجع رسمی دفتر کار:** شاخهٔ main؛ همهٔ وضعیت‌ها، تصمیم‌ها، اسناد و شواهد در همین شاخه ثبت می‌شوند. Worklog کامل و اسناد مرتبط پیش از هر اقدام خوانده و پس از اقدام معنادار دوباره از main بازخوانی می‌شوند.
+- **Release رسمی فعلی:** v0.2.139 / ABI 0x00020009، ZIP SHA-256=bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2. Build/MetaEditor/اجرای MT5 این بسته توسط کاربر تأیید شده؛ تکرار آن لازم نیست. Parity و Smoke بسته نیز تکرار نمی‌شوند.
+- **نام‌گذاری Release بعدی:** پس از عبور از گیت‌های نهایی، نام بسته دیگر شامل Migration/«مهاجرت» نخواهد بود؛ نام محصول مستقل و Release نسخه‌دار انتخاب می‌شود.
+- **پنجره و Count:** RCA ریشه‌ای وابستگی Threshold به windowRange/averageLogRange کل تاریخچه را مشخص کرده است. Causal LEGACY، Pivot metadata freeze، Parent-scoped Child و Context expansion در زنجیرهٔ پژوهشی موجودند؛ Market Acceptance OPEN است.
+- **12M:** 29,429 کندل، SHA 2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c؛ 1,955 Pivot، 217 Wave، 19 Validated، 198 Provisional، 1 In-progress. Root منتخب 17 Leg کامل، 10 تأییدشده و 7 unresolved (G2 A/C/E، G4 A/B/C، G5 W1). Count/Root OPEN است.
+- **Sideways Memo:** exact-output PASS، اما Performance gain نشان نداد؛ برای 24M و Production پذیرفته نیست.
+- **High-first WithinLimits:** تغییر تک‌فایلی و معادل منطقی شرط قبل. دو جفت 12M با ترتیب معکوس، چهار Engine payload برابر؛ میانگین baseline=469.032s و High-first=447.564s، speedup=4.577%. GCC 14.2/CMake 3.31.6 Release build=39/39؛ CTest=6/6 PASS؛ Foundation PASS. فقط برای پژوهش 24M پذیرفته شده، نه Production.
+- **12M تأییدی:** اجرای پاک در 523.674s، Exit=0، PROBE_COMPLETE، Search/Validation کامل، incomplete=0؛ Engine payload با SHA fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b برابر چهار اجرای paired است. Hash خام به‌دلیل مسیر preset متفاوت است؛ Gate بر Engine payload است.
+- **24M:** CSV واقعی 52,982 کندلی با SHA 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ 579 gaps بیش از 45 دقیقه؛ max gap=263,700s؛ synthetic/resampling/interpolation/gapfill صفر. اجرای High-first 24M هنوز انجام نشده است.
+- **اولویت بعدی:** اجرای 24M با شش Patch پژوهشی پذیرفته‌شده + High-first، بدون Sideways Memo، LEGACY/90D/Parent-scoped Child، همهٔ caps صفر؛ بررسی PROBE_COMPLETE و Search/Validation سپس Root/Count و دو Context transition. هیچ محدودیت پنهان یا تضعیف قانون Elliott مجاز نیست.
+- **گیت‌های بعد از 24M:** Root/Count lineage و ثبات Context؛ سپس Target/Projection/Trade Geometry شامل RR، احتمال رسیدن به اهداف و Stop ساختاری انتهای C؛ بعد پوشش قدیمی‌تر و MDF/ATR. هیچ provisional/unconfirmed trade مجاز نیست؛ SMC در شمارش Elliott وارد نمی‌شود.
+- **ثبت:** گزارش، Patch، Build/Test evidence، Manifest، 12M confirmation metadata، اسکریپت بازسازی، metadata ورودی و Runner با Gate نرمال‌شده در main نگهداری می‌شوند.
 
-> ثبت‌های Candidate و شماره‌نسخه‌های میانی سوابق تاریخی‌اند؛ Release قابل استفاده همچنان v0.2.139 است و هیچ Patch پژوهشی به‌عنوان Release یا رفتار Production پذیرفته نشده است.
+> Release رسمی همچنان v0.2.139 / ABI 0x00020009 است؛ Patch پژوهشی هنوز Production نشده است.
 ---
-
 ## 2026-12-22 — User confirmed MetaEditor compilation after BOM repair
 
 - User confirmed that the production Indicator now compiles successfully after replacing the repaired `EWCoreAnalysisBridge.mqh` (duplicate UTF-8 BOM removed).
@@ -4190,3 +4188,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Commit اصلاح سند Parent=`9d31086245acde8da119871f6addc3fe191fe188`. گزارش جامع Window/Context با Blob قبلی حفظ شد؛ Worklog و Manifest نیز در این اصلاح تغییر نکردند.
 - بازخوانی مجدد main تأیید کرد: Worklog شامل نتیجهٔ جدید 12M است؛ گزارش جامع Window برابر 157 خط باقی مانده؛ گزارش مستقل Sideways برابر 81 خط و با عنوان اختصاصی خود دریافت شد؛ Manifest JSON با موفقیت parse شد و byte-identical=true را نشان می‌دهد؛ هر دو مسیر سند و Manifest در Tree موجودند.
 - Source/Release رسمی تغییری نکرده است. این Commit فقط تفکیک سند و تأیید نگهداری در main است.
+
+
+## 2026-12-28 — تکمیل ثبت High-first و تأیید 12M / بازسازی 24M
+
+- Worklog کامل main و Tree آن مرور شدند. Manifest خلاصهٔ High-first موجود بود اما گزارش، Patch، Build/Test evidence، اسکریپت بازسازی و metadata ورودی 24M، و metadata Replay تأییدی 12M در main نبودند؛ این Commit آن‌ها را اضافه می‌کند.
+- 12M input: 29,429 ردیف، SHA-256=2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c. Replay تأییدی در 523.674s، Exit=0، PROBE_COMPLETE، Search/Validation کامل و incomplete=0.
+- Raw log SHA=6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c؛ Engine payload 1,975 خط و SHA=fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b؛ با جفت‌های قبلی برابر است. Hash raw به‌دلیل مسیر preset متفاوت است؛ Gate بر Engine payload.
+- 24M CSV واقعی: 52,982 ردیف، 9,563,768 بایت، SHA=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ source SHA=6b33f21ac2ed8636eb4064c0eeb33dbc6e15480ed1bcbdd061ba956f608c086؛ 579 gaps>45min، max=263,700s؛ no synthetic/interpolation/resampling/gap-fill.
+- Runner قبلی raw log hash را مقایسه می‌کرد و به‌علت مسیر preset false fail می‌شد. Runner جدید 1,975 Engine line hash و canonical input SHA را می‌سنجد.
+- High-first paired acceptance دو جفت و speedup میانگین 4.577% دارد. Sideways Memo از زنجیرهٔ 24M حذف است.
+- 24M High-first هنوز اجرا نشده است؛ گام بعدی آن با LEGACY/90D/Parent-scoped Child و تمام caps صفر است؛ سپس بررسی Root/Count و Context stability. Release رسمی v0.2.139/ABI 0x00020009 بدون تغییر باقی می‌ماند.

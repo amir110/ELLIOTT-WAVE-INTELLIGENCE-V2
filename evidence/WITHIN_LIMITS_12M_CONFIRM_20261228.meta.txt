@@ -1,0 +1,7 @@
+12M confirmatory replay — 2026-12-28
+Rows=29,429; input SHA-256=2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c
+Duration=523.674s; Exit=0; PROBE_COMPLETE; success=1; searchComplete=1; validationComplete=1; incomplete=0.
+Raw log SHA-256=6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c; 735,824 bytes; 1,978 lines.
+Engine filter includes SNAPSHOT, WAVE, PIVOT_CALIBRATION_SUMMARY, PIVOT_CALIBRATION, ENGINE_SUMMARY and PROBE_COMPLETE.
+Engine payload=1,975 lines; SHA-256=fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b.
+Raw CONFIG preset path differs from paired runner; Engine payload is byte-identical.

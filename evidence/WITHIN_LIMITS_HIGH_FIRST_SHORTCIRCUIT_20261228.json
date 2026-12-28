@@ -1,10 +1,56 @@
 {
   "record": "WITHIN_LIMITS_HIGH_FIRST_SHORTCIRCUIT_20261228",
-  "input_12m_sha256": "2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c",
-  "rows_12m": 29429,
-  "input_24m_sha256": "2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff",
-  "rows_24m": 52982,
-  "paired_benchmark_mean_speedup_percent": 4.577,
-  "paired_outputs_byte_identical": true,
-  "paired_log_sha256": "7a42d176aa6ab9b596e3f570e9faf97839f046a91db3de1669b1157874b24289"
+  "branch": "main",
+  "official_release": {
+    "version": "v0.2.139",
+    "abi": "0x00020009",
+    "zip_sha256": "bda5ab54aac9d5eaa3c68aec5e611b5edb991dfe5eae52755bef5bbe7efdb1c2"
+  },
+  "patch_sha256": "e70c96f48117a98aa33acb1d25d7fa1691aaa0a9af14c2d202e1eadfb64af31f",
+  "source_sha256": "1eb816c01278ab1aa7ed2c5f47565c14cf9edcb8d2d91ffaf6e774c9c239b6be",
+  "probe_sha256": "596733aabc852663f53bab7982ff3b36ef9a5ea7d0821fb99260ef9522d58e61",
+  "build": {
+    "compiler": "GCC 14.2.0",
+    "cmake": "3.31.6",
+    "release": "39/39 PASS",
+    "ctest": "6/6 PASS",
+    "foundation": "PASS"
+  },
+  "paired_12m": {
+    "mean_baseline": 469.0315,
+    "mean_high_first": 447.564,
+    "speedup_percent": 4.577,
+    "engine_lines": 1975,
+    "engine_sha256": "fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b"
+  },
+  "confirm_12m": {
+    "rows": 29429,
+    "input_sha256": "2d0368ff571a26d3a8a9715c3559938d03e53678f7b8b7e75405820656a4b36c",
+    "duration": 523.674,
+    "exit": 0,
+    "complete": true,
+    "engine_payload_sha256": "fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b",
+    "raw_log_sha256": "6cb00546ede32027c5a5e14159a90ed62ee8c30bf26b67db6be77ed10da0062c"
+  },
+  "input_24m": {
+    "dataset": "CarlosSilva1/xauusd-ticks",
+    "revision": "d14fc64dc3b0452732e60662d94b500a6bb3d534",
+    "license": "CC-BY-4.0",
+    "source_sha256": "6b33f21ac2ed8636eb4064c0eeb33dbc6e15480ed1bcbdd061ba956f608c086",
+    "rows": 52982,
+    "bytes": 9563768,
+    "first_bar_utc": "2024-02-18T23:00:00Z",
+    "analysis_start_utc": "2024-05-18T00:00:00Z",
+    "snapshot_utc": "2026-05-18T00:00:00Z",
+    "gaps_over_45min": 579,
+    "max_gap_seconds": 263700,
+    "synthetic_bars": 0,
+    "interpolation": 0,
+    "resampling": 0,
+    "gap_fill": 0,
+    "csv_sha256": "2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff"
+  },
+  "sideways_memo": "excluded_no_performance_gain",
+  "count_root": "OPEN",
+  "release_unchanged": true
 }
