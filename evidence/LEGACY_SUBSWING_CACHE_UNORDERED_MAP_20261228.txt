@@ -11,3 +11,9 @@ Foundation log SHA-256=a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b7883
 12M Engine=1,975 lines; SHA-256=fa0d267910db49e90ff0d95858839a7f84d71c79e7c3d88e80e2cd32ff6ff49b.
 12M metadata SHA-256=4d78f997321413ed55cb3940464ce8597a90ef0264e3de13eed455ed1799a0df.
 24M replay launched; current input=52,982 canonical M15 rows, SHA-256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff; status not yet known at evidence creation.
+
+24M: same canonical input, 52,982 rows, input SHA-256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff.
+Probe binary SHA-256=a22684ae6bbcb5f543eec2999a164afb72889d9f09e7295302cbde5e662a315a.
+Duration=900.023s; Exit=124; external timeout; no SNAPSHOT/ENGINE_SUMMARY/PROBE_COMPLETE.
+Raw log=99 bytes/1 line; SHA-256=1511e276053892ddf4c9b8b218e546637cad6a84931d1bb7b7d9fcbe38e07df0.
+Status=INCOMPLETE_TIMEOUT, not structural rejection. Unordered map change preserved exact 12M output but did not make 24M complete.
