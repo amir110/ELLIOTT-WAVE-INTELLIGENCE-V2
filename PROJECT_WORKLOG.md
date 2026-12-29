@@ -1,3 +1,13 @@
+## 2026-12-29 — تطبیق گزارش جدید Patch 08 با Kit نسخهٔ چهارم؛ اجرای مجدد فعلاً متوقف
+
+- گزارش جدید کاربر در اجرای Full دوباره روی Patch 08 و `malformed patch` متوقف شده است. در این بخش از لاگ، پس از `HASH_OK algorithm=GIT_BLOB_SHA1 file=08_CHILD_MERGE_REVISION_CACHE.patch` مستقیماً `checking file include/ew_v17014/ew_analysis_engine.hpp` آمده و هیچ‌یک از دو پیام الزامی Helper یعنی `PATCH_CONTEXT_REPAIRED` یا `PATCH_CONTEXT_OK` دیده نمی‌شود.
+- ZIP نسخهٔ چهارم تحویلی که در همین Turn از مسیر دقیق خروجی بررسی شد SHA-256=`e2740664e40a08e138749f58e120a39b050058c157d2af5d4d38844bc3184209` دارد. داخل آن `run_24m_profile.sh` حتماً پیش از هر dry-run، `scripts/repair_truncated_unified_patch.py` را فراخوانی می‌کند؛ Helper برای هر Patch صریحاً یکی از دو پیام بالا را چاپ می‌کند. SHA-256 فایل Bash داخل ZIP برابر `e7f5d95eb843234d8d1346081fc4852e96ae881192f712e39d14ea440269b52c` است. Helper و Allowlist Patch 08 داخل همین ZIP حاضرند.
+- بر اساس لاگ ارائه‌شده، **Shell runner واقعاً اجراشده با Bash runner نسخهٔ چهارم هم‌خوان نیست**؛ به احتمال قوی فایل `run_24m_profile.sh` در پوشهٔ محلی Kit هنوز نسخهٔ قبلی است یا جایگزینی ZIP روی همان پوشه/مسیر فعال انجام نشده است. این یک تشخیص مبتنی بر نبودن خروجی اجباری Helper است، نه حدس دربارهٔ Patch یا Engine. اجرای قبلی کاربر در 17:45:44Z که `PATCH_CONTEXT_REPAIRED` برای Patchهای 08، 09 و 10 چاپ کرد، با Runner دارای Helper سازگار بود و همهٔ 10 Patch را Apply کرد.
+- **اقدام فعلی:** از کاربر اجرای Full مجدد یا دانلود داده درخواست نشود. فقط Hash محلی فایل `run_24m_profile.sh` در پوشه‌ای که `Run-24M-Full.ps1` از آن اجرا شده، به‌صورت read-only بررسی شود. مقدار مورد انتظار برای نسخهٔ چهارم: `e7f5d95eb843234d8d1346081fc4852e96ae881192f712e39d14ea440269b52c`. اگر متفاوت بود، فایل‌های ZIP نسخهٔ چهارم باید در همان پوشهٔ فعال جایگزین شوند؛ Cache داده و Patch در `~/ewi_24m_profile_work` حفظ می‌شود. اگر برابر بود، مرحلهٔ بعدی بررسی resolved path و لاگ کامل همان runner است؛ هیچ تغییر دیگری به Patchها یا Engine اعمال نشود.
+- وضعیت Full هنوز متوقف پیش از Build/تحلیل است؛ این گزارش هیچ نتیجهٔ 24M تولید نمی‌کند. Profile دقیقاً 120ثانیه‌ای همچنان مستقل است. Release رسمی v0.2.139 / ABI 0x00020009 و سورس Production تغییر نکرده‌اند.
+
+---
+
 ## 2026-12-28 — رفع PROBE_CONFIG_PATCH_MISMATCH و تحویل Kit نسخهٔ چهارم
 
 - **گزارش اجرای سوم Full کاربر:** اجرا در `2026-12-28T17:45:44Z` در Ubuntu-24.04 شروع شد. Hash بستهٔ Base v0.2.139 و هر 10 آرشیو HF تأیید شد. آزمون‌های 9گانهٔ Context Repair=PASS. هر 10 Patch با Hash صحیح و `PATCH_APPLIED` موفق شدند؛ Patchهای 08، 09 و 10 نیز با Context بازسازی‌شده و `tolerated_context_mismatches=0` اعمال شدند. Runner سپس با `PROBE_CONFIG_PATCH_MISMATCH` و Exit=1 متوقف شد. این توقف پس از زنجیرهٔ Patch و پیش از ساخت venv/تبدیل داده/Build/CTest/اجرای Probe رخ داد؛ بنابراین Full 24M هنوز آغاز نشده است.
