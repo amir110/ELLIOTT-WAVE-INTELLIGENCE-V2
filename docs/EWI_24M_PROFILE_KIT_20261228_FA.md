@@ -1,3 +1,21 @@
+## اصلاح checksum پنج‌سالهٔ M15 — ۲۹ دسامبر ۲۰۲۶
+
+در اجرای Full، Converter با موفقیت ۱۷۴ Parquet را پردازش کرد و ۲۸۶٬۸۲۳٬۵۴۲ Tick را به M15 تبدیل کرد؛ سپس کنترل checksum متوقف شد. علت قطعی، کوتاه بودن pin پنج‌سالهٔ M15 به ۶۳ رقم hex در Runner، Slice Builder و README بود. حرف `c` پس از `e154` جا افتاده بود.
+
+مقدار صحیح ۶۴ رقمی:
+`6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`
+
+هر سه محل اصلاح شدند. تست `tests/test_data_hash_pins.py` افزوده شد تا تطابق pin بین Runner، Slice Builder و Manifest و طول ۶۴ رقمی را پیش از ادامهٔ کار کنترل کند.
+
+بستهٔ اصلاح‌شده:
+- `EWI_24M_PROFILE_KIT_FIXED.zip`
+- SHA-256: `6b38185bba074b9da177ca32387e7eac712d3230b64a15626431d598a303bdb1`
+- ZIP integrity، Manifest و تست pin: PASS.
+
+این اصلاح فقط مربوط به Runner/دادهٔ پژوهشی است؛ Release رسمی v0.2.139 و ABI `0x00020009` دست‌نخورده‌اند. پس از جایگزینی Kit، اجرای Full باید ادامه یابد؛ Cache داده‌ها در WSL حفظ می‌شود و دانلود مجدد لازم نیست.
+
+---
+
 # بستهٔ اجرای پروفایل ۲۴ماههٔ EWI روی HF — ۲۸ دسامبر ۲۰۲۶
 
 ## هدف
