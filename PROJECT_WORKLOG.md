@@ -1,3 +1,14 @@
+## 2026-12-29 — رفع خطای checksum فایل M15 در Kit؛ تبدیل داده‌ها تأیید شد
+
+- گزارش اجرای Full کاربر: تمام 174 فایل Parquet پردازش شده‌اند؛ Converter تعداد 286,823,542 Tick را خوانده و M15 با 118,272 کندل از 2021-05-24T00:00:00Z تا 2026-05-22T20:45:00Z تولید کرده است. پیام `CONVERT_COMPLETE` ثبت شده؛ توقف بعدی در `sha256sum -c -` رخ داده، پس تبدیل داده کامل بوده و خطا در pin/checksum پس از تبدیل است.
+- RCA قطعی: مقدار پنج‌سالهٔ M15 در `run_24m_profile.sh`، `rebuild_24m_slice.py` و README فقط 63 رقم hex داشت؛ حرف `c` پس از `e154` افتاده بود. مقدار canonical صحیح 64 رقمی از `CONTENTS_AND_HASHES.txt` بازیابی شد: `6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086`. به همین علت GNU coreutils پیام `no properly formatted checksum lines found` می‌داد؛ این نه خرابی CSV بود و نه نیاز به دانلود مجدد.
+- اصلاح: هر سه مقدار pin با مقدار canonical 64 رقمی یکسان شدند. تست جدید `tests/test_data_hash_pins.py` اضافه شد و در ابتدای Runner اجرا می‌شود؛ چهار assertion کنترل می‌کنند که pin در Runner و Slice Builder دقیقاً 64 رقمی و با Manifest برابر باشد.
+- کنترل‌ها: Bash syntax PASS؛ Python py_compile برای Helperها و تست‌ها PASS؛ DATA_HASH_PIN_CONTRACT_PASS؛ Manifest داخلی برای تمام 13 فایل PASS؛ ZIP integrity PASS. فایل‌های `__pycache__` ناخواسته از بسته حذف شدند. ZIP شامل فایل‌ها در ریشه است، نه یک پوشهٔ تودرتو.
+- بستهٔ اصلاح‌شده: `EWI_24M_PROFILE_KIT_FIXED.zip`، SHA-256=`6b38185bba074b9da177ca32387e7eac712d3230b64a15626431d598a303bdb1`. بستهٔ اصلاح‌شده جایگزین نسخهٔ v4 برای ادامهٔ همین اجرای پژوهشی است؛ Release رسمی v0.2.139 / ABI 0x00020009 و سورس Production تغییر نکرده‌اند.
+- وضعیت فعلی: Patchهای 01 تا 10 در اجرای کاربر Apply شده‌اند؛ دادهٔ خام در WSL cache و خروجی تبدیل‌شده باید حفظ شود. هنوز Full به Build/CTest/Probe نرسیده و هیچ نتیجهٔ 24M، Snapshot یا Count/Root acceptance ثبت نشده است. پس از جایگزینی فایل‌های Kit، اجرای Full از ابتدا لازم است؛ Runner باید داده‌های Cache‌شده را reuse کند و به دانلود مجدد نیاز ندارد. Profile دقیقاً 120ثانیه‌ای همچنان اجرای مستقل جداگانه است.
+
+---
+
 ## 2026-12-29 — تطبیق گزارش جدید Patch 08 با Kit نسخهٔ چهارم؛ اجرای مجدد فعلاً متوقف
 
 - گزارش جدید کاربر در اجرای Full دوباره روی Patch 08 و `malformed patch` متوقف شده است. در این بخش از لاگ، پس از `HASH_OK algorithm=GIT_BLOB_SHA1 file=08_CHILD_MERGE_REVISION_CACHE.patch` مستقیماً `checking file include/ew_v17014/ew_analysis_engine.hpp` آمده و هیچ‌یک از دو پیام الزامی Helper یعنی `PATCH_CONTEXT_REPAIRED` یا `PATCH_CONTEXT_OK` دیده نمی‌شود.
