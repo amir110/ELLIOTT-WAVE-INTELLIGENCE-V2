@@ -1,3 +1,15 @@
+## 2026-12-30 — تطبیق ۲۱ مرز زنجیره با Pivotهای واقعی و Calibration علّی
+
+- اسکریپت مستقل `verify_root_attempt_pivot_boundaries_20261230.py` روی Full Return log و HF M15 canonical 24M اجرا شد؛ SHA لاگ=`6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95` و SHA CSV=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- ۲۰ Segment زنجیره ۲۱ مرز یکتا دارند؛ هر ۲۱ مرز دقیقاً به یک Pivot calibration منطبق شدند.
+- همهٔ ۲۱ مرز دارای `completeWindow=1`، `lookaheadBars=0` و `confirmedTime >= extremeTime` هستند. قیمت هر Pivot با High/Low همان کندل دقیقاً برابر است؛ Pivotها متناوب HIGH/LOW هستند و از profileId مشترک استفاده می‌کنند.
+- نتیجه، اعتبار نقاط اتصال زنجیرهٔ refinement attempt را از نظر Pivot واقعی و calibration علّی تأیید می‌کند؛ مرز مصنوعی یا نقص پنجرهٔ کالیبراسیون در این ۲۱ نقطه مشاهده نشد.
+- این نتیجه هویت هفت unresolved در Root منتخب Return قبلی را به‌طور مستقل اثبات نمی‌کند؛ برچسب‌های unresolved در attempt تا زمان مدرک مستقیم، قطعی به selected Root منتسب نشوند.
+- اسکریپت و خروجی در main ذخیره شدند: `research_artifacts/verify_root_attempt_pivot_boundaries_20261230.py` و `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`. گزارش G3/G5 و Retention نیز به‌روزرسانی شدند.
+- هیچ Full 24M، Probe یا Build اضافی اجرا نشد؛ قواعد، Root selection، Release و ABI تغییر نکردند. کار روی Root/Count Lineage ادامه دارد؛ Target/Projection و سپس Trade Geometry طبق ترتیب Worklog همچنان گیت‌های بعدی‌اند.
+
+---
+
 ## 2026-12-30 — کنترل پیوستگی Segmentهای Refinement attempt و G6:W2
 
 - اسکریپت تطبیق موجود گسترش یافت تا ترتیب گروه‌ها و پیوستگی barها را بررسی کند. تمام ۲۰ Segment در detail تلاش Refinement بدون gap/overlap از bar 27712 تا 52614 مرتب‌اند و ترتیب گروه‌ها با G1:A/B/C، G2:W1–W5، G3:A–E، G4:A/B/C، G5:A/B/C و G6:W1 تطبیق دارد.
