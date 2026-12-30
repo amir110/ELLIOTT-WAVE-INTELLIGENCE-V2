@@ -1,0 +1,38 @@
+G5:B / G3:A child swing-floor diagnostics — 2026-12-31
+
+Scope
+Focused COLD_REPLAY log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
+Canonical CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+
+Source formula
+CEWSubResolver computes:
+  floorThreshold = cfg.minSwingBars * options.averageLogRange
+  threshold(scale) = max(cfg.subSens * multiplier(scale) * range, floorThreshold)
+with multipliers 1.0, 0.65, 0.4. The focused runner uses minSwingBars=2.5 and subSens=0.16.
+
+The common effective floor observed in these requests is 0.004232427743, implying averageLogRange=0.0016929710972.
+
+Intervals (CSV bar indices; inclusive OHLC rows)
+1) G3:A child leg2: 43959–43977
+- 19 rows; log range=max(log(highMax/lowMin), abs(log(endClose/startClose)))=0.008758933847.
+- sensitivity components at scales 1.0/0.65/0.4: 0.001401429415 / 0.000910929120 / 0.000560571766.
+- all are below floor 0.004232427743; actual threshold is the floor at all 3 scales.
+- rawSwingCount=2 at each scale; resolver modeAttempts=6, modeNoMatches=6, rawCandidateMatches=0.
+
+2) G5:B child leg2: 51919–52008
+- 90 rows; log range=0.018825874373.
+- sensitivity components: 0.003012139900 / 0.001957890935 / 0.001204855960.
+- all below floor; actual threshold is the same floor at all 3 scales.
+- rawSwingCount=2 at each scale; modeAttempts=6, modeNoMatches=6, rawCandidateMatches=0.
+
+3) G5:B child leg3: 52008–52026
+- 19 rows; log range=0.021696904639.
+- sensitivity components: 0.003471504742 / 0.002256478083 / 0.001388601897.
+- all below floor; actual threshold is the same floor at all 3 scales.
+- rawSwingCount=2 at each scale; modeAttempts=3, modeNoMatches=3, rawCandidateMatches=0.
+
+Interpretation
+- Three scale indices are not three distinct effective thresholds for these child intervals: the causal calibration floor dominates all sensitivity multipliers.
+- This explains why all three scales return the same two-swing vector; it does not prove the floor is incorrect or justify reducing minSwingBars/threshold.
+- No parameter was changed. No candidate was promoted. No acceptance state changed.
+- Any future calibration counterfactual must be separately authorized, isolated from Production, preserve exact endpoints, and report the full candidate/validation deltas. It must not be used to pass Root by lowering the floor.
