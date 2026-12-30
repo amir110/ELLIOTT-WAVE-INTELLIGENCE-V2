@@ -10,7 +10,7 @@
 - **RCA Root selection:** تلاش Root-refinement یک‌بار اجرا شد. Root قبلی و تلاش مجدد هر دو 20 completed و 13 validated (نسبت 13/20) دارند؛ منطق انتخاب، نتیجه را فقط در صورت Validation بهتر یا Validation برابر همراه با adjusted score بالاتر می‌پذیرد. چون status برابر `ATTEMPT_RESULT_NOT_SELECTED` و improved=0 است، تلاش مجدد نه نسبت Validation را بهتر کرده و نه score آن از best.score بالاتر بوده است.
 - **RCA شمارنده‌ها قطعی شد:** فیلدهای validation-phase و sideways W4 در `SEWEngineDiagnostics` و `SEWImpulseSearchDiagnostics` از نوع `int` هستند؛ شمارنده‌های واسط terminal probe نیز `int` هستند. این شمارنده‌ها فقط reporting/diagnostic هستند و در budget یا candidate selection استفاده نمی‌شوند؛ پس اعداد منفی سرریز telemetry را نشان می‌دهند و شواهدی از تأثیر بر انتخاب ساختار وجود ندارد. اصلاح باید end-to-end با uint64_t باشد تا signed overflow حذف شود.
 - گزارش مستند کامل در `docs/EWI_24M_FULL_RETURN_20261230_FA.md` ثبت شد. هیچ Production source، ABI، Release رسمی v0.2.139 یا Kit محلی کاربر تغییر نکرد و هیچ اجرای مجددی درخواست/اجرا نشد.
-- گام بعدی: (1) RCA نوع و محل افزایش counters منفی بدون تغییر رفتار موتور؛ (2) تحلیل هفت Root leg باز و دلایل unresolved؛ (3) طراحی اجرای جداگانهٔ target/trade-enabled با Ask/spread معتبر، چون Run حاضر آن خروجی‌ها را صریحاً سرکوب کرده است.
+- گام بعدی: (1) اصلاح end-to-end شمارنده‌های telemetry به uint64_t و تست overflow، بدون تغییر Search/Validation/Count selection؛ (2) تحلیل هفت Root leg باز و علت عدم بهبود refinement؛ (3) پس از رفع مبنای Projection و آماده‌سازی quote context، اجرای مستقل TradeAdvisor با Ask/Spread واقعی.
 
 ---
 
