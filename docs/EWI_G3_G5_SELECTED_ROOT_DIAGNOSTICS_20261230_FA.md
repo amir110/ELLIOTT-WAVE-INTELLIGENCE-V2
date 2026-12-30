@@ -301,3 +301,45 @@ Trace14 علاوه بر وضعیت Resolver، تعداد Swingهای ساخته�
 دو مورد نشان می‌دهند «فقط دو Swing» توضیح همهٔ موارد نیست: G5:A diagonal leg3 با ۱۰ Swing در هر Scale و G6:W1 Wave3 با ۶ Swing نیز در Mode/Pattern محدود خود Candidate خام تولید نکرده‌اند. این‌ها به بررسی مستقل هندسه/قواعد Recognition نیاز دارند؛ فعلاً هیچ Threshold یا Rule تغییر نمی‌کند.
 
 جدول کامل role، بازه، span، rawSwingCount سه Scale، modeAttempts و علت‌های rejection در `research_artifacts/FOCUSED_TRACE14_RESOLVER_DIAGNOSTICS_20261230.txt` آمده است.
+
+
+## ۱۵. بررسی هندسهٔ Swing و قواعد Recognition برای NO_CANDIDATEهای ساختاری
+
+برای جداکردن «Swing کافی نیست» از «Swing هست ولی قواعد ساختار Candidate نمی‌دهند»، سه درخواست کلیدی در سطح هر فراخوانی با `SUB_BUILD_REQUEST`، `CALL|seq` و نقاط همان فراخوانی بازبینی شد.
+
+### G6:W1 / Wave3 داخلی
+
+در بازهٔ 52239–52397، هر سه Scale دقیقاً شش Swing یکسان دارند. طول پنج حرکت به‌ترتیب:
+
+- W1=176.850
+- W2=62.630
+- W3=57.010
+- W4=38.360
+- W5=85.750
+
+بنابراین W3 از W1 و W5 کوتاه‌تر است و شرط رد صریح `FinishImpulse` را فعال می‌کند. همچنین W4 در 4678.845 به زیر انتهای W1 در 4722.825 آمده و هم‌پوشانی ایجاد کرده است. در این جایگاه، Policy فقط Impulse را مجاز می‌کند و Diagonal را نمی‌پذیرد؛ پس هر دو مانع در ساختار استاندارد مؤثرند.
+
+### G5:A / Wave3 داخل Leading Diagonal
+
+بازهٔ 51226–51527 در هر سه Scale ده Swing یکسان دارد. نقش این جزء، Wave3 کنشیِ یک Leading Diagonal است. مسیر `ValidateDiagonalSubstructure` برای این جزء، Mode/Pattern ایمپالس را اجباری می‌کند و هم‌پوشانی Diagonal تو‌در‌تو را مجاز نمی‌سازد.
+
+پنج پنجرهٔ متوالی شش‌نقطه‌ای بررسی شدند؛ هر پنج پنجره W4 overlap دارند و پنجرهٔ سوم (پنجرهٔ شمارهٔ ۲) علاوه بر آن شرط کوتاه‌ترین بودن W3 را هم نقض می‌کند. این یافته، علت قوی و منطبق با Source برای ناتوانی پنجره‌های متوالی در ساختن ایمپالس است؛ اما هنوز تمام ترکیب‌های غیرمتوالی احتمالی در Enumerator را به‌صورت Exhaustive رد نکرده‌ایم. این مورد باز می‌ماند و هیچ Policy یا Threshold تغییر نمی‌کند.
+
+### G5:C و G6:W1 / Wave5 داخلی
+
+G5:C با چهار Swing در 52026–52125 و G6:W1 Wave5 با چهار Swing در 52544–52614، هر دو سه حرکت قیمت دارند. Policy در هر دو جایگاه، ساختار موتیو پنج‌تایی را می‌خواهد:
+
+- G5 Correction:C فقط IMPULSE یا ENDING_DIAG را می‌پذیرد؛
+- Impulse:Wave5 نیز IMPULSE یا ENDING_DIAG را می‌پذیرد.
+
+ABC در این دو موقعیت مجاز نیست و چهار Pivot نیز برای ساخت پنج زیرموج کامل کافی نیست. بنابراین NO_CANDIDATE این دو درخواست با نقش ساختاری آن‌ها سازگار است؛ نباید با پذیرفتن یک اصلاح سه‌موجی به‌عنوان C یا Wave5 آن را رفع کرد.
+
+شواهد Swing و محاسبات پنجره‌ها:
+- `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt`
+
+نتیجهٔ آخرین Build/Test پژوهشی پس از trace16:
+- Build دو هدف domain و foundation: PASS
+- Foundation executable: PASS
+- CTest: **6/6 PASS**
+
+لاگ‌های آزمون در `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt` نگهداری شدند.
