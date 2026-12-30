@@ -4800,3 +4800,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - نتیجه: هر پنج Diagonal Offer پیش از DiagonalValid در LegsConsistent و مشخصاً روی leg5 رد می‌شوند. برای این پنج candidate، نبود Leading Diagonal در retained alternates توضیح داده شد؛ این ادعا exhaustive دربارهٔ کل فضای جست‌وجو نیست. هیچ قاعده، threshold، Pivot یا رفتار Production تغییر نکرده است.
 - Patch پژوهشی در `research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_20261231.patch`، SHA-256=`6a96966fedb23e5882f588961b9915887445ccf7f9617e4960eb373628bcb5b6` ذخیره شد؛ dry-run با fuzz=0 و byte-identical round-trip=PASS. Evidence در `research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_RESULTS_20261231.txt` و شرح در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md` ثبت شد.
 - گام بعدی: برگرداندن تمرکز به Count Lineage Root و علت‌های هفت slot unresolved؛ G6:W1 دیگر برای این دو Diagonal sequence نیاز به trace اضافی ندارد. Root هنوز 20 completed / 13 validated / 7 unresolved؛ Count Lineage acceptance OPEN. Full 24M، Parity، MT5 و two-context gate تکرار نشدند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر.
+
+
+### کنترل مسیر حفظ Per-leg validation در خروجی اصلی — ۳۱ دسامبر ۲۰۲۶
+
+- بازبینی Source تأیید کرد per-leg state در SEWCount با آرایه‌های legValidationChecked / legStructureValidated / legValidationReasonMask نگهداری می‌شود.
+- EWWaveOutput برای هر زیرموج، وضعیت و reason همان leg را به SEWWave.structureValidated و validationReasonMask منتقل می‌کند؛ سپس ConvertWave در DLL API آن را به flag معتبر بودن و validation_reason_mask در هر رکورد WAVE serializes می‌کند. بنابراین جزئیات هر leg در سطح خروجی WAVE مستقل حفظ می‌شود و برای این مسیر نیازی به تغییر Production نیست.
+- این بررسی فقط source audit است؛ هیچ Build/CTest/MT5 یا ABI gate جدیدی اجرا نشد.
+- چون G6:W1 هنوز ساختار معتبر کامل ندارد و Full Return هدف قابل‌پذیرش تولید نکرده، Target/Projection/Trade Geometry acceptance فعلاً نمی‌تواند روی این Root فعال شود. مسیر بعدی طبق Worklog، ادامهٔ Root/Count Lineage روی slotهای unresolved G3/G5 است؛ بدون تغییر threshold یا policy و بدون تکرار Full 24M.
