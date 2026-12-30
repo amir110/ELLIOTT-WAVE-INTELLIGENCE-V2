@@ -93,3 +93,29 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 ## محدودیت این سند
 
 این سند صرفاً Return ZIP و لاگ‌های ارائه‌شده را ثبت می‌کند. در این مرحله هیچ سورس Production، ABI، Release رسمی v0.2.139 یا Kit محلی کاربر تغییر نکرده است؛ هیچ اجرای مجددی نیز درخواست یا انجام نشده است.
+
+## 2026-12-30 — Patch تشخیصی شمارنده‌های 64بیتی و تفکیک Root منتخب/تلاش مجدد
+
+Patch پژوهشی واحد:
+- Path: `research_artifacts/DIAGNOSTICS_ROOT_LINEAGE_WIDE_COUNTERS_20261230.patch`
+- Git blob SHA: `d027088e06bf47bb4774243fda83412c5b40078b`
+- Local SHA-256: `8de73ffbb33f08e8d9a35d22bccb8f9b6b7c7a9d8dbe09e1f4988e88f014ec07`
+
+تغییرات:
+1. شمارنده‌های تجمعی diagnostics در Validation phase، Request Origin، Sideways/W4، Terminal signature و `subResolveRequests` به `std::uint64_t` تغییر کردند. Budgetها، indexها، phaseها، عمق‌ها و شروط تصمیم‌گیری همچنان int باقی مانده‌اند.
+2. مسیرهای واسط نیز wide شدند: terminal-signature map counts، pending batches، phase request batches و formatter/aggregatorها؛ بنابراین فقط نوع فیلد خروجی تغییر نکرده و overflow در مرحلهٔ تجمیع دوباره ایجاد نمی‌شود.
+3. چهار فیلد تشخیصی جدید، جزئیات Root نگه‌داشته‌شده را از Root-refinement attempt جدا می‌کنند. وضعیت `attempt_returned_no_result` نیز از `not_run` مستقل است.
+4. Regression test با مقادیر بزرگ‌تر از `INT_MAX`، validation request/terminal accept/origin، subResolveRequests، terminal overflow و W4 diagnostics را کنترل می‌کند.
+
+اعتبارسنجی:
+- Release build اهداف `ElliottWaveCore`، `ew_target_coverage_probe` و test targets: PASS.
+- CTest: 6/6 PASS.
+- اجرای `ew_v17014_foundation_tests`: PASS؛ شامل wide-counter regression و Pivot direct-map cache collision/prune/reset tests.
+- Patch با `patch --dry-run` و Apply روی baseline بازسازی‌شدهٔ زنجیرهٔ پژوهشی 10-Patch موفق شد؛ پنج فایل خروجی بایت‌به‌بایت با درخت کامپایل‌شده برابر بودند.
+
+هیچ منطق جست‌وجو، Validation، انتخاب Count، Root-refinement threshold، budget، یا cap تغییر نکرد. شمارنده‌های عریض‌شده فقط telemetry/output هستند و در تصمیم‌های موتور مصرف نمی‌شوند.
+
+محدودیت:
+- این Patch روی Release/Production v0.2.139 اعمال نشده و هنوز در Kit محلی کاربر بسته‌بندی نشده است.
+- Return فعلی، هویت 7 Leg نامعتبر Root منتخب را جداگانه ثبت نکرده؛ جزئیات قبلی G3/G5/G6 متعلق به refinement attempt است. اجرای بعدی با این Patch، هر دو لیست را جداگانه چاپ خواهد کرد.
+- اجرای 24M مجدد هنوز انجام نشده و از کاربر نیز درخواست نشده است.
