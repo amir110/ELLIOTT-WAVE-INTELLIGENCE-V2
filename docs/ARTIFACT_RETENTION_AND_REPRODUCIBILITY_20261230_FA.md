@@ -107,3 +107,8 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 ## شواهد استخراج‌شدهٔ Focused Trace برای G5 — ۳۰ دسامبر ۲۰۲۶
 
 قطعهٔ قابل‌بازبینی از G5 COLD_REPLAY در `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt` ثبت شده است. این Evidence excerpt شامل Parent status، Candidateهای A و B، درخواست بی‌نتیجهٔ C و نمونه‌های nested SHORT است؛ لاگ کامل replay با SHA-256 مشخص‌شده در گزارش حفظ و تفکیک شده است. این قطعه، جای Full Return/Cache history اصلی را نمی‌گیرد.
+
+
+## شواهد Focused Trace برای G3 Running Triangle — ۳۰ دسامبر ۲۰۲۶
+
+قطعهٔ G3 از COLD_REPLAY در `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt` ثبت شده است. این Evidence شامل Parent status، Candidateهای مستقیم A/C/E، reasonهای nested و مرز Policy در E است. منبع کامل replay با SHA-256 ثبت‌شده در گزارش شناخته می‌شود؛ قطعهٔ استخراجی جایگزین Full Return نیست.
