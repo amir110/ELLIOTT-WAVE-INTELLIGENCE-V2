@@ -4808,3 +4808,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - EWWaveOutput برای هر زیرموج، وضعیت و reason همان leg را به SEWWave.structureValidated و validationReasonMask منتقل می‌کند؛ سپس ConvertWave در DLL API آن را به flag معتبر بودن و validation_reason_mask در هر رکورد WAVE serializes می‌کند. بنابراین جزئیات هر leg در سطح خروجی WAVE مستقل حفظ می‌شود و برای این مسیر نیازی به تغییر Production نیست.
 - این بررسی فقط source audit است؛ هیچ Build/CTest/MT5 یا ABI gate جدیدی اجرا نشد.
 - چون G6:W1 هنوز ساختار معتبر کامل ندارد و Full Return هدف قابل‌پذیرش تولید نکرده، Target/Projection/Trade Geometry acceptance فعلاً نمی‌تواند روی این Root فعال شود. مسیر بعدی طبق Worklog، ادامهٔ Root/Count Lineage روی slotهای unresolved G3/G5 است؛ بدون تغییر threshold یا policy و بدون تکرار Full 24M.
+
+## 2026-12-31 — بازبینی مجدد ماتریس هفت Slot و تعیین اولویت بعدی G3:E
+
+- پیش از ادامه، Worklog و اسناد Root/Count Lineage، Parent/Anchor، ماتریس unresolved، شواهد Trace14/17 و گزارش G6:W1 مجدداً از main مرور شدند.
+- نتیجهٔ G6:W1 از روی Trace تکمیلی تثبیت شد: پنج Diagonal Offer به علت LegsConsistent روی leg5 رد شده‌اند؛ Low واقعی bar52544 حد پایین مجاز W5 را در هر دو توالی یکتای candidate نقض می‌کند. این پنج مورد بستهٔ تشخیصی شدند؛ نتیجه exhaustive برای کل فضای جست‌وجو نیست.
+- بازبینی swing-density نشان داد G5:B leg2 (89 bars) و leg3 (18 bars) در هر سه Scale فقط دو Swing دارند و تمام Mode attempts مجاز بدون raw candidate پایان یافته‌اند. G3:A leg2 نیز 18 bars/دو Swing/شش no-match دارد؛ G3:A/C child اول‌ها SHORT شش‌کندلی‌اند. تکرار همان COLD_REPLAY بدون Pivot تأییدشده یا فرضیهٔ endpoint تازه ارزش ندارد.
+- G5:A در endpoint واقعی 51840 هیچ‌یک از Leading Diagonal یا Corrective-3 را با تمام childهای معتبر ندارد؛ Candidateهای endpoint=51741 ناقص‌پوشش‌اند و قابل ارتقا نیستند. G5:C با چهار Swing/سه leg، در نقش motive-only Correction:C نمی‌تواند پنج‌legی کامل شود.
+- در میان هفت Slot، G3:E تنها موردی است که هر سه child معتبرند اما Parent به POLICY_REVIEW / patternBit=0 می‌رسد (Variant2/A3-only، ratio2=0.726885، ratio3=0.8851). بنابراین اولویت بعدی، audit فقط-خواندنی classification در همان endpoint 46871–47237 است: نسبت‌های خام و فرمول آن‌ها، variant selection، eligibility گزینهٔ nested Triangle برای E، و علت دقیق عدم تطبیق با Pattern مجاز. هیچ Flat threshold=0.90، Elliott rule، policy یا pattern permission تغییر نکند.
+- سند docs/EWI_ROOT_UNRESOLVED_HYPOTHESIS_MATRIX_20261230_FA.md با بخش «بازبینی اولویت پس از تکمیل G6:W1» به‌روزرسانی شد؛ ترتیب کار اصلاح شد. Commit=4a00def165431781bfb65355266cb7da734b0af9.
+- وضعیت Root همچنان 20 completed / 13 validated / 7 unresolved؛ Count Lineage OPEN. هیچ Full 24M، two-context gate، Parity، MT5 یا Release gate اجرا نشد. v0.2.139 / ABI 0x00020009 بدون تغییر.
