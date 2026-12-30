@@ -1,0 +1,33 @@
+probe_log_sha256=6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+canonical_m15_csv_sha256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+probe_bar_count=52982 csv_bar_count=52982
+root_validation_segments=20 unique_boundaries=21
+calibration_pivots=3972 distinct_extreme_times=3962 matched_boundaries=21 missing_boundaries=0
+complete_windows=21
+zero_lookahead=21
+confirmed_after_extreme=21
+pivot_price_matches_candle_extreme=21
+alternating_high_low_sequence=true
+boundary_rows:
+  bar=27712 pivotId=138 side=HIGH price=3499.915000 extremeTime=1745302500 confirmedTime=1745328600 profileId=2902831312692864325
+  bar=28379 pivotId=143 side=LOW price=3201.685000 extremeTime=1746100800 confirmedTime=1746432900 profileId=2902831312692864325
+  bar=28691 pivotId=144 side=HIGH price=3437.655000 extremeTime=1746568800 confirmedTime=1746577800 profileId=2902831312692864325
+  bar=29275 pivotId=147 side=LOW price=3120.205000 extremeTime=1747288800 confirmedTime=1747313100 profileId=2902831312692864325
+  bar=31266 pivotId=154 side=HIGH price=3451.085000 extremeTime=1750032900 confirmedTime=1750081500 profileId=2902831312692864325
+  bar=32168 pivotId=155 side=LOW price=3244.925000 extremeTime=1751235300 confirmedTime=1751310000 profileId=2902831312692864325
+  bar=39588 pivotId=198 side=HIGH price=4381.298000 extremeTime=1760989500 confirmedTime=1761033600 profileId=2902831312692864325
+  bar=41745 pivotId=211 side=LOW price=4022.075000 extremeTime=1763712000 confirmedTime=1764016200 profileId=2902831312692864325
+  bar=43953 pivotId=218 side=HIGH price=4549.715000 extremeTime=1766764800 confirmedTime=1766991600 profileId=2902831312692864325
+  bar=44189 pivotId=221 side=LOW price=4273.805000 extremeTime=1767160800 confirmedTime=1767192300 profileId=2902831312692864325
+  bar=45993 pivotId=230 side=HIGH price=5596.805000 extremeTime=1769643000 confirmedTime=1769698800 profileId=2902831312692864325
+  bar=46205 pivotId=241 side=LOW price=4401.038000 extremeTime=1770013800 confirmedTime=1770016500 profileId=2902831312692864325
+  bar=46871 pivotId=248 side=HIGH price=5118.815000 extremeTime=1770811200 confirmedTime=1770912000 profileId=2902831312692864325
+  bar=47237 pivotId=251 side=LOW price=4840.095000 extremeTime=1771336800 confirmedTime=1771426800 profileId=2902831312692864325
+  bar=48038 pivotId=252 side=HIGH price=5418.875000 extremeTime=1772435700 confirmedTime=1772467200 profileId=2902831312692864325
+  bar=49422 pivotId=263 side=LOW price=4098.275000 extremeTime=1774250100 confirmedTime=1774251900 profileId=2902831312692864325
+  bar=51101 pivotId=272 side=HIGH price=4889.335000 extremeTime=1776430800 confirmedTime=1776642300 profileId=2902831312692864325
+  bar=51840 pivotId=273 side=LOW price=4509.875000 extremeTime=1777470300 confirmedTime=1777544100 profileId=2902831312692864325
+  bar=52026 pivotId=274 side=HIGH price=4660.065000 extremeTime=1777644900 confirmedTime=1777889700 profileId=2902831312692864325
+  bar=52125 pivotId=275 side=LOW price=4500.665000 extremeTime=1777910400 confirmedTime=1778031900 profileId=2902831312692864325
+  bar=52614 pivotId=276 side=HIGH price=4773.335000 extremeTime=1778544900 confirmedTime=1778598900 profileId=2902831312692864325
+scope=causal confirmed-pivot validity of refinement-attempt chain boundaries; selected-Root unresolved identity is NOT proven
