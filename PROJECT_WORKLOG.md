@@ -1,3 +1,19 @@
+## 2026-12-30 — تصمیم‌نامهٔ Root Acceptance و معیار بستن Count Lineage
+
+- Source policy برای نقش‌های Impulse 1–5، Zigzag/Flat/Unclassified Correction، Triangle و Leading Diagonal مرور شد؛ هیچ نقش جدید یا مجوز Pattern به موتور اضافه نشد.
+- ماتریس هفت slot unresolved Root به تفکیک segment، mode/pattern مجاز، وضعیت Candidate و شرط دقیق PASS تهیه شد. نتیجهٔ Parent-level:
+  - G3: A/C child-structure incomplete؛ E classification/policy mismatch.
+  - G5: A در endpoint اصلی هیچ تفسیر کامل child-valid ندارد؛ B child2/3 no-candidate؛ C به motive five نیاز دارد و در چهار Swing کامل نمی‌شود.
+  - G6: W1 هنوز child-valid motive structure ندارد؛ W2 به‌صورت in-progress و reason1024 جداست.
+- معیار Root PASS اکنون صریح است: همان Anchor/20-leg geometry حفظ شود؛ validated=20/20 و unresolved=0؛ همهٔ Parent/child labels/endpoints/directions/degrees هم‌خوان؛ هیچ unresolved/policy-review/budget/resource exhaustion در completed leg باقی نماند؛ in-progress از completed جدا باشد.
+- Two-Context Count fingerprint gate تا PASS کامل Root اجرا نشود. Target/Projection همچنان OPEN (Full قبلی targets=0)، Trade Geometry NOT RUN (TradeAdvisor در analysis-only suppress بود).
+- تصمیم فعلی: هیچ Threshold، Elliott grammar، Policy mask، Pattern permission، Ranking، Root selection، ABI یا Release تغییر نکند؛ Candidate کوتاه‌تر یا Mode نامجاز به‌جای Root leg پذیرفته نشود.
+- سند تصمیم در `docs/EWI_ROOT_ACCEPTANCE_DECISION_20261230_FA.md` ثبت شد.
+- هیچ Full 24M، Build طولانی یا test suite تازه اجرا نشد. اگر مرحلهٔ بعدی به اجرای طولانی نیاز داشته باشد، ابتدا Kit کامل و قابل‌اجرای کاربر با Source/Patch/Runner/Hashes/فرمان/Expected outputs/PASS-FAIL criteria آماده خواهد شد.
+- مرحلهٔ بعدی: طراحی ماتریس محدود فرضیه‌های Candidate و per-leg outcomes برای هفت slot؛ ابتدا کارهای کوتاه/محلی، بدون اجرای Full و بدون تغییر قواعد.
+
+---
+
 ## 2026-12-30 — جمع‌بندی Parent-level پس از تکمیل Trace17 و G5:A
 
 - مرور نهایی Parent-level روی Root منتخب و Focused replay انجام شد:
