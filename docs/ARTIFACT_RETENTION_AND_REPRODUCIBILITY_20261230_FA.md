@@ -148,3 +148,9 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 ## Resolver no-match diagnostics — ۳۰ دسامبر ۲۰۲۶
 
 گزارش استخراج‌شده از Trace14 شامل span، raw Swing count در سه Scale، mode attempts و rejection counters در `research_artifacts/FOCUSED_TRACE14_RESOLVER_DIAGNOSTICS_20261230.txt` ذخیره شد. این نتیجه فقط رفتار COLD_REPLAY را توضیح می‌دهد و مبنای تغییر آستانه/قواعد نیست.
+
+
+## Swing-sequence evidence و آخرین آزمون پژوهشی — ۳۰ دسامبر ۲۰۲۶
+
+- `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt`: توالی دقیق Swingهای G6 W3/W5، G5:C و G5:A diagonal Wave3 به همراه محاسبات پنج پنجرهٔ impulse.
+- `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt`: آخرین Build، Foundation و CTest پس از ابزار trace16.
