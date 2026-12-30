@@ -4772,3 +4772,11 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Trace log SHA-256=`ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87`; summary SHA-256=`922619aa2f6806b590982d0f49dbb9b2f842f29bc62f7aa190726c2a2d551e3b`. نتیجهٔ تفصیلی در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md` و evidence خلاصه در `research_artifacts/G6_W1_ALTERNATE_TRACE_RESULTS_20261231.txt` نگهداری می‌شود.
 - گام بعدی محدود و فقط تشخیصی است: دنبال‌کردن مسیر واقعی تولید/اعتبارسنجی Diagonal از ورودی G6:W1 تا `resolved.alternateCandidates`؛ ثبت invocation، candidate pivot bars، diagonalMode، نتیجهٔ هندسی DiagonalValid و هر مرحلهٔ حذف/فیلتر. ابتدا source path و callbackهای موجود بررسی شوند؛ instrumentation فقط در نقطهٔ اثبات‌شده افزوده شود. هیچ threshold، rule، policy، pivot یا ساختار تغییر نکند.
 - این نتیجه Count Lineage را نمی‌بندد: Root هنوز 20 completed / 13 validated / 7 unresolved و Count Lineage acceptance همچنان OPEN است. هیچ two-context gate، Full 24M، Parity یا MT5 gate اجرا نشده و لازم هم نیست. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر است.
+
+
+### اصلاح تشخیصی همان روز — کانال مستقل Diagonal در Runner چاپ نشده بود
+
+- بازبینی Source پس از ثبت نتیجه نشان داد Engine از قبل `diagonalEntryTrace` مستقل دارد؛ callback آن در `ew_count_offer.cpp` پیش از `DiagonalValid()` برای Countهای Diagonal فراخوانی می‌شود و در فیلد جداگانهٔ نتیجه ذخیره می‌شود.
+- Runner فعلی `Trace/ew_focused_root_trace.cpp` فقط `traceLines` را چاپ می‌کند و `r6.diagonalEntryTrace` را صادر نمی‌کند. بنابراین نبودن `DIAGONAL_ENTRY` در لاگ قبلی، **به معنی اجرا نشدن مسیر Diagonal نیست**؛ این کانال در خروجی Runner دیده نشده بود.
+- این نکته مرز استنتاج نتیجهٔ قبلی را دقیق‌تر می‌کند: فقط نبود Leading Diagonal در `resolved.alternateCandidates` ثابت است؛ مرحلهٔ ورود/رد Diagonal هنوز نامعلوم است.
+- گام بعدی اصلاح reporting در Runner برای چاپ `r6.diagonalEntryTrace` و dropped count، سپس اجرای همان Focused Replay محدود یک بار است. فعلاً تغییر Engine یا قواعد لازم نیست. شرح در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md` تکمیل شد.
