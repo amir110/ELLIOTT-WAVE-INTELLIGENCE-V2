@@ -154,3 +154,12 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 
 - `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt`: توالی دقیق Swingهای G6 W3/W5، G5:C و G5:A diagonal Wave3 به همراه محاسبات پنج پنجرهٔ impulse.
 - `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt`: آخرین Build، Foundation و CTest پس از ابزار trace16.
+
+
+## Impulse Enumerator counters — Trace17 — ۳۰ دسامبر ۲۰۲۶
+
+- `research_artifacts/EWI_IMPULSE_ENUMERATOR_COUNTERS_20261230.patch`: افزودن شمارنده‌های فقط-گزارشی W1 تا W5، rejectionها و FinishImpulse. Patch در تحقیق round-trip شد؛ dry-run/apply با fuzz=0 و تطبیق byte-identical هر سه فایل موفق بود.
+- `research_artifacts/FOCUSED_IMPULSE_ENUMERATOR_DIAGNOSTICS_20261230.txt`: آمار دقیق سه Scale برای G5:A Diagonal Wave3، G6 W1 internal Wave3، G5:C و G6 internal Wave5.
+- Trace17 SHA-256=`49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269`.
+- تفسیر مقدماتی پنجره‌های متوالی در swing evidence و توضیح قبلی G6 W3 superseded شده‌اند؛ گزارش تشخیصی و Worklog باید فقط از آمار Enumerator مستقیم استفاده کنند.
+- Build/Foundation/CTest بعد از instrumentation: PASS / PASS / 6-of-6 PASS. هیچ Production/ABI/Release تغییر نکرد.
