@@ -1,3 +1,16 @@
+## 2026-12-30 — تکمیل per-leg برای G5:A در endpoint واقعی Root
+
+- Candidate کامل Motive-5 در بازهٔ Root A یعنی 51101–51840 یک Leading Diagonal شش‌نقطه‌ای با Pivotهای 51101،51140،51226،51527،51565،51840 است.
+- در همین Candidate، اجزای 1 (Impulse)، 2 (Correction)، 3 (Impulse)، 4 (Correction) به‌ترتیب NO_CANDIDATE هستند؛ جزء 5 یک Candidate ایمپالس شش‌نقطه‌ای معتبر دارد (51565،51601،51619،51741،51785،51840) و هر پنج زیرموج آن valid است.
+- برای جزء3 و بازهٔ 51226–51527، دو درخواست با نقش/Mode متفاوت وجود دارد: درخواست موتیو/Impulse مخصوص Wave3 هیچ Candidateی برنمی‌گرداند؛ درخواست جداگانهٔ Corrective یک ABC معتبر پیدا می‌کند. آن ABC جایگزین مجاز Wave3 در Leading Diagonal نیست؛ نتیجهٔ «Candidate exists» باید با نقش مجاز تفسیر شود.
+- دو Candidate کوتاه‌تر A تا endpoint=51741 در Trace وجود دارند و تمام زیرموج‌هایشان معتبرند؛ اما پایان Root A در bar51840 است. این Candidateها کل Leg را پوشش نمی‌دهند و نباید Root A را validated کنند.
+- در endpoint اصلی 51840، Candidate جایگزین Corrective-3 با Pivotهای 51101،51527،51565،51840 نیز وجود دارد، ولی Leg داخلی 51527–51565 آن NO_CANDIDATE است. پس در replay سرد، هیچ‌یک از دو تفسیر A روی endpoint واقعی کامل validated نیست.
+- این نتیجه، نقش و endpoint صحیح را از cold replay توضیح می‌دهد و به historical selected Root ReasonMask نسبت داده نمی‌شود. هیچ Policy/Threshold/Rule تغییر نکرد.
+- Evidence و گزارش G3/G5 به‌روزرسانی شدند. هیچ اجرای Full یا Build اضافی انجام نشد.
+- گام بعد: بررسی کوتاه و مستند Parent-level implications برای Root A/B/C؛ سپس وضعیت کل Root را جمع‌بندی کن و فقط وقتی Root کامل است سراغ two-context count test برو.
+
+---
+
 ## 2026-12-30 — Trace17: تکمیل ممیزی Enumerator غیرمتوالی G5:A و اصلاح معنای شمارنده‌ها
 
 - ابتدا دفتر کار و اسناد Trace16/Trace17 مرور شد. گزارش Retention از پیش وجود Trace17 را ثبت کرده بود، اما Worklog هنوز آن را به‌عنوان گام تکمیل‌شده ثبت نکرده و بخشی از تفسیر مقدماتی Trace16 را بدون برچسب نگه داشته بود؛ این ناسازگاری در همین به‌روزرسانی اصلاح شد.
