@@ -1,0 +1,176 @@
+--- a/Source/include/ew_v17014/ew_analysis_engine.hpp
++++ b/Source/include/ew_v17014/ew_analysis_engine.hpp
+@@ -326,6 +326,9 @@
+     int parentReasonMask = 0;
+     int selectedVariant = 0;
+     std::vector<std::string> traceLines;
++    // Research-only trace channel; kept separate from ordinary traceLines.
++    std::vector<std::string> diagonalEntryTrace;
++    int diagonalEntryTraceDropped = 0;
+ };
+ 
+ struct SEWTerminalAcceptSignatureKey {
+--- a/Source/include/ew_v17014/ew_impulse_search.hpp
++++ b/Source/include/ew_v17014/ew_impulse_search.hpp
+@@ -61,7 +61,10 @@
+     EWDiagnosticCounter wave4Candidates = 0;
+     EWDiagnosticCounter wave4BeyondWave2Rejects = 0;
+     EWDiagnosticCounter wave4OverlapRejects = 0;
++    EWDiagnosticCounter wave4OverlapCandidates = 0;
+     EWDiagnosticCounter wave4FibRejects = 0;
++    EWDiagnosticCounter finishDiagonalAttempts = 0;
++    EWDiagnosticCounter finishDiagonalAccepted = 0;
+     EWDiagnosticCounter wave5Candidates = 0;
+     EWDiagnosticCounter finishImpulseAttempts = 0;
+     EWDiagnosticCounter finishInvalidInputRejects = 0;
+--- a/Source/include/ew_v17014/ew_count_evaluator.hpp
++++ b/Source/include/ew_v17014/ew_count_evaluator.hpp
+@@ -73,7 +73,7 @@
+     double Quality(const SEWCount& count) const;
+     double Metric(const SEWCount& count) const;
+     double Coverage(const SEWCount& count) const;
+-    bool LegsConsistent(const SEWCount& count) const;
++    bool LegsConsistent(const SEWCount& count, int* firstFailingLeg = nullptr) const;
+     ENUM_EW_PATTERN ClassifyCorrection(const SEWCount& count) const;
+     ENUM_EW_PATTERN ClassifyFiveLeg(const SEWCount& count) const;
+     int PolicyPatternBit(const SEWCount& count) const;
+--- a/Source/src/ew_analysis_engine.cpp
++++ b/Source/src/ew_analysis_engine.cpp
+@@ -1916,7 +1916,31 @@
+ 
+     EWOfferCallback impulseOffer = [&](SEWCount& candidate, SEWCount& best, SEWCount& second) {
+         auto context = makeOfferContext(true, false, candidate);
+-        offerer.Offer(candidate, best, second, context, resolve);
++        if (candidate.diag && pivotMergeTraceEnabled_ && stats.focusedTraceEnabled &&
++            pivotMergeTrace_.size() < 16384U) {
++            bool indicesValid = candidate.npts > 0 && candidate.npts <= static_cast<int>(candidate.idx.size());
++            std::ostringstream pivots;
++            int firstBar = -1, lastBar = -1;
++            for (int k = 0; k < candidate.npts && k < static_cast<int>(candidate.idx.size()); ++k) {
++                const int idx = candidate.idx[static_cast<std::size_t>(k)];
++                if (idx < 0 || static_cast<std::size_t>(idx) >= swings.size()) { indicesValid = false; continue; }
++                const int bar = swings[static_cast<std::size_t>(idx)].bar;
++                if (firstBar < 0) firstBar = bar;
++                lastBar = bar;
++                if (pivots.tellp() > 0) pivots << ',';
++                pivots << bar;
++            }
++            const bool fixedEndOk = !context.endFixed ||
++                (candidate.state == 1 && candidate.idx[static_cast<std::size_t>(candidate.npts - 1)] == context.lastSwingIndex);
++            const bool completeOk = !context.forbidComplete || candidate.state != 1;
++            int firstFailingLeg = -1;
++            const bool legsConsistent = indicesValid && evaluator.LegsConsistent(candidate, &firstFailingLeg);
++            std::ostringstream trace;
++            trace << "IMPULSE_DIAGONAL_OFFER|startBar=" << firstBar << "|endBar=" << lastBar
++                  << "|pivotBars=" << pivots.str() << "|scaleIndex=" << request.scaleIndex
++                  << "|diagonalMode=" << request.diagonalMode << "|endFixed=" << context.endFixed
++                  << "|fixedEndOk=" << fixedEndOk << "|forbidComplete=" << context.forbidComplete
++                  << "|completeOk=" << completeOk << "|indicesValid=" << indicesValid
++                  << "|legsConsistent=" << legsConsistent << "|firstFailingLeg=" << firstFailingLeg;
++            const bool retained = offerer.Offer(candidate, best, second, context, resolve);
++            trace << "|offerReturned=" << retained;
++            pivotMergeTrace_.push_back(trace.str());
++        } else {
++            offerer.Offer(candidate, best, second, context, resolve);
++        }
+     };
+     EWPatternOfferCallback patternOffer = [&](SEWCount& candidate, SEWCount& best, SEWCount& second,
+                                                const bool validateCorrection, const bool validateCombination) {
+@@ -2092,8 +2116,11 @@
+                   << "|wave4Candidates=" << d.wave4Candidates
+                   << "|wave4BeyondWave2Rejects=" << d.wave4BeyondWave2Rejects
+                   << "|wave4OverlapRejects=" << d.wave4OverlapRejects
++                  << "|wave4OverlapCandidates=" << d.wave4OverlapCandidates
+                   << "|wave4FibRejects=" << d.wave4FibRejects
+                   << "|wave5Candidates=" << d.wave5Candidates
++                  << "|finishDiagonalAttempts=" << d.finishDiagonalAttempts
++                  << "|finishDiagonalAccepted=" << d.finishDiagonalAccepted
+                   << "|finishImpulseAttempts=" << d.finishImpulseAttempts
+                   << "|finishInvalidInputRejects=" << d.finishInvalidInputRejects
+                   << "|finishNonPositiveWave5Rejects=" << d.finishNonPositiveWave5Rejects
+@@ -2942,6 +2969,8 @@
+                               stats.focusedSubRequestTrace.end());
+     for (const auto& outcomeLine : pivotMergeTrace_)
+         output.traceLines.push_back(outcomeLine);
++    output.diagonalEntryTrace = diagonalEntryTrace_;
++    output.diagonalEntryTraceDropped = diagonalEntryTraceDropped_;
+     return output;
+ }
+ 
+--- a/Source/src/ew_impulse_search.cpp
++++ b/Source/src/ew_impulse_search.cpp
+@@ -101,6 +101,7 @@
+                                      const double len1, SEWCount& best, SEWCount& second,
+                                      SEWImpulseSearchDiagnostics& diagnostics) const {
+     ++diagnostics.finishImpulseAttempts;
++    if (n4.diag) ++diagnostics.finishDiagonalAttempts;
+     if (!ValidIndex(i5) || len1 <= 0.0) {
+         ++diagnostics.finishInvalidInputRejects;
+         return false;
+@@ -142,6 +143,7 @@
+     }
+     Offer(n5, best, second);
+     ++diagnostics.finishAccepted;
++    if (n4.diag) ++diagnostics.finishDiagonalAccepted;
+     return true;
+ }
+ 
+@@ -274,6 +276,7 @@
+                 }
+                 if (vLow4 <= v2) { ++diagnostics.wave4BeyondWave2Rejects; rej4 = true; continue; }
+                 const bool overlap = (vLow4 < v1 - 1.0e-10);
++                if (overlap) ++diagnostics.wave4OverlapCandidates;
+                 if (overlap && !options_.allowDiagonal) { ++diagnostics.wave4OverlapRejects; rej4 = true; continue; }
+                 if (i4 > options_.lastConfirmedSwingIndex) { prov4 = true; break; }
+                 ++nCand4;
+--- a/Source/src/ew_count_evaluator.cpp
++++ b/Source/src/ew_count_evaluator.cpp
+@@ -336,8 +336,9 @@
+     return 0.65 * static_cast<double>(lastBar - startBar) / denominator + 0.08 * c.npts;
+ }
+ 
+-bool CEWCountEvaluator::LegsConsistent(const SEWCount& c) const {
+-    if (!ValidCountIndices(c)) return false;
++bool CEWCountEvaluator::LegsConsistent(const SEWCount& c, int* firstFailingLeg) const {
++    if (firstFailingLeg) *firstFailingLeg = -1;
++    if (!ValidCountIndices(c)) { if (firstFailingLeg) *firstFailingLeg = 0; return false; }
+     for (int k = 1; k < c.npts; ++k) {
+         if ((k == 2 && c.sw2 > 0) || (k == 4 && c.sw4 > 0)) continue;
+         const int startBar = swings_[static_cast<std::size_t>(c.idx[static_cast<std::size_t>(k - 1)])].bar;
+@@ -346,7 +347,7 @@
+         const double endPrice = swings_[static_cast<std::size_t>(c.idx[static_cast<std::size_t>(k)])].price;
+         if (startBar < 0 || endBar < startBar || static_cast<std::size_t>(endBar) >= high_.size() ||
+             static_cast<std::size_t>(endBar) >= low_.size() || static_cast<std::size_t>(startBar) >= high_.size() ||
+-            static_cast<std::size_t>(startBar) >= low_.size()) return false;
++            static_cast<std::size_t>(startBar) >= low_.size()) { if (firstFailingLeg) *firstFailingLeg = k; return false; }
+         const double high = std::max(startPrice, endPrice);
+         const double low = std::min(startPrice, endPrice);
+         double logHigh = 0.0;
+@@ -376,11 +377,11 @@
+         if (rangeIndex_ != nullptr && rangeIndex_->Ready() &&
+             rangeIndex_->Size() == high_.size() && low_.size() == high_.size() &&
+             rangeLength > 32U) {
+-            if (!rangeIndex_->WithinLimits(first, last, highLimit, lowLimit)) return false;
++            if (!rangeIndex_->WithinLimits(first, last, highLimit, lowLimit)) { if (firstFailingLeg) *firstFailingLeg = k; return false; }
+         } else {
+             for (int i = startBar; i <= endBar; ++i)
+                 if (high_[static_cast<std::size_t>(i)] > highLimit ||
+-                    low_[static_cast<std::size_t>(i)] < lowLimit) return false;
++                    low_[static_cast<std::size_t>(i)] < lowLimit) { if (firstFailingLeg) *firstFailingLeg = k; return false; }
+         }
+     }
+     return true;
+--- a/Trace/ew_focused_root_trace.cpp
++++ b/Trace/ew_focused_root_trace.cpp
+@@ -88,5 +88,7 @@
+     auto g6=ParentSwings({52125,52614},data.time,byBar);
+     auto r6=engine.TraceFocusedParent(data,pivots,g6,1,0,1,0.0,0.0,0,0);
+     std::cout<<"TRACE_GROUP=G6_IN_PROGRESS_IMPULSE_W1
+"; for(const auto& x:r6.traceLines)std::cout<<x<<"
+";
++    std::cout<<"TRACE_CHANNEL=G6_DIAGONAL_ENTRY captured="<<r6.diagonalEntryTrace.size()<<" dropped="<<r6.diagonalEntryTraceDropped<<"
+";
++    for(const auto& x:r6.diagonalEntryTrace) std::cout<<x<<"
+";
+     return 0;
+ }
