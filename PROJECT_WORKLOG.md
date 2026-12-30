@@ -1,3 +1,18 @@
+## 2026-12-30 — بررسی Return اجرای Full 24M؛ اجرای ابزار موفق، پذیرش Root/Geometry باز
+
+- فایل کاربر `EWI_24M_FULL_RETURN.zip` مستقیماً بررسی شد؛ SHA-256 بسته `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5baf3b9c79a519fb48ed`. ZIP integrity=PASS و هر سه SHA درج‌شده در `FULL_RETURN_SHA256SUMS.txt` با محاسبهٔ مستقل تطبیق دارند.
+- CMake Release configure/build=PASS؛ هدف‌های `ElliottWaveCore`، تست‌ها و `ew_target_coverage_probe` ساخته شدند. CTest=6/6 PASS.
+- داده: 52,982 کندل M15، Analysis start=`2024-05-18T00:00:00Z`، Snapshot=`2026-05-18T00:00:00Z`، warm-up از `2024-02-18T00:00:00Z`؛ CSV SHA-256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`. 579 gap بالای 45 دقیقه و max gap=263,700s؛ synthetic/interpolation/resampling/gap-fill همگی صفر.
+- Probe با `SNAPSHOT success=1 validationComplete=1 searchComplete=1 status=OK` و پایان `PROBE_COMPLETE snapshotsPerMethod=1 methods=1 engineRuns=1 success=1 searchComplete=1 incomplete=0` خاتمه یافته است. **بنابراین ابزار Full تا انتها اجرا شده است؛ این معادل پذیرش الگوریتمی همهٔ ساختارها نیست.**
+- Snapshot: 3,982 pivots و 259 waves (258 completed، 25 validated، 234 provisional، 1 in-progress، alternates=0). `PIVOT_CALIBRATION_SUMMARY`: 3,972 causal-confirmed و 3,972 complete-profile pivots، calibration=90D.
+- Root: `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED`; 20 root legs complete، 13 validated و 7 unresolved. موارد unresolved: G3 A/C/E=`CANDIDATE_UNRESOLVED`؛ G5 A/B/C=`SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`؛ G6 W1=`CANDIDATE_UNRESOLVED`. پس Root/Count Lineage acceptance=OPEN. `searchComplete=1` و `incomplete=0` به‌تنهایی تأیید Root نیستند.
+- **محدودیت مهم اجرای فعلی:** آرگومان `--market-structure-only` فعال بوده؛ `targets=0`، `targetSnapshots=0`، `targetRecords=0`، `tradeAvailableSnapshots=0` و `tradeOutput=SUPPRESSED_ANALYSIS_ONLY`. پس Target/Projection/Trade Geometry در این Run **NOT RUN** است، نه PASS و نه FAIL.
+- Telemetry anomaly: شمارنده‌های رخداد منفی‌اند، از جمله TOP_LEVEL_DISCOVERY requests=`-430674298`، terminalAccepts=`-528049314`، SIDEWAYS_TRIANGLE_PROBE w4NonExtreme=`-1845009296` و w4Confirmed=`-1845010801`. احتمال overflow signed-counter مطرح است اما بدون بررسی type/usage در Source اثبات نشده؛ باید روشن شود صرفاً telemetry است یا در منطق موتور هم مصرف می‌شود.
+- گزارش مستند کامل در `docs/EWI_24M_FULL_RETURN_20261230_FA.md` ثبت شد. هیچ Production source، ABI، Release رسمی v0.2.139 یا Kit محلی کاربر تغییر نکرد و هیچ اجرای مجددی درخواست/اجرا نشد.
+- گام بعدی: (1) RCA نوع و محل افزایش counters منفی بدون تغییر رفتار موتور؛ (2) تحلیل هفت Root leg باز و دلایل unresolved؛ (3) طراحی اجرای جداگانهٔ target/trade-enabled با Ask/spread معتبر، چون Run حاضر آن خروجی‌ها را صریحاً سرکوب کرده است.
+
+---
+
 ## 2026-12-29 — رفع خطای checksum فایل M15 در Kit؛ تبدیل داده‌ها تأیید شد
 
 - گزارش اجرای Full کاربر: تمام 174 فایل Parquet پردازش شده‌اند؛ Converter تعداد 286,823,542 Tick را خوانده و M15 با 118,272 کندل از 2021-05-24T00:00:00Z تا 2026-05-22T20:45:00Z تولید کرده است. پیام `CONVERT_COMPLETE` ثبت شده؛ توقف بعدی در `sha256sum -c -` رخ داده، پس تبدیل داده کامل بوده و خطا در pin/checksum پس از تبدیل است.
