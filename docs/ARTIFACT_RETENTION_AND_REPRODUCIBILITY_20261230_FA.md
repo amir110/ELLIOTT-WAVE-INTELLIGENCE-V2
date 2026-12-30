@@ -163,3 +163,14 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - Trace17 SHA-256=`49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269`.
 - تفسیر مقدماتی پنجره‌های متوالی در swing evidence و توضیح قبلی G6 W3 superseded شده‌اند؛ گزارش تشخیصی و Worklog باید فقط از آمار Enumerator مستقیم استفاده کنند.
 - Build/Foundation/CTest بعد از instrumentation: PASS / PASS / 6-of-6 PASS. هیچ Production/ABI/Release تغییر نکرد.
+
+
+## G6:W1 Diagonal path diagnostics — ۳۱ دسامبر ۲۰۲۶
+
+- Patch پژوهشی: research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_20261231.patch
+- Patch SHA-256: 6a96966fedb23e5882f588961b9915887445ccf7f9617e4960eb373628bcb5b6
+- Evidence summary: research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_RESULTS_20261231.txt
+- Detailed interpretation: docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md
+- Focused diagnostic log SHA-256: 848028c136ffab0706de2c212f102ff4568a11b1a638f42651ccdaca19ae9f3f
+
+Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-run fuzz=0 و byte-identical round-trip بررسی شد. این patch صرفاً خروجی تشخیصی را توسعه می‌دهد؛ Release رسمی v0.2.139 / ABI 0x00020009 و رفتار Production تغییر نکرده‌اند. Full 24M، Parity، MT5 و CTest در این مرحله اجرا نشده‌اند.
