@@ -57,16 +57,14 @@ Patch 11 بر پایهٔ همان Source دقیق پس از Patch 10 بازسا�
 
 ## ارتباط با Full Return قبلی
 
-Full Return کاربر با SHA-256=\`5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5baf3b9c79a519fb48ed\` مبنای تحلیل باقی می‌ماند؛ Full 24M در این اصلاح تکرار نشده است.
+Full Return کاربر با SHA-256=`5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5baf3b9c79a519fb48ed` مبنای تاریخی تحلیل است؛ Full 24M در این اصلاح تکرار نشده است.
 
-بازخوانی دقیق \`SNAPSHOT.rootValidation\` نشان می‌دهد این فیلد جزئیات Root منتخب را دارد، درحالی‌که \`ENGINE_SUMMARY.rootLegValidationDetail\` مربوط به \`ROOT_REFINEMENT_ATTEMPT\` است. Root منتخب ۲۰ leg کامل و ۱۳ leg معتبر دارد؛ هفت unresolved عبارت‌اند از:
+تطبیق با Source دقیق روشن کرد که ابزار Probe مقدار `SNAPSHOT.rootValidation` را مستقیماً از `diagnostics.rootLegValidationDetail` چاپ می‌کند. چون `rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT` است، detail بیست‌تایی و هفت unresolved آن متعلق به refinement attempt ردشده است، نه Root منتخب:
 
-- G3: A، C، E — \`CANDIDATE_UNRESOLVED\`.
-- G5: A، B، C — \`SHORT | NO_CANDIDATE | CANDIDATE_UNRESOLVED\`.
-- G6: W1 — \`CANDIDATE_UNRESOLVED\`.
+- G3:A، G3:C و G3:E — `CANDIDATE_UNRESOLVED`.
+- G5:A، G5:B و G5:C — `SHORT | NO_CANDIDATE | CANDIDATE_UNRESOLVED`.
+- G6:W1 — `CANDIDATE_UNRESOLVED`.
 
-بنابراین هویت هفت leg نامعتبر Root منتخب از خود Full Return قبلی قابل بازیابی است و برای این موضوع Full مجدد لازم نیست. شمارنده‌های ۳۲بیتی در خروجی قبلی overflow کرده‌اند؛ نسخهٔ بازپایه‌گذاری‌شده آن‌ها را در اجرای تشخیصی بعدی درست ثبت خواهد کرد.
+Root منتخب فقط با شمارنده‌ها مشخص است: ۲۰ leg کامل و ۱۳ معتبر. WAVE records سیزده موج معتبر Root و یک موج در حال پیشرفت را نشان می‌دهند، اما هویت هفت unresolved متعلق به Root منتخب را کامل ثبت نمی‌کنند. در نتیجه برای تفکیک دو جمعیت یک Full 24M دیگر با Patch 11 بازپایه‌گذاری‌شده لازم است تا `selectedRootLegValidationDetail` و `rootRefinementAttemptLegValidationDetail` جداگانه ثبت شوند؛ Profile 120s جایگزین Full نیست.
 
-## وضعیت اجرا
-
-این اصلاح Kit/diagnostics-only است. Full 24M جدید یا Profile 120s اجرا نشده‌اند و از کاربر هم در این مرحله درخواست نمی‌شوند. Cache دادهٔ واقعی در WSL باید حفظ شود.
+شمارنده‌های ۳۲بیتی قبلی نیز overflow کرده‌اند. Full 24M و Profile 120s در این اصلاح تکرار نشده‌اند. داده‌های معتبر قبلی در WSL باید حفظ و در اجرای بعدی با Hash کنترل و reuse شوند.
