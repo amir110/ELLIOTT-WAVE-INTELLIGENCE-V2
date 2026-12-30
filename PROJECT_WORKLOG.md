@@ -4415,3 +4415,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Patch 11 روی درخت پژوهشی موجود 10-Patch با Reverse/Forward و fuzz=0 round-trip شد. Release build هسته و تست‌های پیش‌فرض PASS؛ هدف EXCLUDE_FROM_ALL یعنی `ew_target_coverage_probe` جداگانه Build شد و PASS؛ CTest=6/6 PASS؛ هدف `ew_v17014_foundation_tests` جداگانه Build و اجرا شد و PASS.
 - **محدودیت بازسازی محلی که باید صریح بماند:** فایل‌های cache محلی 06 تا 10 در `ewi_work/extra_patches` با Git Blob SHAهای pinned یکی نبودند (برای نمونه Patch 06 محلی 1,041 bytes است، اما Patch 06 pinned از GitHub 9,437 bytes است). بنابراین تلاش بازسازی مستقل از ZIP پایه در این محیط روی Patch 06 متوقف شد؛ این فایل‌های cache برای ساخت/تأیید استفاده نشدند. Runner بسته، 06 تا 10 را از Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` دریافت و Hash دقیق را پیش از repair/apply کنترل می‌کند. لاگ اجرای قبلی کاربر، Apply موفق همهٔ 10 Patch pinned را نشان می‌دهد. Build فعلی روی درخت پژوهشی 10-Patch موجود انجام شده است؛ **Full runner end-to-end در این محیط اجرا نشده** چون DNS outbound در دسترس نبود.
 - Release رسمی v0.2.139 و ABI 0x00020009 تغییر نکرده‌اند. Patch 11 صرفاً diagnostics است و روی Production/MT5 اعمال نشده. اجرای Full 24M جدید هنوز انجام نشده و از کاربر درخواست نمی‌شود تا Kit نصب و کنترل اولیهٔ Patch 11 تأیید شود.
+
+
+## 2026-12-30 — تلاش اجرای مستقل Full 24M در محیط ChatGPT: توقف در دریافت داده به‌علت DNS
+
+- بنا به درخواست کاربر، Runner بستهٔ `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230.zip` مستقیماً در محیط اجرای Linux این نشست با دستور `bash run_24m_profile.sh --mode full --out-dir /mnt/data/ewi_attempt_20261230` اجرا شد؛ این اجرای Full بود، نه Profile زمان‌دار.
+- فایل منبع v0.2.139 پیش از شروع با SHA-256 مورد انتظار تأیید شد. تست‌های `test_patch_context_repair.py` برابر 9/9 PASS و `test_data_hash_pins.py` نیز PASS شدند.
+- Runner در نخستین دریافت `HF_XAUUSD_TICKS_part-01.zip` متوقف شد: `curl: (6) Could not resolve host: github.com`. DNS برای `github.com` و `raw.githubusercontent.com` در محیط حاضر resolve نمی‌شود؛ آرشیوهای HF نیز در این محیط cache محلی موجود ندارند. Exit code=6؛ مدت تلاش حدود 27.75 ثانیه.
+- در نتیجه Patchهای 06–11 در این تلاش اعمال نشدند، Build تازهٔ زنجیره انجام نشد و هیچ Probe یا Full 24M اجرا نشد. هیچ Snapshot/Engine Summary/PROBE_COMPLETE تازه‌ای تولید نشده است. وضعیت این تلاش: `BLOCKED_ENVIRONMENT_DNS`، نه تحلیل ناموفق و نه رد ساختار.
+- هشدار Spreadsheet runtime در startup پایتون ظاهر شد، اما دو مجموعه تست یادشده پس از آن اجرا و PASS شدند؛ علت توقف، DNS دریافت آرشیو است.
+- داده یا فایل cache معتبر موجود حذف نشد؛ فقط دریافت اولین آرشیو به‌علت عدم دسترسی شبکه ممکن نشد. Release رسمی v0.2.139/ABI 0x00020009 و سورس Production تغییر نکرده‌اند.
+- Patch 11 و زنجیرهٔ pinned در GitHub همان نسخهٔ قبلی باقی‌اند؛ این تلاش هیچ Patch سورسی تازه‌ای ایجاد نکرد. گزارش این مانع ثبت شد تا اجرای بعدی کاربر از همین Kit و همان دادهٔ canonical ادامه یابد، بدون تکرار Build/MT5/parityهای بسته‌شده.
