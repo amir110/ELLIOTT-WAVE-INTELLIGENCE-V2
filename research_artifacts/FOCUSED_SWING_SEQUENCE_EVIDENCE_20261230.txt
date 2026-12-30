@@ -96,3 +96,14 @@ The segment contains three legs. An Impulse's Wave5 policy allows only an Impuls
 - G6 internal Wave5 and G5:C: the available four-point sequences have only three legs while those motive positions require five-leg motive structures.
 - G5:A diagonal component3: the five contiguous six-point windows are structurally excluded by W4 overlap, and one also by W3-shortest. Exhaustive non-contiguous candidate enumeration is not yet proven invalid; this case stays open for a focused enumerator-level audit.
 - No Elliott rules, policy permissions, thresholds, Root ranking or selection were changed.
+
+
+## ERRATUM — superseded by full Impulse Enumerator counters (Trace17)
+
+The earlier hand-built table of five consecutive six-swing windows must NOT be treated as an exhaustive model of the actual search. The search prunes and selects Wave1/Wave2/Wave3 candidates before evaluating W4. Trace17 records the actual enumerator path for each permitted Scale and supersedes that shortcut.
+
+- G5:A diagonal component3 (51226–51527): 2 W3 proposals fail to exceed W1; a third passes W3, then its W4 is rejected for overlap because `allowDiagonal=0`. Across all three scales: wave3Candidates=3, wave3NotBeyondWave1Rejects=2, wave4OverlapRejects=1, wave4Candidates=0, no W5/finalization.
+- G6 internal Wave3 (52239–52397): one attempted W3 is rejected for not exceeding W1; one later W3 candidate passes, but no subsequent W4 candidate exists before the component ends. Across all three scales: wave3NotBeyondWave1Rejects=1, wave3Candidates=1, wave4Candidates=0. Direct cause is not W3-shortest or W4-overlap in the enumerator.
+- G5:C and G6 internal Wave5 each have four swings and motive-only role policy; there is one W1/W2/W3 path but no W4 or W5, so no five-leg motive structure can be completed and ABC substitution is disallowed.
+
+Exact counters and provenance: `research_artifacts/FOCUSED_IMPULSE_ENUMERATOR_DIAGNOSTICS_20261230.txt`; counter patch: `research_artifacts/EWI_IMPULSE_ENUMERATOR_COUNTERS_20261230.patch`. Trace17 SHA-256: `49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269`.
