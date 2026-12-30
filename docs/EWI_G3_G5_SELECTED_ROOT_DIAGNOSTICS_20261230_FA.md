@@ -131,3 +131,29 @@ Hash ورودی‌ها:
 - `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`
 
 این نتیجه نشان می‌دهد مرزهای زنجیرهٔ refinement attempt به Pivotهای واقعی، تأییدشده و دارای calibration علّی متصل‌اند؛ شواهدی از مرز مصنوعی، پنجرهٔ ناقص یا lookahead در این ۲۱ نقطه دیده نشد. اما این کنترل به‌تنهایی هویت هفت unresolved این attempt را در Root منتخب قدیمی ثابت نمی‌کند.
+
+
+## ۱۰. تفکیک دقیق علت‌های G5 در replay هدفمند
+
+بر پایهٔ `focused_trace10.log` با ورودی همان CSV و Pivot Ledger، گروه G5 در COLD_REPLAY این خروجی مستقیم را داد:
+- A: `CANDIDATE_UNRESOLVED`؛ در هر دو تفسیر Motive-5 و Corrective-3 کاندید وجود دارد، اما ساختار کامل A تأیید نمی‌شود.
+- B: `CANDIDATE_UNRESOLVED`؛ کاندید اصلاحی ۴نقطه‌ای وجود دارد، ولی جزء داخلی دوم و سوم آن `NO_CANDIDATE` می‌شوند.
+- C: `NO_CANDIDATE` مستقیم؛ درخواست روی کل بازهٔ 52026–52125 در هر سه scale ثبت شده است و Candidate خروجی ندارد.
+
+جزئیات A:
+- کاندید Motive-5 روی کل بازهٔ 51101–51840 شش نقطه دارد و `validationReasonMask=NO_CANDIDATE` می‌گیرد؛ در این Candidate، فیلدهای leg داخلی علامت‌گذاری نشده‌اند، پس نباید برای آن علت داخلی دقیق‌تری اختراع کرد.
+- کاندید Corrective-3 روی همان بازه چهار نقطه دارد؛ Leg1 و Leg3 معتبرند و Leg2 در انتهای bar=51565 `NO_CANDIDATE` است.
+- زیرساختار کوتاه‌تری که تا bar=51741 تمام می‌شود در Trace به‌صورت معتبر هم دیده می‌شود؛ اما چون انتهای A واقعی bar=51840 است، آن Candidate کوتاه‌تر به‌تنهایی کل Leg A را تأیید نمی‌کند.
+
+جزئیات B:
+- کاندید Corrective-3 روی 51840–52026 چهار نقطه دارد؛ Leg1 معتبر است و Leg2/Leg3 هر دو `NO_CANDIDATE` هستند.
+- در replay، چهار نمونهٔ nested با status `SHORT` نیز در تلاش‌های فرعی داخل B ثبت شده‌اند (دو request برای ابتدای B و دو زیرموج دیگر). این SHORTها در سطح requestهای فرعی‌اند، نه جایگزین علت مستقیم B یعنی `CANDIDATE_UNRESOLVED`.
+
+تعداد درخواست‌های ثبت‌شده در گروه G5: 640؛ از این تعداد 50 مسیر CACHE_MISS، تعداد 158 CACHE_HIT و 432 TERMINAL_ACCEPT بود. 12 ردیف status=-3 در raw log شامل تکرارهای ناشی از CACHE_HIT هستند. این شمارش مربوط به همین replay سرد است و نباید به توالی Cache یا شمارنده‌های Full اصلی تعمیم داده شود.
+
+این شواهد، سه موج G5 را از نظر علت مستقیم از هم جدا می‌کند؛ اما به‌دلیل COLD_REPLAY و تمایز selected Root از refinement attempt، نباید این جزئیات را به‌عنوان ثبت عین همان Full/Cache history یا اثبات قطعی هویت هفت unresolved در selected Root قدیمی معرفی کرد.
+
+Evidence excerpt:
+- `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+- source log SHA-256: `9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1`
+- HF CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
