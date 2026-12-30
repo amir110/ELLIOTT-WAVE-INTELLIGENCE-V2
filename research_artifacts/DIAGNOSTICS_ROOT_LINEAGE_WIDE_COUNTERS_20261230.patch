@@ -108,17 +108,18 @@
      int hierarchyParentQuotaStops = 0;
      int hierarchyRetryReservedStarts = 0;
      int hierarchyRetryPendingParents = 0;
+@@ -453,7 +459,7 @@
+         int topAnchorBudgetLimit = 0;
+         int topAnchorBudgetUsed = 0;
+         bool discoveryRecoveryActive = false;
+-        std::unordered_map<SEWTerminalAcceptSignatureKey, int,
++        std::unordered_map<SEWTerminalAcceptSignatureKey, EWDiagnosticCounter,
+             SEWTerminalAcceptSignatureKeyHash> terminalAcceptSignatures;
+         bool hierarchyParentBudgetActive = false;
+         // Initial parent searches leave a dedicated retry pool; the full
 --- a/include/ew_v17014/ew_impulse_search.hpp
 +++ b/include/ew_v17014/ew_impulse_search.hpp
-@@ -3,6 +3,7 @@
- #define EW_V17014_IMPULSE_SEARCH_HPP
- 
- #include "ew_v17014/ew_count_offer.hpp"
-+#include "ew_v17014/ew_types.hpp"
- #include "ew_v17014/ew_fibonacci.hpp"
- #include <functional>
- 
-@@ -39,15 +40,15 @@
+@@ -40,15 +40,15 @@
  };
  
  struct SEWImpulseSearchDiagnostics {
@@ -219,7 +220,7 @@
              if (count == 0) continue;
              stats.diagnostics.subResolveRequests += count;
              stats.diagnostics.validationPhaseRequests[phase] += count;
-@@ -4593,6 +4601,22 @@
+@@ -4593,6 +4601,25 @@
      stats.diagnostics.rootLegValidationReasonHistogram =
          BuildRootLegValidationReasonHistogram(rootDiagnosticWaves);
      stats.diagnostics.rootLegValidationDetail = BuildRootLegValidationDetail(rootDiagnosticWaves);
@@ -247,7 +248,7 @@
      std::unique_ptr<SAlternateCountReplayState> alternateProbeRootReplayState;
 --- a/tests/ew_v17014_foundation_tests.cpp
 +++ b/tests/ew_v17014_foundation_tests.cpp
-@@ -85,6 +85,26 @@
+@@ -86,6 +86,30 @@
  }
  
  int main() {
@@ -278,7 +279,7 @@
      // MDF degree validation budget must include the current level in the
      // remaining-level divisor, so the final configured degree is not starved.
      Check(ew::v17014::EWComputeMdfDegreeValidationLimit(0, 100, 3, 1) == 50,
-@@ -1499,7 +1519,7 @@
+@@ -1558,7 +1582,7 @@
                                         gatedW1Evaluator, gatedW1Sideways, noOpImpulseOffer);
          const auto gatedW1Result = gatedW1Search.Run();
          const auto& gatedW1Diag = gatedW1Result.diagnostics;
