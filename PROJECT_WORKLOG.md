@@ -4780,3 +4780,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Runner فعلی `Trace/ew_focused_root_trace.cpp` فقط `traceLines` را چاپ می‌کند و `r6.diagonalEntryTrace` را صادر نمی‌کند. بنابراین نبودن `DIAGONAL_ENTRY` در لاگ قبلی، **به معنی اجرا نشدن مسیر Diagonal نیست**؛ این کانال در خروجی Runner دیده نشده بود.
 - این نکته مرز استنتاج نتیجهٔ قبلی را دقیق‌تر می‌کند: فقط نبود Leading Diagonal در `resolved.alternateCandidates` ثابت است؛ مرحلهٔ ورود/رد Diagonal هنوز نامعلوم است.
 - گام بعدی اصلاح reporting در Runner برای چاپ `r6.diagonalEntryTrace` و dropped count، سپس اجرای همان Focused Replay محدود یک بار است. فعلاً تغییر Engine یا قواعد لازم نیست. شرح در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md` تکمیل شد.
+
+
+### G6:W1 — تکمیل کانال Diagonal Entry و محدودکردن محل ابهام
+
+- مشخص شد `SEWFocusedValidationTraceResult` فیلد عمومی برای بازگرداندن `diagonalEntryTrace` نداشت؛ صرف چاپ در Runner کافی نبود. در درخت پژوهشی، فیلدهای diagnostic-only اضافه و در انتهای `TraceFocusedParent` از state داخلی Engine کپی شدند. ABI/Production تغییر نکرد.
+- Build هدف `ew_v17014_domain` PASS؛ برنامهٔ Focused Trace دوباره ساخته و همان replay محدود اجرا شد.
+- کانال مستقل 217 رکورد Diagonal از کل G3/G5/G6 برگرداند؛ dropped=0. برای G6:W1 هیچ رکوردی نبود (هیچ match برای interval بیرونی 52125–52614).
+- شمارنده‌های G6:W1 در سه Scale: `wave4Candidates=4,6,6`؛ `wave4OverlapRejects=0`؛ `wave5Candidates=0`؛ `finishAccepted=4,6,6`. در Source مقدار `n4.diag=overlap` است و `DiagonalValid()` تنها برای Countهای diag=true وارد می‌شود.
+- تفسیر محدود: هیچ Diagonal Count تا مرحلهٔ Offer/DiagonalValid برای G6:W1 نرسیده است. هنوز معلوم نیست overlap W4 اصلاً ساخته نشده یا overlap W4 بدون W5 پذیرفتنی به Offer نرسیده است؛ پس فعلاً علت نهایی اعلام نمی‌شود.
+- گام بعدی: شمارندهٔ diagnostic-only برای W4 overlapدارِ پذیرفته‌شده و تفکیک آن از overlapهایی که W5 قابل‌قبول ندارند، در سه Scale G6:W1. بدون تغییر semantics، thresholds، policy یا Pivotها. جزئیات در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md`.
