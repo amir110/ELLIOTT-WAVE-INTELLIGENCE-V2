@@ -69,3 +69,33 @@ Runner فعلی `Trace/ew_focused_root_trace.cpp` فقط `r3.traceLines`، `r5.t
 
 ### گام بعدی محدود
 یک شمارندهٔ صرفاً تشخیصی در Impulse Enumerator برای تعداد W4های overlapدارِ پذیرفته‌شده بعد از شرط‌های W4 و پیش از جست‌وجوی W5 اضافه شود؛ در کنار آن، تعداد W4 overlapهایی که به‌علت نبود/عدم پذیرش W5 به Offer نمی‌رسند تفکیک شود. فقط G6:W1 و سه Scale گزارش شوند. هیچ قانون یا تصمیم ساختاری تغییر نکند.
+
+
+## علت دقیق رد پنج Diagonal Offer — ۳۱ دسامبر ۲۰۲۶
+
+برای تفکیک precheck، diagnostic-only output به LegsConsistent اضافه شد تا شمارهٔ اولین زیرموج ناسازگار را برگرداند. Build در پیکربندی Debug برای هدف ew_v17014_domain موفق شد؛ Focused Replay با همان CSV و Full Pivot Ledger مجدداً اجرا شد.
+
+پنج Diagonal Offer برای G6:W1 پیدا شد؛ هر پنج مورد: indicesValid=1، fixedEndOk=1، completeOk=1، legsConsistent=0، firstFailingLeg=5 و offerReturned=0.
+
+دو توالی Pivot یکتا در پنج Offer دیده شد:
+1. 52125,52288,52294,52397,52421,52614 (در Scaleهای 0،1،2)
+2. 52125,52288,52294,52397,52524,52614 (در Scaleهای 1،2)
+
+### بازبینی OHLC واقعی برای Wave5
+
+CSV canonical واقعی XAUUSD M15 با SHA-256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff بررسی شد. Wave5 در هر دو توالی باید از Low پیوت W4 به High bar 52614 صعود کند؛ اما در میانهٔ این leg، bar 52544 (2026-05-11 05:45 UTC) دارای Low=4647.825 است که پایین‌تر از مبدأ Wave5 در هر دو توالی است.
+
+| توالی | W5 start low | حد پایین مجاز LegsConsistent | Low واقعی در W5 |
+|---|---:|---:|---:|
+| W4=bar 52421 | 4675.648 | 4670.8481 | 4647.825 |
+| W4=bar 52524 | 4670.125 | 4665.1102 | 4647.825 |
+
+بنابراین در هر دو توالی، Low کندل 52544 به‌ترتیب 23.023 و 17.285 واحد از حد پایین مجاز عبور می‌کند. این نقض مربوط به leg شمارهٔ 5 است و با منطق فعلی کنترل محدودهٔ قیمت، ردشدن این دو Diagonal candidate را توضیح می‌دهد. این نتیجه نشانهٔ خطای LegsConsistent نیست؛ برای این توالی‌های خاص، ردشدن به‌دلیل دادهٔ OHLC واقعی با هندسهٔ فرضی W5 سازگار است.
+
+### جمع‌بندی تشخیصی
+- Diagonal path فعال بوده و پنج Diagonal candidate به Offer رسیده‌اند.
+- هر پنج قبل از ورود به DiagonalValid در precheck عمومی LegsConsistent رد شده‌اند؛ دلیل مشترک، Wave5 و شکست محدودهٔ قیمتی آن است.
+- بنابراین نبود Leading Diagonal در retained alternates برای این پنج candidate توضیح داده شد. هنوز ادعای exhaustive دربارهٔ تمام فضای جست‌وجو مطرح نیست و Count Lineage همچنان OPEN است.
+- Patch فقط ابزار تشخیصی است: research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_20261231.patch، SHA-256=6a96966fedb23e5882f588961b9915887445ccf7f9617e4960eb373628bcb5b6. Dry-run با fuzz=0 و byte-identical round-trip=PASS.
+- لاگ تکمیلی: SHA-256=848028c136ffab0706de2c212f102ff4568a11b1a638f42651ccdaca19ae9f3f.
+- Release/ABI و قوانین Elliott تغییر نکردند؛ CTest، Parity، MT5 و Full 24M اجرا نشده‌اند.
