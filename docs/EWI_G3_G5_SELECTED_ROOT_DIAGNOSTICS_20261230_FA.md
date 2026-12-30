@@ -352,9 +352,9 @@ Trace14 نشان داد G6:W1 داخلی Wave3 و G5:A diagonal component3 با 
 ### G5:A — Diagonal component Wave3
 
 برای بازهٔ 51226–51527، هر سه Scale دقیقاً آمار یکسان دادند: 10 Swing، mode/pattern فقط IMPULSE، و allowDiagonal=0.
-- دو W3 proposal شرط عبور از انتهای W1 را پاس نکردند.
-- یک W3 candidate دیگر عبور کرد؛ اما W4 آن با W1 overlap داشت و به‌علت ممنوع بودن Diagonal در این نقش رد شد.
-- W4 candidate مجاز=0؛ W5 و FinishImpulse هرگز اجرا نشدند.
+- در semantics شمارنده، `wave3Candidates=3` فقط W3هایی را می‌شمارد که شرط `v3 > v1` را پشت سر گذاشته‌اند؛ جداگانه دو endpoint در شرط عبور از W1 رد شده‌اند. پس در مرحلهٔ W3، دو رد و سه candidate پذیرفته‌شده برای ادامه وجود دارد.
+- در ادامهٔ سه شاخهٔ W3 پذیرفته‌شده، یک تلاش W4 به‌علت overlap با W1 رد شده و هیچ W4 candidateی پذیرفته نشده است؛ دو شاخهٔ W3 دیگر نیز W4 واجدشرایطی در ادامهٔ Swingها تولید نکرده‌اند.
+- W4 candidate مجاز=0؛ بنابراین W5 و FinishImpulse هرگز اجرا نشدند.
 
 Counters در هر سه Scale: `wave1Starts=2`, `wave2Candidates=2`, `wave3Candidates=3`, `wave3NotBeyondWave1Rejects=2`, `wave4OverlapRejects=1`, `wave4Candidates=0`, `wave5Candidates=0`, `finishImpulseAttempts=0`.
 
