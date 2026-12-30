@@ -59,3 +59,12 @@ Trace مستقل کانال Diagonal Entry نشان داد پنج Diagonal Offer
 3. G3:A/C، G5:A/C و G6:W1 با شواهد فعلی در حالت «نیازمند شواهد ورودی/فرضیهٔ تازه» باقی بمانند؛ هیچ‌یک با تغییر حداقل طول یا نقش مجاز به PASS تبدیل نشوند.
 
 معیار Root Acceptance همچنان 20/20 completed legs معتبر، unresolved=0، lineage کامل و اجرای کامل بدون resource exhaustion است. وضعیت فعلی همچنان 13/20 و OPEN؛ Two-Context gate هنوز ممنوع/عقب‌افتاده است.
+
+
+### تکمیل G3:E classification audit — ۳۱ دسامبر ۲۰۲۶
+
+Focused replay با Source snapshot، داده و Full Pivot Ledger pinned تکمیل شد. G3:E در هر سه Scale، 34 Swing خام داشت. Request با `modeMask=6`، ABC و Triangle را فعال کرده بود؛ `modeAttempts=6`، `rawCandidateMatches=3` و `modeNoMatches=3`. سه match مربوط به ABC و سه no-match مربوط به Triangle mode هستند؛ هیچ raw nested-Triangle candidate در این replay پیدا نشد.
+
+Winner با endpoint دقیق 47237 و pivots `46871,46980,47095,47237`، variant2، ratio2=0.726885 و ratio3=0.8851 است. A3 child معتبر و A5 motive child نامعتبر/بدون Candidate است؛ B و C نیز معتبرند. با variant2، طبقه‌بندی Flat فقط وقتی انجام می‌شود که ratio2 حداقل 0.90 باشد؛ Zigzag به variant1/A5 motive نیاز دارد. بنابراین PatternBit صفر و POLICY_REVIEW نتیجهٔ مستقیم classifier است؛ خود Triangle-E policy برابر ALLOW بوده است. پنج alternate record فقط دو توالی Pivot یکتا نشان می‌دهند؛ هیچ Triangle-kind retained alternate وجود ندارد.
+
+نتیجه: فرضیهٔ classification برای Candidate مشاهده‌شده بسته شد. بدون کاهش Flat threshold یا تغییر policy، G3:E unresolved باقی می‌ماند مگر Candidate متفاوتی با endpoint دقیق و Pattern مجاز پیدا شود. Evidence: `research_artifacts/G3_E_CLASSIFICATION_RCA_20261231.txt`.
