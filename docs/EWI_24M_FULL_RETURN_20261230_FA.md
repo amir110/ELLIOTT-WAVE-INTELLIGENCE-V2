@@ -153,3 +153,18 @@ Runner مربوط به Kit تشخیصی با `--mode full` در محیط Linux �
 علت عملیاتی، عدم تطبیق context خود Patch 11 با درخت واقعی تولیدشده توسط زنجیرهٔ pinned و repairهای Runner است. آزمون round-trip قبلی روی یک assembled 10-Patch tree متفاوت، این سازگاری را اثبات نمی‌کرد؛ پس تأیید قبلی Patch 11 بیش از شواهد موجود بوده است. توضیح DNS برای این اجرای کاربر غلط است؛ دانلود و اعمال Patchهای 01 تا 10 در گزارش او موفق بوده‌اند.
 
 وضعیت: `BLOCKED_PATCH11_CONTEXT`. هیچ Build، CTest، Probe یا تحلیل 24M جدیدی در این اجرا رخ نداده است. Kit فعلی برای Full قابل‌قبول نیست و نباید دوباره اجرا شود. گام بعدی، تهیه/بازسازی دقیق source tree پس از Patchهای 01–10، اصلاح Patch 11 بر همان مبنا، و اجرای dry-run/apply با fuzz=0 است. از کاربر اجرای مجدد درخواست نشود؛ فقط در صورت نیاز فایل‌های source مشخص پس از Patch 10 درخواست شوند. Release رسمی v0.2.139 / ABI 0x00020009 دست‌نخورده است.
+
+
+## اصلاحیهٔ ۳۰ دسامبر ۲۰۲۶ — بازیابی Root منتخب از SNAPSHOT.rootValidation
+
+بازخوانی مستقیم `full_24m_probe.log` داخل Full Return کاربر نشان می‌دهد فیلد `SNAPSHOT.rootValidation` جزئیات کامل Root منتخب را ثبت کرده است. در مقابل، `ENGINE_SUMMARY.rootLegValidationDetail` با `rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT` متعلق به تلاش refinement ردشده است و نباید با Root منتخب یکی گرفته شود.
+
+Root منتخب: ۲۰ leg کامل، ۱۳ معتبر و ۷ unresolved. هویت هفت unresolved از فیلد SNAPSHOT قابل بازیابی است:
+
+- G3:A، G3:C و G3:E — `CANDIDATE_UNRESOLVED`.
+- G5:A، G5:B و G5:C — `SHORT | NO_CANDIDATE | CANDIDATE_UNRESOLVED`.
+- G6:W1 — `CANDIDATE_UNRESOLVED`.
+
+بنابراین جملهٔ قبلی این گزارش که هویت هفت leg نامعتبر Root منتخب جداگانه ثبت نشده، نادرست بود و با این اصلاحیه جایگزین می‌شود. برای تعیین هویت این هفت leg Full مجدد لازم نیست. شمارنده‌های ۳۲بیتی در validation summary قبلی overflow کرده‌اند؛ Patch 11 بازپایه‌گذاری‌شده فقط برای telemetry دقیق‌تر در اجرای تشخیصی آینده نگه داشته می‌شود.
+
+Patch 11 اصلی روی درخت دقیق Base + Patchهای 01–10 بازیابی‌شده از Kit قبلی شکست آن گزارش کاربر را دقیقاً بازتولید کرد. نسخهٔ rebased با Git blob SHA `ffbbe468a662df85c48ceb1fe79c8c20f016d8a1` با `fuzz=0` اعمال شد؛ Release build، هدف Probe، Foundation tests و CTest=6/6 همگی PASS شدند. جزئیات در `docs/EWI_24M_PATCH11_REBASE_20261230_FA.md` ثبت شده است. Full 24M و Profile 120s تکرار نشده‌اند.
