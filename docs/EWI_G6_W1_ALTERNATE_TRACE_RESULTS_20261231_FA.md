@@ -55,3 +55,17 @@ Runner فعلی `Trace/ew_focused_root_trace.cpp` فقط `r3.traceLines`، `r5.t
 
 ### اصلاح گام بعدی
 اولین اصلاح باید صرفاً در ابزار Trace باشد: چاپ `r6.diagonalEntryTrace` و شمارندهٔ dropped آن، همراه با فیلتر/گروه‌بندی بازهٔ bars 52125–52614. سپس همان replay محدود یک بار اجرا شود. فقط اگر این کانال نشان دهد Diagonal candidate وارد `DiagonalValid()` شده، مرحلهٔ بعد بررسی نتیجهٔ هندسی و per-leg آن است. هیچ instrumentation جدید در Engine یا تغییر semantics فعلاً لازم نیست.
+
+
+## تکمیل بررسی کانال Diagonal — ۳۱ دسامبر ۲۰۲۶
+
+اصلاح توضیح قبلی: callback و vector مستقل در Engine وجود داشتند، اما `SEWFocusedValidationTraceResult` فیلد عمومی برای برگرداندن آن‌ها نداشت. بنابراین فقط افزودن print به Runner کافی نبود. در درخت پژوهشی، دو فیلد diagnostic-only به نتیجهٔ Focused Trace اضافه شد و در انتهای `TraceFocusedParent` از state داخلی Engine کپی شدند. این تغییر در ABI/Production قرار نگرفته است.
+
+پس از Build هدف `ew_v17014_domain` با موفقیت و اجرای مجدد همان Focused Replay:
+- `r6.diagonalEntryTrace` شامل 217 رکورد از کل سه گروه G3/G5/G6 بود؛ dropped=0.
+- هیچ رکوردی به G6:W1 مربوط نبود: outer interval 52125–52614، exact bars 52125..52614 و حتی outer start/end markers هرکدام 0 match.
+- در سه scale مربوط به G6:W1، Impulse Enumerator ثبت کرده است: wave4Candidates برابر 4، 6 و 6؛ wave4OverlapRejects=0؛ wave5Candidates=0؛ finishAccepted برابر 4، 6 و 6.
+- در Source، `n4.diag = overlap` است و `DiagonalValid()` فقط برای Countهای kind=1 و diag=true فراخوانی می‌شود. پس DIAGONAL_ENTRY فقط زمانی ثبت می‌شود که یک Count دارای W4 overlap تا مرحلهٔ Offer برسد. نبود رکورد G6:W1 نشان می‌دهد هیچ Count دیagonal به Offer/DiagonalValid نرسیده؛ اما هنوز مشخص نمی‌کند آیا هیچ W4 overlap candidate شکل نگرفته یا مسیرهای overlap قبل از Offer به‌علت نداشتن W5 قابل‌قبول پایان یافته‌اند.
+
+### گام بعدی محدود
+یک شمارندهٔ صرفاً تشخیصی در Impulse Enumerator برای تعداد W4های overlapدارِ پذیرفته‌شده بعد از شرط‌های W4 و پیش از جست‌وجوی W5 اضافه شود؛ در کنار آن، تعداد W4 overlapهایی که به‌علت نبود/عدم پذیرش W5 به Offer نمی‌رسند تفکیک شود. فقط G6:W1 و سه Scale گزارش شوند. هیچ قانون یا تصمیم ساختاری تغییر نکند.
