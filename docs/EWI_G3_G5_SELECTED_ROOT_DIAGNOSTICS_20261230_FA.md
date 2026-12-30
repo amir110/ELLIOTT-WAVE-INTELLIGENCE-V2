@@ -1,0 +1,77 @@
+# گزارش تکمیلی Regression و تفکیک Root منتخب از Refinement — ۳۰ دسامبر ۲۰۲۶
+
+## ۱. اصلاح ضروری در تفسیر Return بیست‌وچهارماهه
+
+در Full Return ثبت‌شده در GitHub، مقدار زیر گزارش شده است:
+
+\`rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT\`
+
+بنابراین فیلد قدیمی \`rootLegValidationDetail\` مربوط به تلاش Refinement است که انتخاب نشده؛ این فهرست را نمی‌توان به هفت موج نامعتبر Root نگه‌داشته‌شده نسبت داد. در همان Return، فیلدهای مستقل \`selectedRootLegValidationDetail\` و \`rootRefinementAttemptLegValidationDetail\` هنوز وجود نداشتند. در نتیجه، Trace قبلی روی بازه‌های G3 و G5 برای بررسی رفتار Resolver مفید است، اما اثبات نمی‌کند این Parent labelها هویت هفت موج unresolved در Root منتخب همان Full هستند.
+
+این تمایز از این گزارش به بعد صریح نگه داشته می‌شود.
+
+## ۲. بررسی مسیر Source برای تشخیص مستقل دو جمعیت
+
+در \`CEWElliottAnalysisEngine::Run\`:
+
+- جزئیات Root منتخب از \`selectedWaves\` ساخته می‌شود و در \`selectedRootLegValidationDetail\` قرار می‌گیرد.
+- جزئیات تلاش Refinement از Snapshot مستقل \`rootVerificationWaves\` ساخته می‌شود و در \`rootRefinementAttemptLegValidationDetail\` قرار می‌گیرد.
+- فیلد قدیمی \`rootLegValidationDetail\` با مبنای گزارش‌شدهٔ \`rootLegValidationBasis\` سازگار می‌ماند؛ اگر Snapshot تلاش موجود باشد، این فیلد به همان تلاش اشاره می‌کند.
+- Histogram هر دو جمعیت نیز جداگانه محاسبه و در Summary چاپ می‌شود.
+
+در \`CEWWaveOutputBuilder::AppendLeaf\`، برای Countهای Impulse، Correction و ساختار پنج‌موجی، دادهٔ اعتبارسنجی هر جزء فقط وقتی به Wave خروجی منتقل می‌شود که \`legValidationChecked\` آن جزء فعال باشد. در نتیجه ماسک کلی Parent جای علت مستقل A/B/C را نمی‌گیرد.
+
+## ۳. Regressionهای محدود
+
+سه بخش مورد توافق در Foundation test پوشش داده شدند:
+
+۱. **G3:E — مرز A3-only / Flat:** وقتی فقط A3 زیرساختار A را تأیید می‌کند و نسبت بازگشت B برابر \`0.726885\` است، Variant=2 به‌تنهایی Flat معتبر ایجاد نمی‌کند. خروجی همچنان \`EW_PAT_CORRECTION\` عمومی و \`PolicyPatternBit=0\` است. هیچ شرط ۹۰٪ سست نشده است.
+
+۲. **G3:A و G3:C — علت‌های زیرموج:** در G3:A وجود Candidate اصلاحی والد همراه با \`NO_CANDIDATE\` در B حفظ می‌شود؛ این با نبود Candidate والد یکی نیست. در G3:C، زیرموج A با \`SHORT\` ثبت می‌شود، در حالی‌که B و C معتبر باقی می‌مانند.
+
+۳. **G5 — خروجی A/B/C:** آزمون \`AppendLeaf\` سه علت مستقل \`SHORT\`، \`NO_CANDIDATE\` و \`POLICY_REVIEW\` را برای A/B/C نگه می‌دارد و ماسک مشترک Parent را به جای آن‌ها کپی نمی‌کند. این تست انتقال داده در سطح Wave output است؛ به‌تنهایی اجرای کامل Full 24M یا اثبات هویت G5 در Root منتخب نیست.
+
+## ۴. آزمون Engine-level برای selected Root در برابر Refinement ردشده
+
+برای پوشش لایه‌ای که تست \`AppendLeaf\` به‌تنهایی بررسی نمی‌کرد، Regression مستقلی در Foundation test اضافه شد. این بخش از Fixture آزمایشی ۲۴۰ کندلی deterministic با بودجهٔ Validation محدود استفاده می‌کند؛ دادهٔ آن مصنوعی است و نباید با HF یا بازار واقعی اشتباه گرفته شود.
+
+در این Fixture، Engine وضعیت \`ATTEMPT_RESULT_NOT_SELECTED\` را تولید می‌کند. آزمون سپس بررسی می‌کند:
+
+- \`selectedRootLegValidationDetail\` خالی نیست؛
+- \`rootRefinementAttemptLegValidationDetail\` خالی نیست؛
+- این دو Detail با هم تفاوت دارند؛
+- \`rootLegValidationDetail\` با مبنای اعلام‌شدهٔ Refinement سازگار است؛
+- Histogramهای منتخب و تلاش ردشده مستقل‌اند؛
+- Summary هر دو فیلد را جداگانه صادر می‌کند.
+
+در خروجی کنترل‌شدهٔ همین Fixture، Detail منتخب برای چند موج دارای \`BUDGET\` است، در حالی‌که Detail تلاش ردشده \`BUDGET|NO_CANDIDATE\` را نگه می‌دارد. این اختلاف نشان می‌دهد Engine دو جمعیت را با هم اشتباه نمی‌گیرد.
+
+این Regression صحت جداسازی دو مسیر تشخیصی در Engine را ثابت می‌کند؛ اما چون Fixture مصنوعی و کوچک است، جای Full واقعی 24M را نمی‌گیرد و هویت هفت موج unresolved در Return قبلی را مشخص نمی‌کند.
+
+## ۵. نتایج Build و تست
+
+روی درخت پژوهشی بازسازی‌شدهٔ v0.2.139 با Patch chain ثبت‌شده و تغییرات تشخیصی per-leg:
+
+- Build هدف \`ew_v17014_foundation_tests\`: PASS.
+- اجرای \`ew_v17014_foundation_tests\`: PASS.
+- CTest: **۶ از ۶ PASS**.
+- Fixture مستقل واقعی XAUUSD D1 با ۸۲ کندل نیز در مجموعهٔ Foundation بارگذاری و بررسی شده است؛ این Fixture برای Regression جداسازی Root منتخب/Refinement استفاده نشده است.
+
+هیچ Full 24M، ماتریس Lookback، Parity، DLL، MetaEditor یا MT5 runtime دوباره اجرا نشد.
+
+## ۶. محدودهٔ تغییر و پذیرش
+
+- قواعد Elliott، آستانهٔ Flat، Validation acceptance، Root ranking، انتخاب Root، budgetها و ABI تغییر نکردند.
+- تغییر per-leg فقط علت اعتبارسنجی A/B/C را برای Waveهای خروجی نگه می‌دارد.
+- فیلدهای Root منتخب و Refinement هر دو diagnostics هستند و جمعیت‌های جدا را گزارش می‌کنند.
+- Release رسمی \`v0.2.139\` و ABI \`0x00020009\` دست‌نخورده‌اند.
+- Root / Count Lineage acceptance همچنان **OPEN** است.
+- هویت unresolvedهای Root منتخب در Full 24M قبلی هنوز از آن Return قابل بازیابی نیست؛ آن Return قبل از چاپ فیلد مستقل Root منتخب ساخته شده بود. برای ادامه باید راهی محدود و قابل‌بازتولید برای خواندن/بازسازی همان Root منتخب پیدا شود؛ تکرار Full 24M بدون توجیه تازه انجام نمی‌شود.
+- وضعیت G6 با \`CONTAINING_PATTERN_IN_PROGRESS\` جدا از failureهای Resolver حفظ می‌شود.
+
+## ۷. مصنوعات بازتولید
+
+- \`research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch\` — تغییر ثبت per-leg در Correction و انتقال آن در \`AppendLeaf\`.
+- \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\` — آزمون Engine-level برای جدا بودن Detail منتخب و Refinement ردشده؛ پیش‌نیاز آن همان Source/Test baseline بازسازی‌شدهٔ post-Patch-11 و per-leg است.
+
+این دو Patch پژوهشی‌اند و Release محصول نیستند.
