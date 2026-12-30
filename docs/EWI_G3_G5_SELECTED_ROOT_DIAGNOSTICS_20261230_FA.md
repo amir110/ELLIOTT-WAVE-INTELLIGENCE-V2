@@ -417,3 +417,26 @@ Counters در هر سه Scale: `wave1Starts=1`, `wave2Candidates=1`, `wave3NotBe
 
 Evidence:
 - `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+
+
+## ۱۸. RCA نهایی Classification برای G3:E — ۳۱ دسامبر ۲۰۲۶
+
+Focused replay روی G3:E با همان CSV و Full Pivot Ledger، پس از Build مستقل Debug، دوباره بررسی شد. این اجرا فقط سه Parent هدف را replay کرد و Full 24M نبود.
+
+### نتیجهٔ Resolver در G3:E
+- Request: bars 46871–47237، role=`FIVE_LEG_10`، direction down.
+- `modeMask=6` یعنی ABC و Triangle هر دو در جست‌وجو مجاز/فعال بودند؛ `patternMask=56` شامل Zigzag، Flat و Triangle است.
+- در سه Scale، هر بار 34 Swing خام ساخته شد.
+- آمار تجمیعی: `modeAttempts=6`, `modeNoMatches=3`, `rawCandidateMatches=3`, `policyRejected=0`, `kindRejected=0`, `endpointRejected=0`. سه raw match از ABC mode هستند و سه no-match از Triangle mode؛ هیچ Triangle candidate خامی در این سه Scale تولید نشد.
+- Winner با endpoint دقیق 47237، Pivotهای `46871,46980,47095,47237`، `kind=2`, `variant=2`, `ratio2=0.726885`, `ratio3=0.8851`, `patternBit=0` است. هر سه child آن به‌صورت مستقل معتبرند، اما Parent هنوز `POLICY_REVIEW` دارد.
+- پنج alternate record در دو Scale ثبت شد که فقط دو توالی Pivot یکتا را نشان می‌دهد؛ هر دو از نوع correction سه‌موجی‌اند و هیچ kind=3 Triangle alternate نگهداری نشده است. یک توالی جایگزین `46871,46877,46911,47237` نیز به‌دلیل SHORT/NO_CANDIDATE در دو child، provisional است.
+
+### علت دقیق POLICY_REVIEW
+در Source، `ValidateCorrectionSubstructure` وقتی A3 معتبر و A5 نامعتبر است، `variant=2` انتخاب می‌کند. سپس `ClassifyCorrection` برای variant2/0 فقط در صورت `ratio2>=0.90` آن را Flat طبقه‌بندی می‌کند؛ این Candidate با `ratio2=0.726885` زیر این مرز است. Zigzag نیز به variant1 و A5 motive interpretation نیاز دارد. بنابراین Candidate در طبقهٔ عمومی `EW_PAT_CORRECTION` می‌ماند و `PolicyPatternBit=0` می‌شود. `CEWSubResolver` برای PatternBit صفر، Candidate را unresolved و `POLICY_REVIEW` می‌کند.
+
+نکتهٔ مهم: Policy خود Triangle E در این درخواست `ALLOW` است، نه REVIEW. چون `enableTriangles=true`، modeMask شامل Triangle بوده و آن mode در هر سه Scale تلاش شده، اما هیچ raw Triangle candidate نساخته است. پس این مورد «منع Triangle E توسط Policy» نیست؛ «عدم طبقه‌بندی Candidate ABC به Zigzag/Flat و نبود Triangle candidate در replay محدود» است.
+
+### تصمیم
+این نتیجه، وضعیت فعلی Candidate مشاهده‌شده را توضیح می‌دهد؛ اما اثبات exhaustive نبودن تمام فضای جست‌وجو نیست. هیچ threshold، از جمله Flat retracement=0.90، و هیچ Pattern permission تغییر نمی‌کند. G3:E تا یافتن Candidate متمایز با endpoint دقیق و Pattern مجاز unresolved می‌ماند.
+
+Evidence: `research_artifacts/G3_E_CLASSIFICATION_RCA_20261231.txt`.
