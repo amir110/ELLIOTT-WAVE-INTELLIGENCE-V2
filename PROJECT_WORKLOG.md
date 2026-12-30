@@ -1,3 +1,17 @@
+## 2026-12-30 — تفکیک مستقیم و nested علت‌های G5 در Focused Replay
+
+- Focused COLD_REPLAY برای G5 از همان M15 24M و Pivot Ledger استفاده کرد؛ لاگ کامل replay با SHA-256=`9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1` و CSV canonical با SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- Parent مستقیم: G5:A و G5:B هر دو `CANDIDATE_UNRESOLVED`؛ G5:C مستقیم `NO_CANDIDATE`.
+- A: Candidate Motive-5 روی کل 51101–51840 وجود دارد اما `NO_CANDIDATE` در Validation mask دارد؛ Candidate Corrective-3 نیز وجود دارد، Leg1 و Leg3 معتبرند و Leg2 در bar=51565 `NO_CANDIDATE` است. Candidate کوتاه‌تر تا bar=51741 به‌تنهایی پایان واقعی A در bar=51840 را پوشش نمی‌دهد.
+- B: Candidate Corrective-3 روی 51840–52026 وجود دارد؛ Leg1 معتبر، Leg2 و Leg3 هر دو `NO_CANDIDATE`. چهار request نمونهٔ nested با status `SHORT` نیز در شاخه‌های فرعی B دیده شده‌اند؛ این SHORTها علت مستقیم Parent B نیستند و باید جدا بمانند.
+- C: درخواست مستقیم Correction_C روی 52026–52125 در هر سه scale ثبت شد و Candidateی برنگرداند.
+- 640 subrequest در این replay ثبت شد: 50 CACHE_MISS، 158 CACHE_HIT، 432 TERMINAL_ACCEPT؛ شمارش‌ها و ترتیب cache فقط مربوط به COLD_REPLAY هستند و Full run اصلی را بازسازی نمی‌کنند.
+- Evidence excerpt با رکوردهای مستقیم و nested در `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt` ذخیره شد؛ گزارش G3/G5 و Retention نیز به‌روز شدند.
+- این بررسی، علت‌های مستقیم G5 را تفکیک می‌کند اما هویت unresolvedهای selected Root Full قبلی را قطعی نمی‌کند؛ 7 leg فهرست refinement attempt تا مدرک مستقیم همچنان فرضیهٔ متناظرند. هیچ قانون Elliott، Root selection، ABI یا Release تغییر نکرد؛ Full 24M تکرار نشد.
+- گام بعد: این ریزعلت‌ها را در per-leg diagnostics و Root lineage حفظ کن و سپس یک ارزیابی Parent/Anchor برای G3/G5 انجام بده؛ بدون تغییر قواعد تا زمان آشکارشدن اختلاف واقعی.
+
+---
+
 ## 2026-12-30 — تطبیق ۲۱ مرز زنجیره با Pivotهای واقعی و Calibration علّی
 
 - اسکریپت مستقل `verify_root_attempt_pivot_boundaries_20261230.py` روی Full Return log و HF M15 canonical 24M اجرا شد؛ SHA لاگ=`6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95` و SHA CSV=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
