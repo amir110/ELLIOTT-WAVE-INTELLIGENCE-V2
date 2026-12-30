@@ -16,3 +16,13 @@ FOCUSED_SUBREQUEST|parentPattern=4|childLabel=6|childLeg=1|role=CORRECTION_A_MOT
 FOCUSED_SUBREQUEST|parentPattern=5|childLabel=6|childLeg=1|role=CORRECTION_A_CORRECTIVE3|startBar=51840|endBar=51849|directionUp=1|depth=1|degreeContext=0|policy=1|modeMask=2|patternMask=24|path=CACHE_MISS|rawStatus=-3|finalStatus=-3|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=51840,end=52026,parentPattern=8,childLabel=7,role=CORRECTION_B
 FOCUSED_SUBREQUEST|parentPattern=8|childLabel=7|childLeg=2|role=CORRECTION_B|startBar=51849|endBar=51860|directionUp=1|depth=1|degreeContext=0|policy=1|modeMask=6|patternMask=56|path=CACHE_MISS|rawStatus=-3|finalStatus=-3|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=51840,end=52026,parentPattern=8,childLabel=7,role=CORRECTION_B
 FOCUSED_SUBREQUEST|parentPattern=8|childLabel=7|childLeg=2|role=CORRECTION_B|startBar=51884|endBar=51895|directionUp=0|depth=1|degreeContext=0|policy=1|modeMask=6|patternMask=56|path=CACHE_MISS|rawStatus=-3|finalStatus=-3|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=51840,end=52026,parentPattern=8,childLabel=7,role=CORRECTION_B
+
+
+## Updated G5 diagonal A per-leg evidence — trace14
+
+The final research source also records independent per-leg results for the six-pivot Motive-5 diagonal candidate at 51101–51840:
+`leg1=NO_CANDIDATE` (51140), `leg2=NO_CANDIDATE` (51226), `leg3=NO_CANDIDATE` (51527), `leg4=NO_CANDIDATE` (51565), `leg5=VALID` (51840). The selected diagonal remains provisional and the parent A remains unresolved.
+
+The corresponding selected interpretation uses mode masks for impulse/corrective diagonal components; detailed resolver stats show all 3 scale attempts for each of the first four component searches had `modeNoMatches=3`, `rawCandidateMatches=0`, `policyRejected=0`, `kindRejected=0`, `endpointRejected=0`. The fifth component found candidates on all 3 scales. This closes the missing per-leg diagnostic that was not populated for full six-point diagonals in the previous evidence excerpt.
+
+Trace14 SHA-256: `a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6ea`.
