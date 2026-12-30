@@ -49,3 +49,14 @@ Release موجود GitHub مربوط به دادهٔ خام HF است و جای�
 در ادامهٔ ممیزی مشخص شد که Kit قبلی در Library همین گفتگو قابل بازیابی بوده است؛ بنابراین درخواست سورس‌های پنج‌گانه از کاربر لازم نبود. از همان ZIP، Base v0.2.139 و زنجیرهٔ کامل 01–10 استخراج و بازسازی شد. Patch 11 اصلی روی درخت واقعی شکست را بازتولید کرد و نسخهٔ rebased با fuzz=0، Build و تست‌ها را گذراند. گزارش دقیق در `docs/EWI_24M_PATCH11_REBASE_20261230_FA.md` و Patch اصلاح‌شده در `research_artifacts/DIAGNOSTICS_ROOT_LINEAGE_WIDE_COUNTERS_REBASED_20261230.patch` ثبت شده‌اند.
 
 این اصلاحیه ادعای کامل بودن آرشیو Kit در GitHub را نمی‌کند: ZIP کامل و Base binary همچنان در GitHub Release مخزن نگهداری نشده‌اند؛ Kit اصلاح‌شده در همین گفتگو تحویل شده و متن Patch و مستندات در GitHub ثبت شده‌اند. الزام نگهداری مستقل Base/Runner/Helperها در GitHub همچنان باز است و باید در مسیر artifact/release حل شود.
+
+
+## نگهداری Return جدید Full 24M — اصلاحیهٔ ۳۰ دسامبر ۲۰۲۶
+
+فایل Return تازه اکنون مستقیماً در ریشهٔ مخزن main نگهداری می‌شود:
+- مسیر: `EWI_24M_FULL_RETURN.zip`
+- Git blob SHA: `f7e25913fdc338df821185a378e79779e8c763b4`
+- آرشیو شامل ۷ فایل است؛ CRC32 تمام Entryها هنگام دریافت تأیید شد.
+- تحلیل فنی و نتیجهٔ Root منتخب در `docs/EWI_24M_FULL_RETURN_PATCH11_REBASED_ANALYSIS_20261230_FA.md` ثبت شده است.
+
+این فایل یک فایل versioned در شاخهٔ main است و هنوز Release asset مستقل/immutable نیست. بستهٔ کامل Kit اصلاح‌شده و Base source binary نیز همچنان در GitHub Release ذخیره نشده‌اند؛ نقص نگهداری مستقل آن‌ها باز می‌ماند و باید پیش از تحویل Kit اجرایی بعدی برطرف شود. فایل Return جدید با فایل قدیمی هم‌نام Library یکی نیست و برای تحلیل فعلی فقط نسخهٔ GitHub با Blob SHA فوق مرجع است.
