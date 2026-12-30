@@ -1,0 +1,31 @@
+--- a/tests/ew_v17014_foundation_tests.cpp
++++ b/tests/ew_v17014_foundation_tests.cpp
+@@ -2852,6 +2852,28 @@
+                   budgetResult.diagnostics.rootRefinementImproved == 0,
+                   "non-selected Root refinement attempt is distinguished from selected output");
+         }
++        if (budgetResult.diagnostics.rootVerificationStatus == "ATTEMPT_RESULT_NOT_SELECTED") {
++            const auto& selectedDetail = budgetResult.diagnostics.selectedRootLegValidationDetail;
++            const auto& refinementDetail = budgetResult.diagnostics.rootRefinementAttemptLegValidationDetail;
++            Check(!selectedDetail.empty() && selectedDetail != "none" &&
++                  !refinementDetail.empty() && refinementDetail != "not_run",
++                  "Engine emits both selected-Root and refinement-attempt leg details");
++            Check(selectedDetail != refinementDetail,
++                  "rejected refinement attempt cannot overwrite the selected-Root detail");
++            Check(budgetResult.diagnostics.rootLegValidationDetail == refinementDetail,
++                  "legacy rootLegValidationDetail remains explicitly tied to its reported refinement basis");
++            Check(selectedDetail.find(":v0:r1:BUDGET") != std::string::npos &&
++                  refinementDetail.find(":v0:r9:BUDGET|NO_CANDIDATE") != std::string::npos,
++                  "selected output and rejected refinement preserve their different per-leg reason masks");
++            Check(!budgetResult.diagnostics.selectedRootLegValidationReasonHistogram.empty() &&
++                  !budgetResult.diagnostics.rootRefinementAttemptLegValidationReasonHistogram.empty() &&
++                  budgetResult.diagnostics.selectedRootLegValidationReasonHistogram !=
++                      budgetResult.diagnostics.rootRefinementAttemptLegValidationReasonHistogram,
++                  "selected-Root and refinement-attempt histograms are computed from separate wave populations");
++            Check(budgetResult.validationPhaseSummary.find("selectedRootLegValidationDetail=") != std::string::npos &&
++                  budgetResult.validationPhaseSummary.find("rootRefinementAttemptLegValidationDetail=") != std::string::npos,
++                  "Engine summary serializes selected-Root and refinement-attempt details independently");
++        }
+         Check(budgetResult.validationPhaseSummary.find("rootVerificationStatus=") != std::string::npos &&
+               budgetResult.validationPhaseSummary.find("selectedRootUnvalidatedLegs=") != std::string::npos,
+               "Root attempt status and selected Root validation counts are exported separately");
