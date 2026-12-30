@@ -36,3 +36,26 @@
 ## Gate کلی
 
 تا وقتی هر 20 completed leg معتبر نشده‌اند، Root/Count Lineage **OPEN** و Two-Context Count fingerprint gate متوقف می‌ماند. Two-Context بعد از Root PASS انجام می‌شود؛ نه به‌عنوان راهی برای پنهان‌کردن unresolvedهای Context فعلی.
+
+
+## بازبینی اولویت پس از تکمیل G6:W1 — ۳۱ دسامبر ۲۰۲۶
+
+این بخش، ترتیب قدیمی انتهای ماتریس را با شواهد تکمیلی G6 و ممیزی مجدد swing-density اصلاح می‌کند؛ هیچ Root slot یا پذیرشی تغییر نکرده است.
+
+### G6:W1 — فرضیهٔ Leading Diagonal بررسی محدود شد
+Trace مستقل کانال Diagonal Entry نشان داد پنج Diagonal Offer برای G6:W1 ساخته شده‌اند. هر پنج در precheck عمومی `LegsConsistent` روی leg پنجم رد شدند. دو توالی Pivot یکتا داشتند؛ در هر دو، Low واقعی bar 52544 از حد پایین مجاز Wave5 پایین‌تر بود. بنابراین علت رد این پنج مورد روشن است؛ اما این نتیجه exhaustive دربارهٔ تمام فضای جست‌وجو نیست. جزئیات و Hashها در `docs/EWI_G6_W1_ALTERNATE_TRACE_RESULTS_20261231_FA.md` و `research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_RESULTS_20261231.txt` ثبت شده‌اند. G6:W1 برای این دو توالی به trace بیشتر نیاز ندارد.
+
+### بازطبقه‌بندی ارزش ادامهٔ کار
+- **G3:A:** جزء داخلی دوم 18 کندلی و در هر سه Scale فقط دو Swing دارد؛ تمام شش Mode attempt بدون Candidate خام تمام شده‌اند. جزء اول 6 کندلی و SHORT است. اجرای دوبارهٔ همان replay بدون Pivot تأییدشدهٔ جدید، ارزش تشخیصی اضافه ندارد.
+- **G3:C:** جزء اول 6 کندلی و SHORT است؛ دو جزء دیگر معتبرند. با Pivotهای فعلی و endpoint ثابت، پایین‌آوردن حداقل طول مجاز نیست.
+- **G5:B:** اجزای دوم و سوم به‌ترتیب 89 و 18 کندلی‌اند، اما در هر سه Scale هر دو فقط دو Swing دارند؛ تمام Mode attemptهای مجاز بدون Candidate خام تمام شده‌اند. این وضعیت از جنس Policy rejection نیست. تکرار همان replay/threshold ممنوع؛ فقط با Swing/Pivot تأییدشدهٔ جدید یا فرضیهٔ ساختاری مستقل در همان endpoint ارزش بازگشت دارد.
+- **G5:A:** دو تفسیر کامل در endpoint=51840 بررسی شده‌اند؛ Leading Diagonal در اجزای 1–4 و Corrective-3 در child میانی Candidate معتبر ندارند. Candidateهای کوتاه‌تر تا 51741 کل Root leg را نمی‌پوشانند. هیچ جایگزینی از endpoint کوتاه‌تر پذیرفته نشود.
+- **G5:C:** چهار Swing/سه leg در بازهٔ فعلی دارد، در حالی که نقش Correction:C فقط motive five را می‌پذیرد. تا وقتی Pivot تأییدشدهٔ اضافه در همین بازه/endpoint پیدا نشود، جست‌وجوی تکراری با همان ورودی بی‌فایده است.
+- **G3:E:** تنها موردی است که تمام سه child آن در Candidate چهارنقطه‌ای معتبرند، اما parent با `POLICY_REVIEW` و `patternBit=0` unresolved می‌ماند. نسبت‌های ثبت‌شده `ratio2=0.726885` و `ratio3=0.8851` هستند. این مورد اکنون بالاترین اولویت تشخیصی است: باید تعریف/ورودی‌های محاسبهٔ نسبت، Variant2/A3-only، eligibility گزینهٔ nested Triangle برای E، و تمام classificationهای مجاز در همان endpoint بررسی شوند. هیچ threshold (از جمله Flat retracement=0.90)، policy یا pattern permission تغییر نکند. اگر با قواعد موجود به یک Pattern مجاز نمی‌رسد، باید unresolved بماند.
+
+### ترتیب اجرایی اصلاح‌شده
+1. **G3:E classification audit** در همان endpoint 46871–47237: trace read-only برای نسبت‌های خام، Variant، گزینهٔ nested Triangle، PatternBitهای مجاز و علت دقیق POLICY_REVIEW؛ ابتدا Source/trace موجود بررسی شود و فقط کمبود گزارش‌گیری instrumentation شود.
+2. پس از تعیین وضعیت G3:E، **G5:B** فقط در صورت کشف Pivot/Swing تأییدشدهٔ تازه یا candidate جایگزین مشخص در همان endpoint بازبینی شود؛ replay یکسان تکرار نشود.
+3. G3:A/C، G5:A/C و G6:W1 با شواهد فعلی در حالت «نیازمند شواهد ورودی/فرضیهٔ تازه» باقی بمانند؛ هیچ‌یک با تغییر حداقل طول یا نقش مجاز به PASS تبدیل نشوند.
+
+معیار Root Acceptance همچنان 20/20 completed legs معتبر، unresolved=0، lineage کامل و اجرای کامل بدون resource exhaustion است. وضعیت فعلی همچنان 13/20 و OPEN؛ Two-Context gate هنوز ممنوع/عقب‌افتاده است.
