@@ -4835,3 +4835,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - این یافته توضیح می‌دهد چرا سه Scale مستقل از نظر مؤثر نیستند؛ اما اثبات نمی‌کند floor نادرست است و مجوز کاهش minSwingBars یا threshold نیست. هیچ پارامتری تغییر نکرده است.
 - Evidence در research_artifacts/G5_B_SWING_FLOOR_DIAGNOSTICS_20261231.txt با SHA-256=`4a98819c45179c64320b6019413d2731229b4f2397a65017ff25196bedc5a3c5` ذخیره و در ماتریس unresolved ارجاع شد.
 - گام بعدی نیازمند تصمیم پژوهشی جداگانه دربارهٔ calibration-floor counterfactual است؛ در صورت انجام، فقط روی کپی پژوهشی، endpoint ثابت، گزارش کامل Candidate/per-leg deltas و بدون استفاده برای Root PASS. فعلاً Root OPEN و Release بدون تغییر.
+
+### تکمیل Parent-level برای G5:B و اصلاح Hash evidence — ۳۱ دسامبر ۲۰۲۶
+
+- Candidate کامل G5:B در COLD_REPLAY: pivots 51840,51919,52008,52026؛ kind=2، variant=1، patternBit=8 (Zigzag)، ratio2=0.629861، ratio3=0.725918 و endpoint دقیق 52026. Child1 معتبر؛ Child2 و Child3 هر دو NO_CANDIDATE.
+- برای همین Parent B هیچ FOCUSED_ALTERNATE_COUNT record صادر نشده؛ بنابراین alternate geometry نگهداری‌شده‌ای مشاهده نشد. این exhaustive proof برای کل جست‌وجو نیست.
+- هر دو child نامعتبر در سه Scale دو Swing دارند و threshold مؤثر هر سه Scale به floor یکسان 0.004232427743 محدود شده است. Evidence به‌روزرسانی شد؛ SHA-256 جدید=`0994f80711fe703ca82f4142f01e7a01324750dd4103318c74bd828c17f26fae`.
+- این یافته مسئله را به calibration-floor counterfactual محدود می‌کند؛ چنین counterfactualی تغییر threshold در کپی پژوهشی است و پیش از اجرا باید جداگانه مجاز شود. هیچ پارامتر یا Production behavior تغییر نکرده است.
