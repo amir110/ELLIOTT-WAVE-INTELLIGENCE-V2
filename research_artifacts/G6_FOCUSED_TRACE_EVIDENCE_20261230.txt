@@ -1,0 +1,26 @@
+G6 focused in-progress impulse trace — 2026-12-30
+
+Source code changed for research-only trace entry point. No product behavior, root selection, Elliott rule or ABI changed.
+HF M15 24M CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+Full Return log SHA-256: 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+Focused trace log SHA-256: b6f1ed904c745c20fb880c512b85bfb88055d2a386570083d82be830e2f7824d
+
+FOCUSED_PARENT_RESULT|kind=1|sub5=0|direction=1|depth=0|status=-1|reasonMask=16|variant=0|cacheMode=COLD_REPLAY|leg1Checked=1|leg1Validated=0|leg1Reason=16(CANDIDATE_UNRESOLVED)
+
+FOCUSED_RESOLVED_COUNT|role=IMPULSE_1|startBar=52125|endBar=52614|kind=1|state=1|npts=6|structureValidated=0|sub5=0|variant=0|validationReasonMask=8(NO_CANDIDATE)|ratio2=0.469253|ratio3=2.48869|patternBit=1|score=5.51055585576|quality=4.73055585576|pivotBars=52125,52210,52239,52397,52544,52614|leg1Checked=1|leg1Validated=0|leg1Reason=8(NO_CANDIDATE)|leg1Bar=52210|leg2Checked=1|leg2Validated=0|leg2Reason=8(NO_CANDIDATE)|leg2Bar=52239|leg3Checked=1|leg3Validated=0|leg3Reason=8(NO_CANDIDATE)|leg3Bar=52397|leg4Checked=1|leg4Validated=1|leg4Reason=0(NONE)|leg4Bar=52544|leg5Checked=1|leg5Validated=0|leg5Reason=8(NO_CANDIDATE)|leg5Bar=52614
+
+FOCUSED_SUBREQUEST|parentPattern=1|childLabel=1|childLeg=1|role=IMPULSE_1|startBar=52125|endBar=52210|directionUp=1|depth=1|degreeContext=0|policy=1|modeMask=1|patternMask=3|path=CACHE_MISS|rawStatus=-2|finalStatus=-2|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=52125,end=52614,parentPattern=1,childLabel=1,role=IMPULSE_1
+FOCUSED_SUBREQUEST|parentPattern=1|childLabel=2|childLeg=2|role=IMPULSE_2|startBar=52210|endBar=52239|directionUp=0|depth=1|degreeContext=0|policy=1|modeMask=2|patternMask=24|path=CACHE_MISS|rawStatus=-2|finalStatus=-2|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=52125,end=52614,parentPattern=1,childLabel=1,role=IMPULSE_1
+FOCUSED_SUBREQUEST|parentPattern=1|childLabel=3|childLeg=3|role=IMPULSE_3|startBar=52239|endBar=52397|directionUp=1|depth=1|degreeContext=0|policy=1|modeMask=1|patternMask=1|path=CACHE_MISS|rawStatus=-2|finalStatus=-2|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=52125,end=52614,parentPattern=1,childLabel=1,role=IMPULSE_1
+FOCUSED_SUBREQUEST|parentPattern=1|childLabel=4|childLeg=4|role=IMPULSE_4|startBar=52397|endBar=52544|directionUp=0|depth=1|degreeContext=0|policy=1|modeMask=6|patternMask=56|path=CACHE_MISS|rawStatus=1|finalStatus=1|structureValidated=1|resolvedKind=2|resolvedState=1|budgetDelta=0|nestedUnder=start=52125,end=52614,parentPattern=1,childLabel=1,role=IMPULSE_1
+FOCUSED_SUBREQUEST|parentPattern=1|childLabel=5|childLeg=5|role=IMPULSE_5|startBar=52544|endBar=52614|directionUp=1|depth=1|degreeContext=0|policy=1|modeMask=1|patternMask=5|path=CACHE_MISS|rawStatus=-2|finalStatus=-2|structureValidated=0|resolvedKind=0|resolvedState=0|budgetDelta=0|nestedUnder=start=52125,end=52614,parentPattern=1,childLabel=1,role=IMPULSE_1
+
+WAVE method=LEGACY snapshot=1779062400 index=20 degree=0 group=6 parent=-1 label=2 leg=2 pattern=1 validated=0 inProgress=1 alternate=0 reasonMask=1024 startBar=52614 endBar=52944 startTime=1778544900 startConfirmTime=1778598900 endTime=1778852700 endConfirmTime=0 startPrice=4773.335 endPrice=4511.215 direction=DOWN
+
+Focused G6 subrequests: 48; paths=CACHE_MISS:8,CACHE_HIT:16,TERMINAL_ACCEPT:24; rawStatuses=-2:20,1:28
+
+Interpretation:
+- Root Group 6 W1 segment 52125-52614 has a candidate (resolver rawStatus=1) but remains CANDIDATE_UNRESOLVED after final validation.
+- The selected six-pivot impulse candidate has internal legs 1, 2, 3 and 5 unresolved with NO_CANDIDATE; internal leg 4 is validated. Thus the top-level W1 unresolved status is explained by incomplete child impulse structure, not by absence of a top-level candidate.
+- The selected Full Return W2 row is separately in progress with reason 1024 CONTAINING_PATTERN_IN_PROGRESS. This is not a Resolver no-candidate result and remains a separate lineage state.
+- This is a cold focused replay with its own cache sequence; it does not reconstruct the Full run cache history. It is evidence for the segment's current direct Resolver behavior only.
