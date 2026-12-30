@@ -343,3 +343,47 @@ ABC در این دو موقعیت مجاز نیست و چهار Pivot نیز ب�
 - CTest: **6/6 PASS**
 
 لاگ‌های آزمون در `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt` نگهداری شدند.
+
+
+## ۱۵. بررسی هندسهٔ Swing و قواعد Recognition برای NO_CANDIDATEها
+
+Trace14 نشان داد G6:W1 داخلی Wave3 و G5:A diagonal component3 با وجود Swingهای داخلی، Candidate خام تولید نکرده‌اند. برای تعیین مسیر واقعی جست‌وجو، شمارنده‌های فقط-خواندنی Impulse Enumerator اضافه و Trace17 اجرا شد. این شمارنده‌ها صرفاً گزارش می‌دهند و در تصمیم جست‌وجو دخالت ندارند.
+
+### G5:A — Diagonal component Wave3
+
+برای بازهٔ 51226–51527، هر سه Scale دقیقاً آمار یکسان دادند: 10 Swing، mode/pattern فقط IMPULSE، و allowDiagonal=0.
+- دو W3 proposal شرط عبور از انتهای W1 را پاس نکردند.
+- یک W3 candidate دیگر عبور کرد؛ اما W4 آن با W1 overlap داشت و به‌علت ممنوع بودن Diagonal در این نقش رد شد.
+- W4 candidate مجاز=0؛ W5 و FinishImpulse هرگز اجرا نشدند.
+
+Counters در هر سه Scale: `wave1Starts=2`, `wave2Candidates=2`, `wave3Candidates=3`, `wave3NotBeyondWave1Rejects=2`, `wave4OverlapRejects=1`, `wave4Candidates=0`, `wave5Candidates=0`, `finishImpulseAttempts=0`.
+
+این شمارنده‌ها مسیر واقعی Enumerator را exhaustively برای این درخواست/سه Scale توصیف می‌کنند. محاسبهٔ پنج پنجرهٔ متوالی که قبلاً در یادداشت مقدماتی آمده بود، جایگزین جست‌وجوی واقعی نبود و باید نادیده گرفته شود.
+
+### G6:W1 — Wave3 داخلی
+
+برای بازهٔ 52239–52397، هر سه Scale شش Swing یکسان و mode/pattern فقط IMPULSE با allowDiagonal=0 داشتند.
+- یک پیشنهاد W3 از انتهای W1 عبور نکرد و رد شد.
+- یک W3 candidate بعدی شرط عبور از W1 را پاس کرد؛ اما چون این نقطه در انتهای بازه است، W4 candidate بعدی وجود نداشت.
+- بنابراین W4/W5 و FinishImpulse تشکیل نشدند.
+
+Counters در هر سه Scale: `wave1Starts=1`, `wave2Candidates=1`, `wave3NotBeyondWave1Rejects=1`, `wave3Candidates=1`, `wave4Candidates=0`, `wave5Candidates=0`, `finishImpulseAttempts=0`.
+
+اصلاح مهم: در مسیر مستقیم Enumerator، علت توقف را نباید W3-shortest یا W4-overlap معرفی کرد؛ W3-shortest/overlap در این درخواست شمارندهٔ ردکننده نبودند. توقف عملی بعد از عبور یک W3 candidate به علت نبود W4 candidate در ادامهٔ بازه است.
+
+### G5:C و G6:W1 — Wave5 داخلی
+
+هر دو بازه چهار Swing دارند: G5:C برابر 52026–52125، G6:W1 internal Wave5 برابر 52544–52614. هر سه Scale در هر درخواست یک W1، یک W2 candidate، یک W3 candidate و هیچ W4 یا W5 ثبت کردند. Policy این نقش‌ها motive-only است: IMPULSE یا ENDING_DIAGONAL مجاز است و ABC مجاز نیست. چهار Swing فقط سه leg می‌سازد؛ در نتیجه ساختار پنج‌legی motive قابل تکمیل نیست.
+
+### Provenance / test
+
+- Trace17 SHA-256: `49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269`.
+- HF M15 24M CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- Build: domain و Foundation targets موفق؛ Foundation PASS؛ CTest: 6/6 PASS. Hash لاگ‌ها در `RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt` نگهداری شده است.
+- Patch و counter artifact: `research_artifacts/EWI_IMPULSE_ENUMERATOR_COUNTERS_20261230.patch` و `research_artifacts/FOCUSED_IMPULSE_ENUMERATOR_DIAGNOSTICS_20261230.txt`.
+
+هیچ Rule، Threshold، Policy permission، Root ranking/selection، budget یا ABI تغییر نکرد. Full 24M و DLL/MetaEditor/MT5/Parity gate بسته‌شده دوباره اجرا نشد.
+
+## ۱۶. نتیجهٔ تکمیلی Trace17 و اصلاح تفسیر مقدماتی
+
+آمار کامل Enumerator در artifact مستقل ثبت شده است. Interpretations مقدماتی مبتنی بر پنجره‌های لغزان در G5:A و توضیح پیشین G6 W3 با شمارنده‌های مستقیم Search superseded شدند. از این پس فقط مسیر ثبت‌شده در Trace17 مبنای علت‌یابی این سه درخواست باشد.
