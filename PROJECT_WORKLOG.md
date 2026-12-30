@@ -1,3 +1,22 @@
+## 2026-12-30 — Regression تفکیک per-leg و Root منتخب از Refinement
+
+- سه regression مورد تأیید کاربر اجرا شد: G3:E مرز A3-only/Flat با \`ratio2=0.726885\` همچنان Correction عمومی و \`PolicyPatternBit=0\` است؛ G3:A وجود Candidate والد را همراه با \`NO_CANDIDATE\` زیرموج B حفظ می‌کند؛ G3:C علت \`SHORT\` زیرموج A را مستقل از B/C معتبر نگه می‌دارد.
+- در G5، آزمون \`AppendLeaf\` انتقال علت‌های مستقل A/B/C با مقادیر \`SHORT\`، \`NO_CANDIDATE\` و \`POLICY_REVIEW\` را تأیید کرد؛ ماسک Parent جای آن‌ها را نمی‌گیرد.
+- Regression Engine-level جدید با Fixture مصنوعی و deterministic با 240 کندل و Validation budget محدود اجرا شد. در حالت \`ATTEMPT_RESULT_NOT_SELECTED\`، فیلدهای \`selectedRootLegValidationDetail\` و \`rootRefinementAttemptLegValidationDetail\` مستقل و متفاوت‌اند؛ Histogramها و Summary نیز جدا هستند. فیلد legacy یعنی \`rootLegValidationDetail\` با \`rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT\` سازگار باقی ماند.
+- **اصلاح تفسیر Return قبلی:** در Full 24M موجود، \`rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT\` است و detail قدیمی مربوط به تلاش ردشده است، نه هفت موج نامعتبر Root نگه‌داشته‌شده. فیلد مستقل selected Root در آن Return وجود نداشت؛ بنابراین G3/G5/G6 در cold replay قبلی را نمی‌توان بدون مدرک اضافی به‌عنوان هویت unresolvedهای Root منتخب همان Full معرفی کرد.
+- Build هدف \`ew_v17014_foundation_tests\` موفق؛ اجرای Foundation موفق؛ CTest برابر 6/6 PASS. این آزمون Engine-level از Fixture مصنوعی است، نه دادهٔ HF/24M. Fixture واقعی XAUUSD D1 با 82 کندل در Foundation load و بررسی شده، اما برای آزمون جداسازی Root استفاده نشده است.
+- هیچ Full 24M، ماتریس Lookback، Parity، DLL، MetaEditor یا MT5 runtime تکرار نشد. هیچ قاعدهٔ Elliott، Flat threshold، Root ranking/selection، budget یا ABI تغییر نکرد. Release رسمی \`v0.2.139 / 0x00020009\` بدون تغییر است.
+- G6 با \`CONTAINING_PATTERN_IN_PROGRESS\` جدا نگه داشته می‌شود. Root/Count Lineage acceptance همچنان OPEN است؛ هویت unresolvedهای Root منتخب Full قبلی از همان Return قابل بازیابی نیست. Full 24M جدید بدون نیاز مشخص تکرار نشود.
+- مصنوعات پژوهشی در main ذخیره شدند:
+  - \`research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch\`
+  - \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\`
+  - \`research_artifacts/G3_G5_SELECTED_ROOT_DIAGNOSTICS_RESULTS_20261230.txt\`
+  - \`docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md\`
+- Commitهای این مدخل و مستند Retention، فایل‌های فوق را در GitHub نگهداری می‌کنند؛ این به معنی انتشار Release رسمی جدید یا کامل‌شدن آرشیو Base/Runner/Kit نیست. Base Source ZIP، Patch chain کامل، Runner/Helperها و Kit immutable همچنان در گیت Retention باز هستند.
+- گام بعد: با توجه به نبودن فیلد selected Root در Return قدیمی، راه محدود و قابل‌بازتولیدی برای تعیین هویت unresolvedهای Root نگه‌داشته‌شده بررسی شود؛ اولویت با استفاده از Pivot/Root snapshotهای موجود و replay محدود است، نه تکرار Full بیست‌وچهارماهه.
+
+---
+
 ## 2026-12-30 — زیرساخت Trace محدود Root / Count Lineage
 
 - بر اساس Full Return ثبت‌شده، سه بازهٔ هدف بدون تغییر در داده/Context تعریف شد: G3 Running Triangle، bars 43953–47237؛ G5 Correction parent، bars 51101–52125؛ G6 in-progress impulse، bars 52125–52944.
