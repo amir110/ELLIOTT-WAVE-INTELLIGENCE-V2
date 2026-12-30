@@ -144,3 +144,12 @@ Runner مربوط به Kit تشخیصی با `--mode full` در محیط Linux �
 بنابراین این تلاش پیش از دریافت داده، اعمال Patchهای 06–11، Build و اجرای Probe متوقف شده است؛ هیچ خروجی تازهٔ SNAPSHOT، ENGINE_SUMMARY یا PROBE_COMPLETE وجود ندارد. وضعیت صحیح `BLOCKED_ENVIRONMENT_DNS` است و نباید به‌عنوان timeout موتور یا رد ساختار تعبیر شود. هشدار Spreadsheet runtime در شروع پایتون علت توقف نبود؛ تست‌های ذکرشده پس از آن PASS شدند.
 
 برای ادامه، کاربر می‌تواند همان Kit با Patch 11 را در WSL Ubuntu 24.04 که دسترسی شبکه دارد اجرا کند. نیازی به تکرار تست DLL/MetaEditor/MT5 یا parity نیست. پس از دریافت Full Return، Root منتخب و refinement attempt با شمارنده‌های 64بیتی جداگانه بررسی خواهند شد.
+
+
+## 2026-12-30 — گزارش شکست Patch 11 در اجرای واقعی کاربر
+
+گزارش ارسالی کاربر نشان می‌دهد Patchهای 01 تا 10 با موفقیت اعمال شده‌اند؛ Patchهای 08 تا 10 پس از Context Repair و با صفر context mismatch پذیرفته شده‌اند. Hash Patch 11 نیز صحیح بوده، اما dry-run آن روی source tree واقعی پس از Patch 10 شکست خورده است: یک Hunk در `ew_types.hpp`، دو Hunk در `ew_analysis_engine.hpp` و یک Hunk در `ew_analysis_engine.cpp` تطبیق نداشته‌اند. هیچ پیام `PATCH_APPLIED 11` ثبت نشده و Runner پیش از Build/Probe متوقف شده است.
+
+علت عملیاتی، عدم تطبیق context خود Patch 11 با درخت واقعی تولیدشده توسط زنجیرهٔ pinned و repairهای Runner است. آزمون round-trip قبلی روی یک assembled 10-Patch tree متفاوت، این سازگاری را اثبات نمی‌کرد؛ پس تأیید قبلی Patch 11 بیش از شواهد موجود بوده است. توضیح DNS برای این اجرای کاربر غلط است؛ دانلود و اعمال Patchهای 01 تا 10 در گزارش او موفق بوده‌اند.
+
+وضعیت: `BLOCKED_PATCH11_CONTEXT`. هیچ Build، CTest، Probe یا تحلیل 24M جدیدی در این اجرا رخ نداده است. Kit فعلی برای Full قابل‌قبول نیست و نباید دوباره اجرا شود. گام بعدی، تهیه/بازسازی دقیق source tree پس از Patchهای 01–10، اصلاح Patch 11 بر همان مبنا، و اجرای dry-run/apply با fuzz=0 است. از کاربر اجرای مجدد درخواست نشود؛ فقط در صورت نیاز فایل‌های source مشخص پس از Patch 10 درخواست شوند. Release رسمی v0.2.139 / ABI 0x00020009 دست‌نخورده است.
