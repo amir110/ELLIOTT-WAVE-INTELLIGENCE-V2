@@ -1,0 +1,24 @@
+EWI G3/G5 + selected-root diagnostics regression — 2026-12-30
+
+Source baseline: v0.2.139 research tree, patches 01..11, per-leg correction diagnostics.
+No Production Release / ABI update.
+
+Tests:
+- G3:E A3-only / ratio2=0.726885 remains generic correction; PolicyPatternBit=0: PASS
+- G3:A candidate exists, B child NO_CANDIDATE remains a per-leg cause: PASS
+- G3:C A child SHORT while B/C validate: PASS
+- G5 AppendLeaf preserves distinct A/B/C reasons SHORT / NO_CANDIDATE / POLICY_REVIEW: PASS
+- Engine selectedRootLegValidationDetail is distinct from rejected refinement attempt detail on deterministic 240-bar synthetic budget fixture: PASS
+- Legacy rootLegValidationDetail stays consistent with ROOT_REFINEMENT_ATTEMPT basis: PASS
+- Separate selected/refinement histograms and summary fields: PASS
+
+Build:
+- ew_v17014_foundation_tests target: PASS
+- ew_v17014_foundation_tests executable: PASS
+- CTest: 6/6 PASS
+
+Important scope:
+- Engine-level selected-vs-attempt regression uses a synthetic test fixture, not HF/24M data.
+- The prior Full 24M Return was produced before selectedRootLegValidationDetail was emitted. Its rootLegValidationDetail has basis ROOT_REFINEMENT_ATTEMPT and must not be treated as the selected Root's unresolved-leg list.
+- G3/G5 focused Resolver replay is useful for those segments but does not establish that their labels identify the retained Root legs in the prior Full Return.
+- No Full 24M rerun; no DLL, MetaEditor, MT5, or Parity rerun.
