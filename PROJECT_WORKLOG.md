@@ -1,3 +1,15 @@
+## 2026-12-30 — ماتریس محدود فرضیه‌های Candidate برای هفت slot باز Root
+
+- ماتریس جدید slot-by-slot بر اساس policy Source، per-leg traces و endpoint واقعی تهیه شد: `docs/EWI_ROOT_UNRESOLVED_HYPOTHESIS_MATRIX_20261230_FA.md`.
+- G3:A/C در وضعیت child no-match/short با endpoint کامل باقی‌اند؛ G3:E نیازمند Candidate با classification مجاز در همان endpoint است؛ Flat threshold تغییر نمی‌کند.
+- G5:A در هر دو تفسیر کامل endpoint=51840 child-valid نیست؛ کوتاه‌ترهای endpoint=51741 رد می‌شوند. G5:B فقط Candidate اصلاحی ناقص دارد. G5:C چهار Swing دارد و نقش motive پنج‌legی را کامل نمی‌کند.
+- G6:W1 Candidate Impulse ناقص دارد. چون policy Wave1 اجازهٔ Impulse یا Leading Diagonal می‌دهد، فرضیهٔ Leading Diagonal هنوز به‌طور مستقل در Evidence فعلی بسته نشده و در صورت ادامه، اولویت اولین COLD_REPLAY محدود است.
+- ترتیب ادامه و معیار دقیق PASS برای هر hypothesis در سند ثبت شد. هیچ replay، Build یا Full اضافی در این گام اجرا نشد؛ هیچ Rule/Threshold/Policy/Root selection/ABI/Release تغییر نکرد.
+- Root remains 20 completed / 13 validated / 7 unresolved؛ Count Lineage OPEN؛ Two-Context gate تا Root PASS متوقف است.
+- گام بعد: بررسی امکان trace محدود G6:W1 Leading Diagonal با همان endpoint، همان Pivot stream و سه Scale. اگر ابزار موجود نتواند candidate enumeration را بدون اجرای سنگین/غیرقابل‌پایان ثبت کند، ابتدا Kit کامل اجرا برای کاربر تهیه شود و اجرای طولانی در محیط موقت شروع نشود.
+
+---
+
 ## 2026-12-30 — تصمیم‌نامهٔ Root Acceptance و معیار بستن Count Lineage
 
 - Source policy برای نقش‌های Impulse 1–5، Zigzag/Flat/Unclassified Correction، Triangle و Leading Diagonal مرور شد؛ هیچ نقش جدید یا مجوز Pattern به موتور اضافه نشد.
