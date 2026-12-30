@@ -60,3 +60,16 @@ Release موجود GitHub مربوط به دادهٔ خام HF است و جای�
 - تحلیل فنی و نتیجهٔ Root منتخب در `docs/EWI_24M_FULL_RETURN_PATCH11_REBASED_ANALYSIS_20261230_FA.md` ثبت شده است.
 
 این فایل یک فایل versioned در شاخهٔ main است و هنوز Release asset مستقل/immutable نیست. بستهٔ کامل Kit اصلاح‌شده و Base source binary نیز همچنان در GitHub Release ذخیره نشده‌اند؛ نقص نگهداری مستقل آن‌ها باز می‌ماند و باید پیش از تحویل Kit اجرایی بعدی برطرف شود. فایل Return جدید با فایل قدیمی هم‌نام Library یکی نیست و برای تحلیل فعلی فقط نسخهٔ GitHub با Blob SHA فوق مرجع است.
+
+
+## نگهداری Trace محدود Root Lineage — ۳۰ دسامبر ۲۰۲۶
+
+Patch تشخیصی محدود در مخزن ثبت شد:
+- `research_artifacts/ROOT_LINEAGE_TARGETED_TRACE_20261230.patch.gz.base64`
+- Git blob SHA فایل Base64: `d10801e28d5c78efa38757078ff516af3dc2a47d`
+- SHA-256 Patch بازشده: `9b6e3cc0eca3d5a6132276e24c39ac2a2f4c8dfd10628ecfccc81e983656a4c1`
+- گزارش پیاده‌سازی و مرزهای آزمون: `docs/EWI_ROOT_LINEAGE_TARGETED_TRACE_20261230_FA.md`.
+
+این Patch تنها درخت Source پژوهشی دقیق post-Patch-11 را تغییر می‌دهد و Product Release را تغییر نمی‌دهد. آن را نمی‌توان روی سورس خام v0.2.139 بدون زنجیرهٔ Patchهای قبلی اعمال کرد.
+
+**شکاف نگهداری هنوز بسته نشده است:** Base source ZIP، Patch chain کامل، Runner/Helperهای نسخه‌بندی‌شده و Kit کامل هنوز به‌صورت Release asset immutable مستقل در GitHub قرار نگرفته‌اند. قرارگرفتن یک Patch فشرده در شاخهٔ main، جایگزین ذخیرهٔ این مصنوعات کامل نیست. پیش از تحویل Kit اجرایی بعدی، این شکاف باید در GitHub Release/مسیر آرشیو مستقل حل شود.
