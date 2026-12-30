@@ -121,3 +121,12 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - `research_artifacts/SELECTED_ROOT_UNRESOLVED_IDENTITY_20261230.txt`
 
 این بازسازی از indexهای WAVE، تطبیق ۱۳ موج معتبر، Prefix با ۲۷۶ Pivot اصلی Root و چهار فاصلهٔ متوالی بین Pivotهای 272–276 استفاده می‌کند. هندسه و slotها بازیابی می‌شوند؛ Reasonهای اختصاصی selected Root در Full قدیمی ثبت نشده و از attempt/COLD_REPLAY به آن نسبت داده نمی‌شوند.
+
+
+## شواهد G6 W1 و ابزار Trace محدود — ۳۰ دسامبر ۲۰۲۶
+
+دو مصنوع مربوط به Trace مستقل G6 ذخیره شدند:
+- `research_artifacts/ROOT_LINEAGE_FOCUSED_G6_IMPULSE_TRACE_20261230.patch`
+- `research_artifacts/G6_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+
+این Patch فقط ورودی تشخیصی را برای Impulse in-progress دو نقطه‌ای گسترش می‌دهد و Production/ABI/Release را تغییر نمی‌دهد. Evidence از COLD_REPLAY است و Full 24M یا Cache history اصلی را جایگزین نمی‌کند.
