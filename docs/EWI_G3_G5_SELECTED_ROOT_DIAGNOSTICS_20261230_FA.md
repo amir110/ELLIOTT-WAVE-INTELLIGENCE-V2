@@ -75,3 +75,28 @@
 - \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\` — آزمون Engine-level برای جدا بودن Detail منتخب و Refinement ردشده؛ پیش‌نیاز آن همان Source/Test baseline بازسازی‌شدهٔ post-Patch-11 و per-leg است.
 
 این دو Patch پژوهشی‌اند و Release محصول نیستند.
+
+
+## ۸. تطبیق مستقل ۱۳ موج معتبر در Return قبلی
+
+پس از بررسی بیشتر خود full_24m_probe.log، مجموعهٔ ۱۳ موج کامل و معتبر درجهٔ صفر در رکوردهای WAVE با ۱۳ موج معتبر rootValidation که مبنایش ROOT_REFINEMENT_ATTEMPT است، تطبیق داده شد. تفاوت نام‌گذاری موج‌های Impulse (W1 تا W5 در detail در برابر 1 تا 5 در WAVE) پیش از مقایسه نرمال شد.
+
+نتیجه:
+- Root منتخب: ۲۰ کامل، ۱۳ معتبر، ۷ نامعتبر.
+- Refinement attempt detail: ۲۰ کامل، ۱۳ معتبر، ۷ نامعتبر.
+- تعداد WAVEهای کامل و معتبر درجهٔ صفر: ۱۳.
+- مجموعهٔ Segmentهای معتبر در هر دو خروجی، پس از نرمال‌سازی labelها، دقیقاً برابر است.
+
+این یک تطبیق قطعی برای بخش ۱۳تایی معتبر است و شواهد قوی‌تری از سازگاری دو مجموعه می‌دهد. با این حال، چون هفت موج نامعتبر Root منتخب در WAVE خروجی منتشر نشده‌اند و فیلد مستقل detail در Return قدیمی وجود ندارد، این تطبیق به‌تنهایی هویت هفت unresolved را اثبات نمی‌کند. هفت Segment چاپ‌شده در Refinement attempt همچنان باید با برچسب «فهرست attempt / فرضیهٔ متناظر» نگه داشته شوند، نه حقیقت قطعی Root منتخب.
+
+ابزار بازتولید:
+- research_artifacts/verify_selected_root_validated_wave_reconciliation.py
+- research_artifacts/SELECTED_ROOT_VALIDATED_WAVE_RECONCILIATION_20261230.txt
+
+ورودی و SHA-256:
+- full_24m_probe.log
+- 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+
+فرمان:
+
+    python verify_selected_root_validated_wave_reconciliation.py full_24m_probe.log
