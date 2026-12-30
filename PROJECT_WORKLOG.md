@@ -1,3 +1,20 @@
+## 2026-12-30 — جمع‌بندی Parent-level پس از تکمیل Trace17 و G5:A
+
+- مرور نهایی Parent-level روی Root منتخب و Focused replay انجام شد:
+  - G1 Zigzag: 3/3 معتبر.
+  - G2 Impulse: 5/5 معتبر.
+  - G3 Running Triangle: B/D معتبر؛ A/C/E unresolved (A/C زیرساختار ناقص؛ E مرز Policy/Classification).
+  - G4 Running Flat: 3/3 معتبر.
+  - G5 Correction: A/B unresolved، C فاقد Candidate مجاز.
+  - G6 Impulse: W1 unresolved؛ W2 جداگانه in-progress با reason=1024.
+- G5:A اکنون در endpoint واقعی 51101–51840 به‌تفکیک کامل بررسی شده است: Leading Diagonal شش‌نقطه‌ای دارد، اما componentهای 1،2،3 و4 در Mode مجاز Candidate معتبر ندارند؛ component5 معتبر است. ABC جداگانه‌ای در همان component3 وجود دارد اما نقش موج سوم Diagonal را پر نمی‌کند. Candidateهای کوتاه‌تر تا bar51741 endpoint Root را پوشش نمی‌دهند. Candidate اصلاحی جایگزین در endpoint51840 نیز component میانی 51527–51565 را تأیید نمی‌کند.
+- گزارش یکپارچه Parent/Anchor با این نتیجه تکمیل شد: `docs/EWI_ROOT_PARENT_ANCHOR_AUDIT_20261230_FA.md`.
+- Root منتخب همچنان 20 completed / 13 validated / 7 unresolved است؛ بنابراین Root/Count Lineage acceptance=OPEN و Two-Context Count fingerprint gate فعلاً ممنوع/عقب‌افتاده است. این replay و Trace17 جای Full تاریخی را نمی‌گیرند و Root selected reason masks را از cache سرد به‌روزرسانی نمی‌کنند.
+- هیچ Threshold، Rule، Pattern permission، Ranking، Root selection، ABI یا Release تغییر نکرد. Full 24M یا آزمون سنگین دیگری اجرا نشد؛ CTest همان نتیجهٔ 6/6 از Trace17 است.
+- گام بعدی مطابق دفتر کار: روی همین شواهد، تصمیم‌نامهٔ Root acceptance و نیازهای دقیق رفع ساختار ناقص را مشخص کن؛ اگر آزمون بعدی واقعاً طولانی بود، ابتدا Kit/برنامهٔ کامل قابل‌اجرای کاربر با ورودی، Hash، دستور، خروجی مورد انتظار و معیار PASS/FAIL آماده و تحویل شود. تا پیش از آن، از کاربر اجرای عمومی یا Full تکراری درخواست نشود.
+
+---
+
 ## 2026-12-30 — تکمیل per-leg برای G5:A در endpoint واقعی Root
 
 - Candidate کامل Motive-5 در بازهٔ Root A یعنی 51101–51840 یک Leading Diagonal شش‌نقطه‌ای با Pivotهای 51101،51140،51226،51527،51565،51840 است.
