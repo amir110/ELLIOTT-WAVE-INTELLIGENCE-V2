@@ -1,0 +1,85 @@
+--- a/src/ew_pattern_validation.cpp
++++ b/src/ew_pattern_validation.cpp
+@@ -163,6 +163,23 @@
+     if (!cfg_.validateSubstructure || c.state != 1 || c.npts < 4) return out;
+     if (depth >= validationDepthLimit_ || !resolver) return out;
+ 
++    c.legValidationChecked.fill(false);
++    c.legStructureValidated.fill(false);
++    c.legValidationReasonMask.fill(0);
++    const auto reasonForStatus = [](const int status) {
++        if (status == EW_SUB_UNRESOLVED_BUDGET) return EW_VALIDATION_REASON_BUDGET;
++        if (status == EW_SUB_UNRESOLVED_NO_CANDIDATE) return EW_VALIDATION_REASON_NO_CANDIDATE;
++        if (status == EW_SUB_UNRESOLVED_SHORT) return EW_VALIDATION_REASON_SHORT;
++        if (status == EW_SUB_UNRESOLVED_RANGE) return EW_VALIDATION_REASON_RANGE;
++        return EW_VALIDATION_REASON_CANDIDATE_UNRESOLVED;
++    };
++    const auto captureLeg = [&](const int leg, const int status, const int forcedReason = 0) {
++        const auto index = static_cast<std::size_t>(leg);
++        c.legValidationChecked[index] = true;
++        c.legStructureValidated[index] = (status == 1 && forcedReason == 0);
++        c.legValidationReasonMask[index] = c.legStructureValidated[index] ? 0 :
++            (forcedReason != 0 ? forcedReason : (status < 0 ? reasonForStatus(status) : 0));
++    };
+     const int a0 = c.idx[0], a1 = c.idx[1];
+     const bool upA = direction_ > 0;
+     const auto reqA5 = MakeRequest(c, a0, a1, upA, EW_PAT_ZIGZAG, EW_LBL_A, 1,
+@@ -188,6 +205,15 @@
+                             c.ratio[2] < 1.0 - 1.0e-10 &&
+                             depth + 1 < validationDepthLimit_);
+     if (ambiguous) out.reasonMask |= EW_VALIDATION_REASON_CORRECTION_VARIANT_AMBIGUOUS;
++    // Preserve the selected A interpretation and B/C independently for
++    // diagnostic output. This does not alter the Parent acceptance decision.
++    if (variant == 1) captureLeg(1, rA5);
++    else if (variant == 2) captureLeg(1, rA3);
++    else if (ambiguous) captureLeg(1, -1, EW_VALIDATION_REASON_CORRECTION_VARIANT_AMBIGUOUS);
++    else {
++        const int aStatus = (rA5 < 0) ? rA5 : rA3;
++        captureLeg(1, aStatus);
++    }
+     if (variant == 1 && (c.ratio[2] >= 1.0 || c.ratio[3] <= c.ratio[2] + 1.0e-10)) {
+         out.status = 0; return out;
+     }
+@@ -202,6 +228,7 @@
+         const auto req = MakeRequest(c, sIdx, eIdx, up, parentPattern, childLabel, k,
+                                      (k == 2) ? "CORRECTION_B" : "CORRECTION_C");
+         const int result = resolver(req);
++        captureLeg(k, result);
+         if (result == 0) { out.status = 0; return out; }
+         if (result < 0) unresolved = true;
+     }
+--- a/src/ew_wave_output.cpp
++++ b/src/ew_wave_output.cpp
+@@ -156,7 +156,7 @@
+         }
+         wave.structureValidated = c.structureValidated;
+         wave.validationReasonMask = c.validationReasonMask;
+-        if ((c.kind == 1 || c.kind == 3) && k < static_cast<int>(c.legValidationChecked.size()) &&
++        if ((c.kind == 1 || c.kind == 2 || c.kind == 3) && k < static_cast<int>(c.legValidationChecked.size()) &&
+             c.legValidationChecked[static_cast<std::size_t>(k)]) {
+             wave.structureValidated = c.legStructureValidated[static_cast<std::size_t>(k)];
+             wave.validationReasonMask = c.legValidationReasonMask[static_cast<std::size_t>(k)];
+--- a/tests/ew_v17014_foundation_tests.cpp
++++ b/tests/ew_v17014_foundation_tests.cpp
+@@ -1009,6 +1009,10 @@
+         auto correctionResult = validator.ValidateCorrectionSubstructure(correctionCandidate, 0, resolveZigzag);
+         Check(correctionResult.status == 1 && correctionCandidate.variant == 1,
+               "correction substructure selects zigzag variant from A subdivision evidence");
++        Check(correctionCandidate.legValidationChecked[1] && correctionCandidate.legStructureValidated[1] &&
++              correctionCandidate.legValidationChecked[2] && correctionCandidate.legStructureValidated[2] &&
++              correctionCandidate.legValidationChecked[3] && correctionCandidate.legStructureValidated[3],
++              "correction substructure retains selected A plus independent B/C validation outcomes");
+         correctionCandidate.variant = 0;
+         correctionCandidate.ratio[2] = 0.95;
+         const EWSubValidationResolver resolveAmbiguousA = [&](const SEWSubValidationRequest& request) {
+@@ -1017,7 +1021,9 @@
+         };
+         correctionResult = validator.ValidateCorrectionSubstructure(correctionCandidate, 0, resolveAmbiguousA);
+         Check(correctionResult.status == -1 && correctionCandidate.variant == 0 &&
+-              (correctionResult.reasonMask & EW_VALIDATION_REASON_CORRECTION_VARIANT_AMBIGUOUS) != 0,
++              (correctionResult.reasonMask & EW_VALIDATION_REASON_CORRECTION_VARIANT_AMBIGUOUS) != 0 &&
++              correctionCandidate.legValidationChecked[1] && !correctionCandidate.legStructureValidated[1] &&
++              correctionCandidate.legValidationReasonMask[1] == EW_VALIDATION_REASON_CORRECTION_VARIANT_AMBIGUOUS,
+               "correction substructure preserves 90-100 percent A ambiguity below validation ceiling");
+         correctionCandidate.ratio[2] = 0.95;
+         correctionResult = validator.ValidateCorrectionSubstructure(correctionCandidate, 2, resolveAmbiguousA);
