@@ -234,6 +234,9 @@
 +            BuildRootLegValidationReasonHistogram(rootVerificationWaves);
 +        stats.diagnostics.rootRefinementAttemptLegValidationDetail =
 +            BuildRootLegValidationDetail(rootVerificationWaves);
++    } else if (stats.diagnostics.rootRefinementAttempts > 0) {
++        stats.diagnostics.rootRefinementAttemptLegValidationReasonHistogram = "attempt_returned_no_result";
++        stats.diagnostics.rootRefinementAttemptLegValidationDetail = "attempt_returned_no_result";
 +    } else {
 +        stats.diagnostics.rootRefinementAttemptLegValidationReasonHistogram = "not_run";
 +        stats.diagnostics.rootRefinementAttemptLegValidationDetail = "not_run";
@@ -255,6 +258,8 @@
 +        engineDiag.validationPhaseRequests[0] = aboveIntMax;
 +        engineDiag.validationPhaseTerminalAccepts[0] = aboveIntMax;
 +        engineDiag.validationPhaseRequestOrigins[0][1][2][3] = aboveIntMax;
++        engineDiag.subResolveRequests = aboveIntMax;
++        engineDiag.terminalAcceptSignatureOverflow = aboveIntMax;
 +        engineDiag.sidewaysTriangleProbeRequests = aboveIntMax;
 +        ew::v17014::SEWImpulseSearchDiagnostics impulseDiag;
 +        impulseDiag.sidewaysW4NonExtremeCandidates = aboveIntMax;
@@ -263,6 +268,8 @@
 +                  static_cast<ew::v17014::EWDiagnosticCounter>(std::numeric_limits<int>::max()) &&
 +              engineDiag.validationPhaseTerminalAccepts[0] == aboveIntMax &&
 +              engineDiag.validationPhaseRequestOrigins[0][1][2][3] == aboveIntMax &&
++              engineDiag.subResolveRequests == aboveIntMax &&
++              engineDiag.terminalAcceptSignatureOverflow == aboveIntMax &&
 +              engineDiag.sidewaysTriangleProbeRequests == aboveIntMax &&
 +              impulseDiag.sidewaysW4NonExtremeCandidates == aboveIntMax &&
 +              impulseDiag.sidewaysW4ConfirmedCandidates == aboveIntMax,
