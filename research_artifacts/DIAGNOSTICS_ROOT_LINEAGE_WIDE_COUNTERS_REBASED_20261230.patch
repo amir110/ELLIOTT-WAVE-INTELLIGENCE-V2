@@ -1,0 +1,289 @@
+--- a/include/ew_v17014/ew_types.hpp
++++ b/include/ew_v17014/ew_types.hpp
+@@ -16,6 +16,10 @@
+ namespace ew::v17014 {
+ 
+ using datetime = std::int64_t;
++
++// Wide, non-negative event counts used by cumulative diagnostic telemetry.
++// Search budgets, indices, phases, and decision state intentionally remain int.
++using EWDiagnosticCounter = std::uint64_t;
+ constexpr int EW_MAX_DEGREES = 8;
+ constexpr const char* EW_LIBRARY_VERSION = "1.70";
+ 
+--- a/include/ew_v17014/ew_analysis_engine.hpp
++++ b/include/ew_v17014/ew_analysis_engine.hpp
+@@ -74,7 +74,7 @@
+     int topScalesUsable = 0;
+     int anchorsExamined = 0;
+     int chainsFound = 0;
+-    int subResolveRequests = 0;
++    EWDiagnosticCounter subResolveRequests = 0;
+     int subValidationStarts = 0;
+     int subCacheHits = 0;
+     int subCandidateCacheHits = 0;
+@@ -104,39 +104,39 @@
+     int validationUsedAtHierarchyStart = 0;
+     int validationRemainingAtHierarchyStart = 0;
+     int validationPhase = 0;
+-    std::array<int, 4> validationPhaseRequests{};
+-    std::array<int, 4> validationPhaseRawRequests{};
+-    std::array<std::array<std::array<std::array<int, 8>, 16>, 18>, 4> validationPhaseRequestOrigins{};
+-    std::array<int, 4> validationPhaseStarts{};
+-    std::array<int, 4> validationPhaseCacheHits{};
+-    std::array<int, 4> validationPhaseBudgetStops{};
+-    std::array<int, 4> validationPhaseTerminalAccepts{};
+-    std::array<int, 4> validationPhaseShort{};
+-    std::array<int, 4> validationPhaseRange{};
+-    std::array<int, 4> validationPhaseNoCandidate{};
+-    std::array<int, 4> validationPhaseCandidateUnresolved{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseRequests{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseRawRequests{};
++    std::array<std::array<std::array<std::array<EWDiagnosticCounter, 8>, 16>, 18>, 4> validationPhaseRequestOrigins{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseStarts{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseCacheHits{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseBudgetStops{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseTerminalAccepts{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseShort{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseRange{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseNoCandidate{};
++    std::array<EWDiagnosticCounter, 4> validationPhaseCandidateUnresolved{};
+     // Origin-level accounting for the two raw mode-4 / pattern-mask-0 probes.
+     // These counters disambiguate terminal-accept parity without changing the
+     // resolver's search policy or emitting per-request trace output.
+-    int sidewaysTriangleProbeRequests = 0;
+-    int sidewaysW4NonExtremeCandidates = 0;
+-    int sidewaysW4ConfirmedCandidates = 0;
+-    int sidewaysW4FeatureRejected = 0;
+-    int sidewaysW4DepthRejected = 0;
+-    int sidewaysW4SwingGapRejected = 0;
+-    int sidewaysW4IndexRejected = 0;
+-    int sidewaysW4ParentSpanRejected = 0;
+-    int sidewaysW4TriangleDisabled = 0;
+-    int sidewaysW4ResolverMissing = 0;
+-    int sidewaysTriangleProbeTerminalAccepts = 0;
+-    int sidewaysTriangleProbeStatus1 = 0;
+-    int sidewaysTriangleProbeStatus0 = 0;
+-    int sidewaysTriangleProbeStatusNegative = 0;
+-    int combinationXTriangleReviewRequests = 0;
+-    int combinationXTriangleReviewTerminalAccepts = 0;
+-    int combinationXTriangleReviewStatus1 = 0;
+-    int combinationXTriangleReviewStatus0 = 0;
+-    int combinationXTriangleReviewStatusNegative = 0;
++    EWDiagnosticCounter sidewaysTriangleProbeRequests = 0;
++    EWDiagnosticCounter sidewaysW4NonExtremeCandidates = 0;
++    EWDiagnosticCounter sidewaysW4ConfirmedCandidates = 0;
++    EWDiagnosticCounter sidewaysW4FeatureRejected = 0;
++    EWDiagnosticCounter sidewaysW4DepthRejected = 0;
++    EWDiagnosticCounter sidewaysW4SwingGapRejected = 0;
++    EWDiagnosticCounter sidewaysW4IndexRejected = 0;
++    EWDiagnosticCounter sidewaysW4ParentSpanRejected = 0;
++    EWDiagnosticCounter sidewaysW4TriangleDisabled = 0;
++    EWDiagnosticCounter sidewaysW4ResolverMissing = 0;
++    EWDiagnosticCounter sidewaysTriangleProbeTerminalAccepts = 0;
++    EWDiagnosticCounter sidewaysTriangleProbeStatus1 = 0;
++    EWDiagnosticCounter sidewaysTriangleProbeStatus0 = 0;
++    EWDiagnosticCounter sidewaysTriangleProbeStatusNegative = 0;
++    EWDiagnosticCounter combinationXTriangleReviewRequests = 0;
++    EWDiagnosticCounter combinationXTriangleReviewTerminalAccepts = 0;
++    EWDiagnosticCounter combinationXTriangleReviewStatus1 = 0;
++    EWDiagnosticCounter combinationXTriangleReviewStatus0 = 0;
++    EWDiagnosticCounter combinationXTriangleReviewStatusNegative = 0;
+     int topScaleQuotaStops = 0;
+     int topAnchorQuotaStops = 0;
+     int topAnchorRetryAttempts = 0;
+@@ -159,8 +159,14 @@
+     std::string rootLegValidationBasis;
+     std::string rootLegValidationReasonHistogram;
+     std::string rootLegValidationDetail;
++    // Explicit, non-ambiguous detail for the Root actually retained and for
++    // the optional refinement attempt. These must never be conflated.
++    std::string selectedRootLegValidationReasonHistogram;
++    std::string selectedRootLegValidationDetail;
++    std::string rootRefinementAttemptLegValidationReasonHistogram;
++    std::string rootRefinementAttemptLegValidationDetail;
+     std::string terminalAcceptSignatureHistogram;
+-    int terminalAcceptSignatureOverflow = 0;
++    EWDiagnosticCounter terminalAcceptSignatureOverflow = 0;
+     int hierarchyParentQuotaStops = 0;
+     int hierarchyRetryReservedStarts = 0;
+     int hierarchyRetryPendingParents = 0;
+@@ -451,7 +457,7 @@
+         int topAnchorBudgetLimit = 0;
+         int topAnchorBudgetUsed = 0;
+         bool discoveryRecoveryActive = false;
+-        std::unordered_map<SEWTerminalAcceptSignatureKey, int, SEWTerminalAcceptSignatureKeyHash> terminalAcceptSignatures;
++        std::unordered_map<SEWTerminalAcceptSignatureKey, EWDiagnosticCounter, SEWTerminalAcceptSignatureKeyHash> terminalAcceptSignatures;
+         bool hierarchyParentBudgetActive = false;
+         // Initial parent searches leave a dedicated retry pool; the full
+         // degree ceiling is released only after every eligible parent got a pass.
+--- a/include/ew_v17014/ew_impulse_search.hpp
++++ b/include/ew_v17014/ew_impulse_search.hpp
+@@ -39,15 +39,15 @@
+ };
+ 
+ struct SEWImpulseSearchDiagnostics {
+-    int sidewaysW4NonExtremeCandidates = 0;
+-    int sidewaysW4ConfirmedCandidates = 0;
+-    int sidewaysW4FeatureRejected = 0;
+-    int sidewaysW4DepthRejected = 0;
+-    int sidewaysW4SwingGapRejected = 0;
+-    int sidewaysW4IndexRejected = 0;
+-    int sidewaysW4ParentSpanRejected = 0;
+-    int sidewaysW4TriangleDisabled = 0;
+-    int sidewaysW4ResolverMissing = 0;
++    EWDiagnosticCounter sidewaysW4NonExtremeCandidates = 0;
++    EWDiagnosticCounter sidewaysW4ConfirmedCandidates = 0;
++    EWDiagnosticCounter sidewaysW4FeatureRejected = 0;
++    EWDiagnosticCounter sidewaysW4DepthRejected = 0;
++    EWDiagnosticCounter sidewaysW4SwingGapRejected = 0;
++    EWDiagnosticCounter sidewaysW4IndexRejected = 0;
++    EWDiagnosticCounter sidewaysW4ParentSpanRejected = 0;
++    EWDiagnosticCounter sidewaysW4TriangleDisabled = 0;
++    EWDiagnosticCounter sidewaysW4ResolverMissing = 0;
+ };
+ 
+ struct SEWImpulseSearchResult {
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -497,11 +497,11 @@
+ }
+ 
+ std::string BuildTerminalAcceptSignatureHistogram(
+-        const std::unordered_map<SEWTerminalAcceptSignatureKey, int,
+-            SEWTerminalAcceptSignatureKeyHash>& signatures, const int overflow) {
++        const std::unordered_map<SEWTerminalAcceptSignatureKey, EWDiagnosticCounter,
++            SEWTerminalAcceptSignatureKeyHash>& signatures, const EWDiagnosticCounter overflow) {
+     if (signatures.empty()) return overflow > 0 ? "none;overflow=" + std::to_string(overflow) : "none";
+ 
+-    std::vector<std::pair<std::string, int>> ordered;
++    std::vector<std::pair<std::string, EWDiagnosticCounter>> ordered;
+     ordered.reserve(signatures.size());
+     for (const auto& entry : signatures)
+         ordered.emplace_back(TerminalAcceptSignatureText(entry.first), entry.second);
+@@ -587,7 +587,7 @@
+         for (int pattern = 0; pattern < 18; ++pattern) {
+             for (int label = 0; label < 16; ++label) {
+                 for (int leg = 0; leg < 8; ++leg) {
+-                    const int count = d.validationPhaseRequestOrigins[static_cast<std::size_t>(phase)]
++                    const EWDiagnosticCounter count = d.validationPhaseRequestOrigins[static_cast<std::size_t>(phase)]
+                         [static_cast<std::size_t>(pattern)][static_cast<std::size_t>(label)]
+                         [static_cast<std::size_t>(leg)];
+                     if (count > 0) out << ";" << pattern << ":" << label << ":" << leg << "=" << count;
+@@ -603,7 +603,7 @@
+     static constexpr const char* names[4] = {
+         "TOP_LEVEL_DISCOVERY", "SELECTED_ROOT_VERIFICATION",
+         "CHILD_HIERARCHY", "POST_HIERARCHY"};
+-    const auto at = [](const std::array<int, 4>& values, const std::size_t phase) {
++    const auto at = [](const std::array<EWDiagnosticCounter, 4>& values, const std::size_t phase) {
+         return values[phase];
+     };
+     std::ostringstream out;
+@@ -658,6 +658,14 @@
+         << " | rootLegValidationBasis=" << (d.rootLegValidationBasis.empty() ? "none" : d.rootLegValidationBasis)
+         << " | rootLegValidationReasons=" << (d.rootLegValidationReasonHistogram.empty() ? "none" : d.rootLegValidationReasonHistogram)
+         << " | rootLegValidationDetail=" << (d.rootLegValidationDetail.empty() ? "none" : d.rootLegValidationDetail)
++        << " | selectedRootLegValidationReasons="
++        << (d.selectedRootLegValidationReasonHistogram.empty() ? "none" : d.selectedRootLegValidationReasonHistogram)
++        << " | selectedRootLegValidationDetail="
++        << (d.selectedRootLegValidationDetail.empty() ? "none" : d.selectedRootLegValidationDetail)
++        << " | rootRefinementAttemptLegValidationReasons="
++        << (d.rootRefinementAttemptLegValidationReasonHistogram.empty() ? "not_run" : d.rootRefinementAttemptLegValidationReasonHistogram)
++        << " | rootRefinementAttemptLegValidationDetail="
++        << (d.rootRefinementAttemptLegValidationDetail.empty() ? "not_run" : d.rootRefinementAttemptLegValidationDetail)
+         << " | terminalAcceptSignatures=" << (d.terminalAcceptSignatureHistogram.empty() ? "none" : d.terminalAcceptSignatureHistogram)
+         << " hierarchyParentQuotaStops=" << d.hierarchyParentQuotaStops
+         << " | validationUsedAtHierarchyStart=" << d.validationUsedAtHierarchyStart
+@@ -1929,13 +1937,13 @@
+         // only the diagnostic counters for this exact fast path; all non-terminal
+         // requests still execute the original resolver path.
+         struct STerminalSignatureBatch {
+-            int* count = nullptr;
+-            int pending = 0;
++            EWDiagnosticCounter* count = nullptr;
++            EWDiagnosticCounter pending = 0;
+             bool overflow = false;
+             bool initialized = false;
+         };
+         std::array<std::array<STerminalSignatureBatch, 8>, 4> terminalSignatureBatches{};
+-        std::array<int, 4> terminalProbeRequestsByPhase{};
++        std::array<EWDiagnosticCounter, 4> terminalProbeRequestsByPhase{};
+         EWSidewaysResolver sideways = [this, &swings, request, validationDepth,
+                                          fractalDegreeContext, &stats,
+                                          &terminalSignatureBatches,
+@@ -2059,7 +2067,7 @@
+         // search. These counters are reporting-only; aggregating them does not
+         // participate in validation budgets or candidate selection.
+         for (std::size_t phase = 0; phase < terminalProbeRequestsByPhase.size(); ++phase) {
+-            const int count = terminalProbeRequestsByPhase[phase];
++            const EWDiagnosticCounter count = terminalProbeRequestsByPhase[phase];
+             if (count == 0) continue;
+             stats.diagnostics.subResolveRequests += count;
+             stats.diagnostics.validationPhaseRequests[phase] += count;
+@@ -4593,6 +4601,24 @@
+     stats.diagnostics.rootLegValidationReasonHistogram =
+         BuildRootLegValidationReasonHistogram(rootDiagnosticWaves);
+     stats.diagnostics.rootLegValidationDetail = BuildRootLegValidationDetail(rootDiagnosticWaves);
++    // Always report both populations explicitly. A rejected refinement attempt
++    // must not be mistaken for the Root retained by the engine.
++    stats.diagnostics.selectedRootLegValidationReasonHistogram =
++        BuildRootLegValidationReasonHistogram(selectedWaves);
++    stats.diagnostics.selectedRootLegValidationDetail =
++        BuildRootLegValidationDetail(selectedWaves);
++    if (rootVerificationSnapshotCaptured) {
++        stats.diagnostics.rootRefinementAttemptLegValidationReasonHistogram =
++            BuildRootLegValidationReasonHistogram(rootVerificationWaves);
++        stats.diagnostics.rootRefinementAttemptLegValidationDetail =
++            BuildRootLegValidationDetail(rootVerificationWaves);
++    } else if (stats.diagnostics.rootRefinementAttempts > 0) {
++        stats.diagnostics.rootRefinementAttemptLegValidationReasonHistogram = "attempt_returned_no_result";
++        stats.diagnostics.rootRefinementAttemptLegValidationDetail = "attempt_returned_no_result";
++    } else {
++        stats.diagnostics.rootRefinementAttemptLegValidationReasonHistogram = "not_run";
++        stats.diagnostics.rootRefinementAttemptLegValidationDetail = "not_run";
++    }
+ 
+     // Select the replay snapshot that actually produced the chosen Root. A
+     // refinement attempt that was rejected must never become the replay basis.
+--- a/tests/ew_v17014_foundation_tests.cpp
++++ b/tests/ew_v17014_foundation_tests.cpp
+@@ -86,6 +86,30 @@
+ }
+ 
+ int main() {
++    {
++        const auto aboveIntMax = static_cast<ew::v17014::EWDiagnosticCounter>(
++            std::numeric_limits<int>::max()) + 123456789ULL;
++        ew::v17014::SEWEngineDiagnostics engineDiag;
++        engineDiag.validationPhaseRequests[0] = aboveIntMax;
++        engineDiag.validationPhaseTerminalAccepts[0] = aboveIntMax;
++        engineDiag.validationPhaseRequestOrigins[0][1][2][3] = aboveIntMax;
++        engineDiag.subResolveRequests = aboveIntMax;
++        engineDiag.terminalAcceptSignatureOverflow = aboveIntMax;
++        engineDiag.sidewaysTriangleProbeRequests = aboveIntMax;
++        ew::v17014::SEWImpulseSearchDiagnostics impulseDiag;
++        impulseDiag.sidewaysW4NonExtremeCandidates = aboveIntMax;
++        impulseDiag.sidewaysW4ConfirmedCandidates = aboveIntMax;
++        Check(engineDiag.validationPhaseRequests[0] >
++                  static_cast<ew::v17014::EWDiagnosticCounter>(std::numeric_limits<int>::max()) &&
++              engineDiag.validationPhaseTerminalAccepts[0] == aboveIntMax &&
++              engineDiag.validationPhaseRequestOrigins[0][1][2][3] == aboveIntMax &&
++              engineDiag.subResolveRequests == aboveIntMax &&
++              engineDiag.terminalAcceptSignatureOverflow == aboveIntMax &&
++              engineDiag.sidewaysTriangleProbeRequests == aboveIntMax &&
++              impulseDiag.sidewaysW4NonExtremeCandidates == aboveIntMax &&
++              impulseDiag.sidewaysW4ConfirmedCandidates == aboveIntMax,
++              "wide validation and sideways diagnostic counters retain values above INT_MAX");
++    }
+     // MDF degree validation budget must include the current level in the
+     // remaining-level divisor, so the final configured degree is not starved.
+     Check(ew::v17014::EWComputeMdfDegreeValidationLimit(0, 100, 3, 1) == 50,
+@@ -1559,7 +1583,7 @@
+                                        gatedW1Evaluator, gatedW1Sideways, noOpImpulseOffer);
+         const auto gatedW1Result = gatedW1Search.Run();
+         const auto& gatedW1Diag = gatedW1Result.diagnostics;
+-        const int gatedW1Rejected = gatedW1Diag.sidewaysW4FeatureRejected +
++        const ew::v17014::EWDiagnosticCounter gatedW1Rejected = gatedW1Diag.sidewaysW4FeatureRejected +
+                                     gatedW1Diag.sidewaysW4DepthRejected +
+                                     gatedW1Diag.sidewaysW4SwingGapRejected +
+                                     gatedW1Diag.sidewaysW4IndexRejected +
