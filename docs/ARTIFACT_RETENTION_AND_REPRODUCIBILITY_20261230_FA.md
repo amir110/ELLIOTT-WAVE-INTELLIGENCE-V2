@@ -130,3 +130,8 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - `research_artifacts/G6_FOCUSED_TRACE_EVIDENCE_20261230.txt`
 
 این Patch فقط ورودی تشخیصی را برای Impulse in-progress دو نقطه‌ای گسترش می‌دهد و Production/ABI/Release را تغییر نمی‌دهد. Evidence از COLD_REPLAY است و Full 24M یا Cache history اصلی را جایگزین نمی‌کند.
+
+
+## ممیزی یکپارچه Parent / Anchor — ۳۰ دسامبر ۲۰۲۶
+
+گزارش جمع‌بندی ساختار Root و مرزهای Anchor در `docs/EWI_ROOT_PARENT_ANCHOR_AUDIT_20261230_FA.md` ثبت شد. این گزارش به Evidenceهای G3/G5/G6 و Root slot/pivot verification ارجاع می‌دهد و صراحتاً COLD_REPLAY را از Full Return جدا می‌کند.
