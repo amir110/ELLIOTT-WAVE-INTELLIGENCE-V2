@@ -4828,3 +4828,10 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Evidence جدید: research_artifacts/G3_E_CLASSIFICATION_RCA_20261231.txt، SHA-256=`78394ce5375de34cc650893027045dc5a1c8a80fe12b8b887febb572305b1134`. شرح در docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md و ماتریس در docs/EWI_ROOT_UNRESOLVED_HYPOTHESIS_MATRIX_20261230_FA.md به‌روزرسانی شد.
 - تصمیم: هیچ Flat threshold=0.90، policy، pattern permission یا Elliott rule تغییر نمی‌کند؛ G3:E همچنان unresolved می‌ماند مگر Candidate متفاوت با endpoint دقیق و Pattern مجاز پیدا شود. گام بعدی Root triage: G5:B فقط در صورت Pivot/Swing تأییدشدهٔ جدید یا فرضیهٔ endpoint جایگزینِ مستقل؛ با دو Swing در هر Scale و نبود raw child candidate، replay یکسان تکرار نشود.
 - Build domain و Focused Replay PASS؛ CTest، Full 24M، Parity، MT5 و Release gates اجرا نشدند. Root همچنان 20 completed / 13 validated / 7 unresolved، Count Lineage OPEN؛ v0.2.139 / ABI 0x00020009 بدون تغییر.
+### ممیزی effective threshold برای G3:A و G5:B — ۳۱ دسامبر ۲۰۲۶
+
+- Source فرمول Resolver تأیید می‌کند threshold هر Scale برابر max(subSens × multiplier × range, minSwingBars × averageLogRange) است. در G3:A child leg2 و G5:B child leg2/3، هر سه مؤلفهٔ sensitivity از floor ثابت 0.004232427743 پایین‌ترند؛ در نتیجه سه Scale در عمل threshold یکسان دارند.
+- محاسبه از OHLC canonical CSV: G3:A2 logRange=0.008758933847؛ G5:B2=0.018825874373؛ G5:B3=0.021696904639. در هر سه بازه rawSwingCount=2 در هر سه Scale و هیچ raw child candidateی تولید نشده است.
+- این یافته توضیح می‌دهد چرا سه Scale مستقل از نظر مؤثر نیستند؛ اما اثبات نمی‌کند floor نادرست است و مجوز کاهش minSwingBars یا threshold نیست. هیچ پارامتری تغییر نکرده است.
+- Evidence در research_artifacts/G5_B_SWING_FLOOR_DIAGNOSTICS_20261231.txt با SHA-256=`4a98819c45179c64320b6019413d2731229b4f2397a65017ff25196bedc5a3c5` ذخیره و در ماتریس unresolved ارجاع شد.
+- گام بعدی نیازمند تصمیم پژوهشی جداگانه دربارهٔ calibration-floor counterfactual است؛ در صورت انجام، فقط روی کپی پژوهشی، endpoint ثابت، گزارش کامل Candidate/per-leg deltas و بدون استفاده برای Root PASS. فعلاً Root OPEN و Release بدون تغییر.
