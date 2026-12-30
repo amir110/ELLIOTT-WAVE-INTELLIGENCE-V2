@@ -1,0 +1,228 @@
+--- a/include/ew_v17014/ew_impulse_search.hpp
++++ b/include/ew_v17014/ew_impulse_search.hpp
+@@ -48,6 +48,28 @@
+     EWDiagnosticCounter sidewaysW4ParentSpanRejected = 0;
+     EWDiagnosticCounter sidewaysW4TriangleDisabled = 0;
+     EWDiagnosticCounter sidewaysW4ResolverMissing = 0;
++    // Research diagnostics: counters only; never consulted by search decisions.
++    EWDiagnosticCounter wave1Starts = 0;
++    EWDiagnosticCounter wave2Candidates = 0;
++    EWDiagnosticCounter wave2InvalidReversalRejects = 0;
++    EWDiagnosticCounter wave2NonPositiveRejects = 0;
++    EWDiagnosticCounter wave2FibRejects = 0;
++    EWDiagnosticCounter wave3Candidates = 0;
++    EWDiagnosticCounter wave3NotBeyondWave1Rejects = 0;
++    EWDiagnosticCounter wave3NonPositiveRejects = 0;
++    EWDiagnosticCounter wave3FibRejects = 0;
++    EWDiagnosticCounter wave4Candidates = 0;
++    EWDiagnosticCounter wave4BeyondWave2Rejects = 0;
++    EWDiagnosticCounter wave4OverlapRejects = 0;
++    EWDiagnosticCounter wave4FibRejects = 0;
++    EWDiagnosticCounter wave5Candidates = 0;
++    EWDiagnosticCounter finishImpulseAttempts = 0;
++    EWDiagnosticCounter finishInvalidInputRejects = 0;
++    EWDiagnosticCounter finishNonPositiveWave5Rejects = 0;
++    EWDiagnosticCounter finishWave3ShortestRejects = 0;
++    EWDiagnosticCounter finishWave3NotBeyondWave1Rejects = 0;
++    EWDiagnosticCounter finishTruncationRejects = 0;
++    EWDiagnosticCounter finishAccepted = 0;
+ };
+ 
+ struct SEWImpulseSearchResult {
+--- a/src/ew_impulse_search.cpp
++++ b/src/ew_impulse_search.cpp
+@@ -98,14 +98,28 @@
+ 
+ bool CEWImpulseSearch::FinishImpulse(SEWCount& n4, const int i5, const double v1,
+                                      const double v2, const double v3, const double v4,
+-                                     const double len1, SEWCount& best, SEWCount& second) const {
+-    if (!ValidIndex(i5) || len1 <= 0.0) return false;
++                                     const double len1, SEWCount& best, SEWCount& second,
++                                     SEWImpulseSearchDiagnostics& diagnostics) const {
++    ++diagnostics.finishImpulseAttempts;
++    if (!ValidIndex(i5) || len1 <= 0.0) {
++        ++diagnostics.finishInvalidInputRejects;
++        return false;
++    }
+     const double len3 = v3 - v2;
+     const double v5 = evaluator_.VUnchecked(i5);
+     const double len5 = v5 - v4;
+-    if (len5 <= 0.0) return false;
+-    if (len3 < len1 && len3 < len5) return false;
+-    if (v3 <= v1) return false;
++    if (len5 <= 0.0) {
++        ++diagnostics.finishNonPositiveWave5Rejects;
++        return false;
++    }
++    if (len3 < len1 && len3 < len5) {
++        ++diagnostics.finishWave3ShortestRejects;
++        return false;
++    }
++    if (v3 <= v1) {
++        ++diagnostics.finishWave3NotBeyondWave1Rejects;
++        return false;
++    }
+     SEWCount n5 = n4;
+     n5.npts = 6;
+     n5.state = 1;
+@@ -120,10 +134,14 @@
+     n5.ftype[5] = EW_FIB_EXTENSION;
+     n5.matched[5] = matched;
+     if (v5 < v3) {
+-        if (!cfg_.allowTruncation || options_.endFixed) return false;
++        if (!cfg_.allowTruncation || options_.endFixed) {
++            ++diagnostics.finishTruncationRejects;
++            return false;
++        }
+         n5.truncated = true;
+     }
+     Offer(n5, best, second);
++    ++diagnostics.finishAccepted;
+     return true;
+ }
+ 
+@@ -164,13 +182,14 @@
+     const int maxCand = options_.candidateLimitPerLeg;
+     const auto overLimit = [maxCand](const int count) { return maxCand > 0 && count > maxCand; };
+ 
++    ++diagnostics.wave1Starts;
+     bool any2 = false, rej2 = false, prov2 = false;
+     double runMin2 = 1.0e18;
+     int nCand2 = 0;
+     for (int i2 = i1 + 1; i2 <= last; i2 += 2) {
+         if (i2 - 1 > i1 && evaluator_.VUnchecked(i2 - 1) >= v1) break;
+         const double v2 = evaluator_.VUnchecked(i2);
+-        if (v2 < v0 - 1.0e-10) { rej2 = true; break; }
++        if (v2 < v0 - 1.0e-10) { ++diagnostics.wave2InvalidReversalRejects; rej2 = true; break; }
+         const bool ext2 = (v2 < runMin2);
+         int sw2 = 0;
+         double sw2Q = 0.0;
+@@ -184,13 +203,14 @@
+         const double vLow2 = ext2 ? v2 : runMin2;
+         if (ext2) runMin2 = v2;
+         const double r2 = (v1 - vLow2) / len1;
+-        if (r2 <= 0.0) continue;
++        if (r2 <= 0.0) { ++diagnostics.wave2NonPositiveRejects; continue; }
+         if (i2 > options_.lastConfirmedSwingIndex) { prov2 = true; break; }
+         ++nCand2;
++        ++diagnostics.wave2Candidates;
+         if (overLimit(nCand2)) break;
+         double lv2 = 0.0, dv2 = 0.0; bool mt2 = false;
+         EWFib_Pick(r2, options_.fibW2, cfg_.tolerance, lv2, dv2, mt2);
+-        if (cfg_.strictFib && !mt2) continue;
++        if (cfg_.strictFib && !mt2) { ++diagnostics.wave2FibRejects; continue; }
+         SEWCount n2; CEWCountEvaluator::InitCount(n2);
+         n2.kind = 1; n2.npts = 3;
+         n2.idx[0] = s0; n2.idx[1] = i1; n2.idx[2] = i2;
+@@ -207,15 +227,16 @@
+             if (v3 <= runMax3) continue;
+             runMax3 = v3;
+             if (i3 > options_.lastConfirmedSwingIndex) { prov3 = true; break; }
+-            if (v3 <= v1) continue;
++            if (v3 <= v1) { ++diagnostics.wave3NotBeyondWave1Rejects; continue; }
+             ++nCand3;
++            ++diagnostics.wave3Candidates;
+             if (overLimit(nCand3)) break;
+             const double e3 = (v3 - v2) / len1;
+             double lv3 = 0.0, dv3 = 0.0; bool mt3 = false;
+             EWFib_Pick(e3, options_.fibW3, cfg_.tolerance, lv3, dv3, mt3);
+-            if (cfg_.strictFib && !mt3) continue;
++            if (cfg_.strictFib && !mt3) { ++diagnostics.wave3FibRejects; continue; }
+             const double len3 = v3 - v2;
+-            if (len3 <= 0.0) continue;
++            if (len3 <= 0.0) { ++diagnostics.wave3NonPositiveRejects; continue; }
+             SEWCount n3 = n2;
+             n3.npts = 4; n3.idx[3] = i3;
+             n3.ratio[3] = e3; n3.lvl[3] = lv3; n3.dev[3] = dv3;
+@@ -251,16 +272,17 @@
+                     any4 = true;
+                     break;
+                 }
+-                if (vLow4 <= v2) { rej4 = true; continue; }
++                if (vLow4 <= v2) { ++diagnostics.wave4BeyondWave2Rejects; rej4 = true; continue; }
+                 const bool overlap = (vLow4 < v1 - 1.0e-10);
+-                if (overlap && !options_.allowDiagonal) { rej4 = true; continue; }
++                if (overlap && !options_.allowDiagonal) { ++diagnostics.wave4OverlapRejects; rej4 = true; continue; }
+                 if (i4 > options_.lastConfirmedSwingIndex) { prov4 = true; break; }
+                 ++nCand4;
++                ++diagnostics.wave4Candidates;
+                 if (overLimit(nCand4)) break;
+                 const double r4 = (v3 - vLow4) / (v3 - v2);
+                 double lv4 = 0.0, dv4 = 0.0; bool mt4 = false;
+                 EWFib_Pick(r4, options_.fibW4, cfg_.tolerance, lv4, dv4, mt4);
+-                if (cfg_.strictFib && !mt4) continue;
++                if (cfg_.strictFib && !mt4) { ++diagnostics.wave4FibRejects; continue; }
+                 SEWCount n4 = n3;
+                 n4.npts = 5; n4.idx[4] = i4;
+                 n4.ratio[4] = r4; n4.lvl[4] = lv4; n4.dev[4] = dv4;
+@@ -271,7 +293,7 @@
+                 if (options_.endFixed) {
+                     const int i5 = last;
+                     if (!IsTop(i5) || i5 <= i4 || evaluator_.VUnchecked(i5) <= v4) { rej4 = true; continue; }
+-                    if (FinishImpulse(n4, i5, v1, v2, v3, v4, len1, best, second)) any4 = true;
++                    if (FinishImpulse(n4, i5, v1, v2, v3, v4, len1, best, second, diagnostics)) any4 = true;
+                     else rej4 = true;
+                     continue;
+                 }
+@@ -291,6 +313,7 @@
+                     if (i5 > options_.lastConfirmedSwingIndex) continue;
+                     if (i5 + 1 >= static_cast<int>(swings_.size()) || !ValidIndex(i5 + 1)) continue;
+                     ++nCand5;
++                    ++diagnostics.wave5Candidates;
+                     if (overLimit(nCand5)) break;
+                     const double len5 = evaluator_.VUnchecked(i5) - v4;
+                     if (len5 <= 0.0) continue;
+@@ -300,7 +323,7 @@
+                     if (retr5 >= cfg_.completeRetrace && (nonTrunc || trunc)) {
+                         SEWCount n4t = n4;
+                         n4t.truncated = !nonTrunc;
+-                        if (FinishImpulse(n4t, i5, v1, v2, v3, v4, len1, best, second)) {
++                        if (FinishImpulse(n4t, i5, v1, v2, v3, v4, len1, best, second, diagnostics)) {
+                             offered = true;
+                             lastTopDone = true;
+                         } else rejAny = true;
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -2067,6 +2067,36 @@
+         CEWImpulseSearch search(config_, swings, request.direction, options, evaluator,
+                                 std::move(sideways), impulseOffer);
+         const auto result = search.Run();
++        if (pivotMergeTraceEnabled_ && stats.focusedTraceEnabled && pivotMergeTrace_.size() < 16384U) {
++            const auto& d = result.diagnostics;
++            std::ostringstream trace;
++            trace << "IMPULSE_ENUM_STATS|role="
++                  << (parentOptions && !parentOptions->originRole.empty() ? parentOptions->originRole : "none")
++                  << "|startBar=" << (parentOptions ? parentOptions->startBar : -1)
++                  << "|endBar=" << (parentOptions ? parentOptions->endBar : request.endBar)
++                  << "|scaleIndex=" << request.scaleIndex
++                  << "|swingCount=" << swings.size()
++                  << "|modeMask=" << (parentOptions ? parentOptions->modeMask : 0)
++                  << "|patternMask=" << (parentOptions ? parentOptions->allowedPatternMask : 0)
++                  << "|allowDiagonal=" << (request.allowDiagonal ? 1 : 0)
++                  << "|strictFib=" << (config_.strictFib ? 1 : 0)
++                  << "|wave1Starts=" << d.wave1Starts
++                  << "|wave2Candidates=" << d.wave2Candidates
++                  << "|wave2InvalidReversalRejects=" << d.wave2InvalidReversalRejects
++                  << "|wave2NonPositiveRejects=" << d.wave2NonPositiveRejects
++                  << "|wave2FibRejects=" << d.wave2FibRejects
++                  << "|wave3Candidates=" << d.wave3Candidates
++                  << "|wave3NotBeyondWave1Rejects=" << d.wave3NotBeyondWave1Rejects
++                  << "|wave3NonPositiveRejects=" << d.wave3NonPositiveRejects
++                  << "|wave3FibRejects=" << d.wave3FibRejects
++                  << "|wave4Candidates=" << d.wave4Candidates
++                  << "|wave4BeyondWave2Rejects=" << d.wave4BeyondWave2Rejects
++                  << "|wave4OverlapRejects=" << d.wave4OverlapRejects
++                  << "|wave4FibRejects=" << d.wave4FibRejects
++                  << "|wave5Candidates=" << d.wave5Candidates
++                  << "|finishImpulseAttempts=" << d.finishImpulseAttempts
++                  << "|finishInvalidInputRejects=" << d.finishInvalidInputRejects
++                  << "|finishNonPositiveWave5Rejects=" << d.finishNonPositiveWave5Rejects
++                  << "|finishWave3ShortestRejects=" << d.finishWave3ShortestRejects
++                  << "|finishWave3NotBeyondWave1Rejects=" << d.finishWave3NotBeyondWave1Rejects
++                  << "|finishTruncationRejects=" << d.finishTruncationRejects
++                  << "|finishAccepted=" << d.finishAccepted;
++            pivotMergeTrace_.push_back(trace.str());
++        }
+         // Flush the fixed-terminal raw Triangle probe diagnostics after the
+         // search. These counters are reporting-only; aggregating them does not
+         // participate in validation budgets or candidate selection.
