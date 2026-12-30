@@ -228,3 +228,25 @@ Anchor منتخب نیز از اولین WAVE خروجی به‌دست می‌آ
 ```bash
 python verify_selected_root_unresolved_identity.py full_24m_probe.log XAUUSD_M15_24M.csv
 ```
+
+
+## ۱۳. G6 — ردیابی مستقیم W1 در Parent ایمپالسِ درحال‌تشکیل
+
+برای تکمیل خط Parent/Anchor، ورودی trace پژوهشی گسترش یافت تا Impulse در حالت in-progress با دو نقطه را نیز بپذیرد؛ این تغییر فقط در متد Trace تشخیصی و ابزار مستقل است و به Production/ABI یا الگوریتم تحلیل عمومی وارد نشده است.
+
+Segment بازیابی‌شده:
+- G6:W1، bars `52125–52614`، از Pivot LOW تا Pivot HIGH.
+- درخواست مستقیم W1، Candidate از نوع Impulse با شش نقطه پیدا کرد؛ raw status=1، اما final status=-5 و Parent reason=`CANDIDATE_UNRESOLVED` است.
+- Candidate منتخب داخلی نقاط `52125, 52210, 52239, 52397, 52544, 52614` را دارد.
+- از پنج جزء داخلی این Impulse، اجزای 1، 2، 3 و 5 به `NO_CANDIDATE` می‌رسند؛ جزء 4 معتبر است. بنابراین علت unresolved شدن W1، نبود Candidate اصلی W1 نیست؛ Candidate وجود دارد، اما زیرساختار Impulse آن چهار جزء تأییدنشده دارد.
+- W2 منتخب در Full Return جداگانه درحال‌تشکیل است: bars `52614–52944` و reason=`CONTAINING_PATTERN_IN_PROGRESS` (1024). وضعیت W2 نباید به شکست Resolver برای W1 تبدیل یا با آن ادغام شود.
+
+روش و محدودیت:
+- Replay روی همان HF M15 24M و Pivot Ledger؛ حالت `COLD_REPLAY`. تعداد 48 subrequest: هشت CACHE_MISS، 16 CACHE_HIT و 24 TERMINAL_ACCEPT. این توالی Cache فقط متعلق به همین Replay است.
+- Trace log SHA-256=`b6f1ed904c745c20fb880c512b85bfb88055d2a386570083d82be830e2f7824d`.
+- Build کتابخانهٔ پژوهشی و ابزار Trace موفق؛ Foundation target build و CTest=`6/6 PASS`.
+- این اجرا Full 24M نیست. هیچ تغییر قاعدهٔ Elliott، Root selection، budget، ABI یا Release انجام نشده است.
+
+مصنوعات:
+- `research_artifacts/ROOT_LINEAGE_FOCUSED_G6_IMPULSE_TRACE_20261230.patch`
+- `research_artifacts/G6_FOCUSED_TRACE_EVIDENCE_20261230.txt`
