@@ -155,16 +155,14 @@ Runner مربوط به Kit تشخیصی با `--mode full` در محیط Linux �
 وضعیت: `BLOCKED_PATCH11_CONTEXT`. هیچ Build، CTest، Probe یا تحلیل 24M جدیدی در این اجرا رخ نداده است. Kit فعلی برای Full قابل‌قبول نیست و نباید دوباره اجرا شود. گام بعدی، تهیه/بازسازی دقیق source tree پس از Patchهای 01–10، اصلاح Patch 11 بر همان مبنا، و اجرای dry-run/apply با fuzz=0 است. از کاربر اجرای مجدد درخواست نشود؛ فقط در صورت نیاز فایل‌های source مشخص پس از Patch 10 درخواست شوند. Release رسمی v0.2.139 / ABI 0x00020009 دست‌نخورده است.
 
 
-## اصلاحیهٔ ۳۰ دسامبر ۲۰۲۶ — بازیابی Root منتخب از SNAPSHOT.rootValidation
+## اصلاحیهٔ ۳۰ دسامبر ۲۰۲۶ — تفکیک Root منتخب از refinement attempt
 
-بازخوانی مستقیم `full_24m_probe.log` داخل Full Return کاربر نشان می‌دهد فیلد `SNAPSHOT.rootValidation` جزئیات کامل Root منتخب را ثبت کرده است. در مقابل، `ENGINE_SUMMARY.rootLegValidationDetail` با `rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT` متعلق به تلاش refinement ردشده است و نباید با Root منتخب یکی گرفته شود.
-
-Root منتخب: ۲۰ leg کامل، ۱۳ معتبر و ۷ unresolved. هویت هفت unresolved از فیلد SNAPSHOT قابل بازیابی است:
+تطبیق با Source دقیق روشن کرد که ابزار Probe مقدار `SNAPSHOT.rootValidation` را مستقیماً از `diagnostics.rootLegValidationDetail` چاپ می‌کند. در همین Snapshot مقدار `rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT` است؛ بنابراین detail بیست‌تایی و هفت unresolved زیر متعلق به refinement attempt ردشده است، نه Root منتخب:
 
 - G3:A، G3:C و G3:E — `CANDIDATE_UNRESOLVED`.
 - G5:A، G5:B و G5:C — `SHORT | NO_CANDIDATE | CANDIDATE_UNRESOLVED`.
 - G6:W1 — `CANDIDATE_UNRESOLVED`.
 
-بنابراین جملهٔ قبلی این گزارش که هویت هفت leg نامعتبر Root منتخب جداگانه ثبت نشده، نادرست بود و با این اصلاحیه جایگزین می‌شود. برای تعیین هویت این هفت leg Full مجدد لازم نیست. شمارنده‌های ۳۲بیتی در validation summary قبلی overflow کرده‌اند؛ Patch 11 بازپایه‌گذاری‌شده فقط برای telemetry دقیق‌تر در اجرای تشخیصی آینده نگه داشته می‌شود.
+Root منتخب فقط با شمارنده‌ها مشخص است: ۲۰ leg کامل و ۱۳ معتبر. WAVE records سیزده موج معتبر Root و یک موج در حال پیشرفت را نشان می‌دهند، اما هویت هفت unresolved متعلق به Root منتخب را کامل ثبت نمی‌کنند. در نتیجه Full Return قبلی برای تفکیک دو جمعیت کافی نیست؛ یک Full 24M دیگر با Patch 11 بازپایه‌گذاری‌شده لازم است تا فیلدهای `selectedRootLegValidationDetail` و `rootRefinementAttemptLegValidationDetail` جداگانه ثبت شوند. Profile 120s جایگزین این Full نیست.
 
-Patch 11 اصلی روی درخت دقیق Base + Patchهای 01–10 بازیابی‌شده از Kit قبلی شکست آن گزارش کاربر را دقیقاً بازتولید کرد. نسخهٔ rebased با Git blob SHA `ffbbe468a662df85c48ceb1fe79c8c20f016d8a1` با `fuzz=0` اعمال شد؛ Release build، هدف Probe، Foundation tests و CTest=6/6 همگی PASS شدند. جزئیات در `docs/EWI_24M_PATCH11_REBASE_20261230_FA.md` ثبت شده است. Full 24M و Profile 120s تکرار نشده‌اند.
+شمارنده‌های ۳۲بیتی در خروجی قبلی نیز overflow کرده‌اند؛ Patch 11 بازپایه‌گذاری‌شده هم این شمارنده‌ها را ۶۴بیتی می‌کند و هم provenance دو Root را جدا می‌کند. Full 24M و Profile 120s در این اصلاح تکرار نشده‌اند. داده‌های معتبر قبلی در WSL باید حفظ و در اجرای بعدی با Hash کنترل و reuse شوند.
