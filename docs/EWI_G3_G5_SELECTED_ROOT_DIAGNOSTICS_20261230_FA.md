@@ -4,47 +4,47 @@
 
 در Full Return ثبت‌شده در GitHub، مقدار زیر گزارش شده است:
 
-\`rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT\`
+`rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT`
 
-بنابراین فیلد قدیمی \`rootLegValidationDetail\` مربوط به تلاش Refinement است که انتخاب نشده؛ این فهرست را نمی‌توان به هفت موج نامعتبر Root نگه‌داشته‌شده نسبت داد. در همان Return، فیلدهای مستقل \`selectedRootLegValidationDetail\` و \`rootRefinementAttemptLegValidationDetail\` هنوز وجود نداشتند. در نتیجه، Trace قبلی روی بازه‌های G3 و G5 برای بررسی رفتار Resolver مفید است، اما اثبات نمی‌کند این Parent labelها هویت هفت موج unresolved در Root منتخب همان Full هستند.
+بنابراین فیلد قدیمی `rootLegValidationDetail` مربوط به تلاش Refinement است که انتخاب نشده؛ این فهرست را نمی‌توان به هفت موج نامعتبر Root نگه‌داشته‌شده نسبت داد. در همان Return، فیلدهای مستقل `selectedRootLegValidationDetail` و `rootRefinementAttemptLegValidationDetail` هنوز وجود نداشتند. در نتیجه، Trace قبلی روی بازه‌های G3 و G5 برای بررسی رفتار Resolver مفید است، اما اثبات نمی‌کند این Parent labelها هویت هفت موج unresolved در Root منتخب همان Full هستند.
 
 این تمایز از این گزارش به بعد صریح نگه داشته می‌شود.
 
 ## ۲. بررسی مسیر Source برای تشخیص مستقل دو جمعیت
 
-در \`CEWElliottAnalysisEngine::Run\`:
+در `CEWElliottAnalysisEngine::Run`:
 
-- جزئیات Root منتخب از \`selectedWaves\` ساخته می‌شود و در \`selectedRootLegValidationDetail\` قرار می‌گیرد.
-- جزئیات تلاش Refinement از Snapshot مستقل \`rootVerificationWaves\` ساخته می‌شود و در \`rootRefinementAttemptLegValidationDetail\` قرار می‌گیرد.
-- فیلد قدیمی \`rootLegValidationDetail\` با مبنای گزارش‌شدهٔ \`rootLegValidationBasis\` سازگار می‌ماند؛ اگر Snapshot تلاش موجود باشد، این فیلد به همان تلاش اشاره می‌کند.
+- جزئیات Root منتخب از `selectedWaves` ساخته می‌شود و در `selectedRootLegValidationDetail` قرار می‌گیرد.
+- جزئیات تلاش Refinement از Snapshot مستقل `rootVerificationWaves` ساخته می‌شود و در `rootRefinementAttemptLegValidationDetail` قرار می‌گیرد.
+- فیلد قدیمی `rootLegValidationDetail` با مبنای گزارش‌شدهٔ `rootLegValidationBasis` سازگار می‌ماند؛ اگر Snapshot تلاش موجود باشد، این فیلد به همان تلاش اشاره می‌کند.
 - Histogram هر دو جمعیت نیز جداگانه محاسبه و در Summary چاپ می‌شود.
 
-در \`CEWWaveOutputBuilder::AppendLeaf\`، برای Countهای Impulse، Correction و ساختار پنج‌موجی، دادهٔ اعتبارسنجی هر جزء فقط وقتی به Wave خروجی منتقل می‌شود که \`legValidationChecked\` آن جزء فعال باشد. در نتیجه ماسک کلی Parent جای علت مستقل A/B/C را نمی‌گیرد.
+در `CEWWaveOutputBuilder::AppendLeaf`، برای Countهای Impulse، Correction و ساختار پنج‌موجی، دادهٔ اعتبارسنجی هر جزء فقط وقتی به Wave خروجی منتقل می‌شود که `legValidationChecked` آن جزء فعال باشد. در نتیجه ماسک کلی Parent جای علت مستقل A/B/C را نمی‌گیرد.
 
 ## ۳. Regressionهای محدود
 
 سه بخش مورد توافق در Foundation test پوشش داده شدند:
 
-۱. **G3:E — مرز A3-only / Flat:** وقتی فقط A3 زیرساختار A را تأیید می‌کند و نسبت بازگشت B برابر \`0.726885\` است، Variant=2 به‌تنهایی Flat معتبر ایجاد نمی‌کند. خروجی همچنان \`EW_PAT_CORRECTION\` عمومی و \`PolicyPatternBit=0\` است. هیچ شرط ۹۰٪ سست نشده است.
+۱. **G3:E — مرز A3-only / Flat:** وقتی فقط A3 زیرساختار A را تأیید می‌کند و نسبت بازگشت B برابر `0.726885` است، Variant=2 به‌تنهایی Flat معتبر ایجاد نمی‌کند. خروجی همچنان `EW_PAT_CORRECTION` عمومی و `PolicyPatternBit=0` است. هیچ شرط ۹۰٪ سست نشده است.
 
-۲. **G3:A و G3:C — علت‌های زیرموج:** در G3:A وجود Candidate اصلاحی والد همراه با \`NO_CANDIDATE\` در B حفظ می‌شود؛ این با نبود Candidate والد یکی نیست. در G3:C، زیرموج A با \`SHORT\` ثبت می‌شود، در حالی‌که B و C معتبر باقی می‌مانند.
+۲. **G3:A و G3:C — علت‌های زیرموج:** در G3:A وجود Candidate اصلاحی والد همراه با `NO_CANDIDATE` در B حفظ می‌شود؛ این با نبود Candidate والد یکی نیست. در G3:C، زیرموج A با `SHORT` ثبت می‌شود، در حالی‌که B و C معتبر باقی می‌مانند.
 
-۳. **G5 — خروجی A/B/C:** آزمون \`AppendLeaf\` سه علت مستقل \`SHORT\`، \`NO_CANDIDATE\` و \`POLICY_REVIEW\` را برای A/B/C نگه می‌دارد و ماسک مشترک Parent را به جای آن‌ها کپی نمی‌کند. این تست انتقال داده در سطح Wave output است؛ به‌تنهایی اجرای کامل Full 24M یا اثبات هویت G5 در Root منتخب نیست.
+۳. **G5 — خروجی A/B/C:** آزمون `AppendLeaf` سه علت مستقل `SHORT`، `NO_CANDIDATE` و `POLICY_REVIEW` را برای A/B/C نگه می‌دارد و ماسک مشترک Parent را به جای آن‌ها کپی نمی‌کند. این تست انتقال داده در سطح Wave output است؛ به‌تنهایی اجرای کامل Full 24M یا اثبات هویت G5 در Root منتخب نیست.
 
 ## ۴. آزمون Engine-level برای selected Root در برابر Refinement ردشده
 
-برای پوشش لایه‌ای که تست \`AppendLeaf\` به‌تنهایی بررسی نمی‌کرد، Regression مستقلی در Foundation test اضافه شد. این بخش از Fixture آزمایشی ۲۴۰ کندلی deterministic با بودجهٔ Validation محدود استفاده می‌کند؛ دادهٔ آن مصنوعی است و نباید با HF یا بازار واقعی اشتباه گرفته شود.
+برای پوشش لایه‌ای که تست `AppendLeaf` به‌تنهایی بررسی نمی‌کرد، Regression مستقلی در Foundation test اضافه شد. این بخش از Fixture آزمایشی ۲۴۰ کندلی deterministic با بودجهٔ Validation محدود استفاده می‌کند؛ دادهٔ آن مصنوعی است و نباید با HF یا بازار واقعی اشتباه گرفته شود.
 
-در این Fixture، Engine وضعیت \`ATTEMPT_RESULT_NOT_SELECTED\` را تولید می‌کند. آزمون سپس بررسی می‌کند:
+در این Fixture، Engine وضعیت `ATTEMPT_RESULT_NOT_SELECTED` را تولید می‌کند. آزمون سپس بررسی می‌کند:
 
-- \`selectedRootLegValidationDetail\` خالی نیست؛
-- \`rootRefinementAttemptLegValidationDetail\` خالی نیست؛
+- `selectedRootLegValidationDetail` خالی نیست؛
+- `rootRefinementAttemptLegValidationDetail` خالی نیست؛
 - این دو Detail با هم تفاوت دارند؛
-- \`rootLegValidationDetail\` با مبنای اعلام‌شدهٔ Refinement سازگار است؛
+- `rootLegValidationDetail` با مبنای اعلام‌شدهٔ Refinement سازگار است؛
 - Histogramهای منتخب و تلاش ردشده مستقل‌اند؛
 - Summary هر دو فیلد را جداگانه صادر می‌کند.
 
-در خروجی کنترل‌شدهٔ همین Fixture، Detail منتخب برای چند موج دارای \`BUDGET\` است، در حالی‌که Detail تلاش ردشده \`BUDGET|NO_CANDIDATE\` را نگه می‌دارد. این اختلاف نشان می‌دهد Engine دو جمعیت را با هم اشتباه نمی‌گیرد.
+در خروجی کنترل‌شدهٔ همین Fixture، Detail منتخب برای چند موج دارای `BUDGET` است، در حالی‌که Detail تلاش ردشده `BUDGET|NO_CANDIDATE` را نگه می‌دارد. این اختلاف نشان می‌دهد Engine دو جمعیت را با هم اشتباه نمی‌گیرد.
 
 این Regression صحت جداسازی دو مسیر تشخیصی در Engine را ثابت می‌کند؛ اما چون Fixture مصنوعی و کوچک است، جای Full واقعی 24M را نمی‌گیرد و هویت هفت موج unresolved در Return قبلی را مشخص نمی‌کند.
 
@@ -52,8 +52,8 @@
 
 روی درخت پژوهشی بازسازی‌شدهٔ v0.2.139 با Patch chain ثبت‌شده و تغییرات تشخیصی per-leg:
 
-- Build هدف \`ew_v17014_foundation_tests\`: PASS.
-- اجرای \`ew_v17014_foundation_tests\`: PASS.
+- Build هدف `ew_v17014_foundation_tests`: PASS.
+- اجرای `ew_v17014_foundation_tests`: PASS.
 - CTest: **۶ از ۶ PASS**.
 - Fixture مستقل واقعی XAUUSD D1 با ۸۲ کندل نیز در مجموعهٔ Foundation بارگذاری و بررسی شده است؛ این Fixture برای Regression جداسازی Root منتخب/Refinement استفاده نشده است.
 
@@ -64,15 +64,15 @@
 - قواعد Elliott، آستانهٔ Flat، Validation acceptance، Root ranking، انتخاب Root، budgetها و ABI تغییر نکردند.
 - تغییر per-leg فقط علت اعتبارسنجی A/B/C را برای Waveهای خروجی نگه می‌دارد.
 - فیلدهای Root منتخب و Refinement هر دو diagnostics هستند و جمعیت‌های جدا را گزارش می‌کنند.
-- Release رسمی \`v0.2.139\` و ABI \`0x00020009\` دست‌نخورده‌اند.
+- Release رسمی `v0.2.139` و ABI `0x00020009` دست‌نخورده‌اند.
 - Root / Count Lineage acceptance همچنان **OPEN** است.
 - هویت unresolvedهای Root منتخب در Full 24M قبلی هنوز از آن Return قابل بازیابی نیست؛ آن Return قبل از چاپ فیلد مستقل Root منتخب ساخته شده بود. برای ادامه باید راهی محدود و قابل‌بازتولید برای خواندن/بازسازی همان Root منتخب پیدا شود؛ تکرار Full 24M بدون توجیه تازه انجام نمی‌شود.
-- وضعیت G6 با \`CONTAINING_PATTERN_IN_PROGRESS\` جدا از failureهای Resolver حفظ می‌شود.
+- وضعیت G6 با `CONTAINING_PATTERN_IN_PROGRESS` جدا از failureهای Resolver حفظ می‌شود.
 
 ## ۷. مصنوعات بازتولید
 
-- \`research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch\` — تغییر ثبت per-leg در Correction و انتقال آن در \`AppendLeaf\`.
-- \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\` — آزمون Engine-level برای جدا بودن Detail منتخب و Refinement ردشده؛ پیش‌نیاز آن همان Source/Test baseline بازسازی‌شدهٔ post-Patch-11 و per-leg است.
+- `research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch` — تغییر ثبت per-leg در Correction و انتقال آن در `AppendLeaf`.
+- `research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch` — آزمون Engine-level برای جدا بودن Detail منتخب و Refinement ردشده؛ پیش‌نیاز آن همان Source/Test baseline بازسازی‌شدهٔ post-Patch-11 و per-leg است.
 
 این دو Patch پژوهشی‌اند و Release محصول نیستند.
 
@@ -186,3 +186,45 @@ Evidence:
 - `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt`
 - source log SHA-256: `9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1`
 - HF CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
+
+
+## ۱۲. بازیابی جایگاه و هندسهٔ هفت موج حل‌نشده در Root منتخب Full قدیمی
+
+Full Return قبل از چاپ فیلد مستقل selectedRootLegValidationDetail تولید شده بود. با این حال، هویت جایگاه‌های حل‌نشده و هندسهٔ آن‌ها را می‌توان از خود خروجی منتخب بازسازی کرد؛ بدون نسبت‌دادن Reasonهای Refinement به Root منتخب.
+
+روش:
+- طبق Source، خروجی WAVE فقط برای موج‌های معتبر یا in-progress چاپ می‌شود و فیلد index همان موقعیت اصلی در vector منتخب است.
+- در Full قدیمی، ۱۳ موج معتبر D0 در indexهای زیر چاپ شده‌اند: `0–7, 9, 11, 13–15`؛ موج in-progress گروه ۶، W2 در index=20 است.
+- در نتیجه، هفت موقعیت غایب بین موج‌های کامل دقیقاً `8, 10, 12, 16, 17, 18, 19` هستند.
+- ۱۳ ردیف معتبر detail مربوط به Refinement، نه فقط از نظر مجموعهٔ Segment بلکه در همان index، group، label، startBar و endBar با ۱۳ WAVE منتخب برابرند.
+- هفت ردیف unresolved در detail مربوط به Refinement دقیقاً در همان هفت index غایب خروجی منتخب قرار می‌گیرند.
+
+هندسهٔ سه موقعیت G3 مستقیماً از دو موج معتبر همسایه مشخص است:
+- slot 8 / G3:A: bars `43953–44189`
+- slot 10 / G3:C: bars `45993–46205`
+- slot 12 / G3:E: bars `46871–47237`
+
+چهار موقعیت پایانی نیز از دو سوی زنجیره و Root Pivot stream بازسازی شدند:
+- WAVE معتبر G4:C در index=15 در bar=51101 تمام می‌شود.
+- WAVE منتخب و in-progress گروه ۶، W2 در index=20 از bar=52614 شروع می‌شود.
+- در Prefix اصلی ۲۷۶ Pivot تأییدشدهٔ Root، پنج Pivot متوالی با شناسه‌های 272 تا 276، دقیقاً مرزهای barهای 51101، 51840، 52026، 52125 و 52614 را تشکیل می‌دهند.
+- این پنج Pivot از نظر زمان مرتب و از نظر High/Low متناوب‌اند؛ در Source، نخستین Merge مربوط به `ROOT_TOP` پیش از درخواست‌های Child انجام می‌شود و شناسهٔ Pivot هنگام درج اولیه تخصیص می‌یابد. بنابراین چهار فاصلهٔ متوالی بین این پنج نقطه، چهار slot غایب indexهای 16 تا 19 را پوشش می‌دهند.
+
+نتیجهٔ بازسازی:
+- `16`: بازهٔ `51101–51840`، هم‌تراز با G5:A در Refinement
+- `17`: بازهٔ `51840–52026`، هم‌تراز با G5:B
+- `18`: بازهٔ `52026–52125`، هم‌تراز با G5:C
+- `19`: بازهٔ `52125–52614`، G6:W1؛ با W2 منتخب و in-progress در bar=52614 متصل است.
+
+Anchor منتخب نیز از اولین WAVE خروجی به‌دست می‌آید: bar=27712 / epoch=1745302500. در Source، اولین Segment زنجیره از swing انتخاب‌شدهٔ Anchor آغاز می‌شود.
+
+**محدودیت باقی‌مانده:** این کار هفت slot و هندسهٔ Segmentهای Root منتخب را از خروجی قدیمی بازیابی می‌کند؛ اما reasonMask اختصاصی خود selected Root در آن Return ثبت نشده است. بنابراین Reasonهای COLD_REPLAY و detail تلاش Refinement همچنان با برچسب منبع خود نگهداری می‌شوند و به selected Root منتقل نمی‌شوند. برچسب‌های G5:A/B/C با هم‌ترازی index و attempt detail پشتیبانی می‌شوند؛ ولی چون فیلد label موج نامعتبر در WAVE قدیمی چاپ نشده، آن‌ها را label هم‌تراز/بازسازی‌شده ثبت می‌کنیم، نه متن مستقیم WAVE.
+
+ابزار بازتولید:
+- `research_artifacts/verify_selected_root_unresolved_identity.py`
+- `research_artifacts/SELECTED_ROOT_UNRESOLVED_IDENTITY_20261230.txt`
+
+فرمان:
+```bash
+python verify_selected_root_unresolved_identity.py full_24m_probe.log XAUUSD_M15_24M.csv
+```
