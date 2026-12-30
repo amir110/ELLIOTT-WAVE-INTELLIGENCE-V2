@@ -1,0 +1,42 @@
+Focused trace14 resolver diagnostics — 2026-12-30
+
+Source trace SHA-256: a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6ea
+HF M15 24M CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+Mode: COLD_REPLAY; no full Root discovery, no Full 24M rerun.
+Probe minParentBars=12.
+
+Definitions from CEWSubResolver::Resolve:
+- endBar-startBar < minParentBars => SHORT immediately, before Swing building or mode attempts.
+- modeNoMatches increments when a mode's search returns !found or best.kind==0.
+- rawCandidateMatches increments when the mode search does find a raw candidate.
+- policyRejected / kindRejected / endpointRejected are subsequent rejection counters.
+- If no eligible winner remains after all scales and allowed modes, the final result is NO_CANDIDATE.
+
+Representative no-candidate requests; every listed row has modeNoMatches==modeAttempts, rawCandidateMatches=0, policyRejected=0, kindRejected=0, endpointRejected=0:
+
+| Context | role | bars | span | raw swings (per scale) | mode attempts | result |
+|---|---|---:|---:|---:|---:|---|
+| G3:A child leg2 | CORRECTION_B | 43959-43977 | 18 | 2,2,2 | 6 | NO_CANDIDATE |
+| G5:A diagonal leg1 | DIAGONAL_COMPONENT_1 | 51101-51140 | 39 | 2,2,2 | 3 | NO_CANDIDATE |
+| G5:A diagonal leg2 | DIAGONAL_COMPONENT_2 | 51140-51226 | 86 | 2,2,2 | 3 | NO_CANDIDATE |
+| G5:A diagonal leg3 | DIAGONAL_COMPONENT_3 | 51226-51527 | 301 | 10,10,10 | 3 | NO_CANDIDATE |
+| G5:A diagonal leg4 | DIAGONAL_COMPONENT_4 | 51527-51565 | 38 | 2,2,2 | 3 | NO_CANDIDATE |
+| G5:A corrective3 leg2 | CORRECTION_B | 51527-51565 | 38 | 2,2,2 | 6 | NO_CANDIDATE |
+| G5:B child leg2 | CORRECTION_B | 51919-52008 | 89 | 2,2,2 | 6 | NO_CANDIDATE |
+| G5:B child leg3 | CORRECTION_C | 52008-52026 | 18 | 2,2,2 | 3 | NO_CANDIDATE |
+| G5:C direct Parent | CORRECTION_C | 52026-52125 | 99 | 4,4,4 | 3 | NO_CANDIDATE |
+| G6:W1 child Wave1 | IMPULSE_1 | 52125-52210 | 85 | 2,2,2 | 3 | NO_CANDIDATE |
+| G6:W1 child Wave2 | IMPULSE_2 | 52210-52239 | 29 | 2,2,2 | 3 | NO_CANDIDATE |
+| G6:W1 child Wave3 | IMPULSE_3 | 52239-52397 | 158 | 6,6,6 | 3 | NO_CANDIDATE |
+| G6:W1 child Wave5 | IMPULSE_5 | 52544-52614 | 70 | 4,4,4 | 3 | NO_CANDIDATE |
+
+The SHORT cases are separate:
+- G3:A first child leg: 43953-43959, span 6 < 12, SHORT.
+- G3:C first child leg: 45993-45999, span 6 < 12, SHORT.
+They have modeAttempts=0 because the Resolver exits at the minimum-span check.
+
+Interpretation:
+- Many NO_CANDIDATE spans are longer than the 12-bar floor but retain only two pivots/swings at each of the three sensitivity levels; the search therefore has no internal pattern sequence to recognize.
+- There are exceptions with more swings: G5:A diagonal leg3 has 10 swings and G6:W1 child Wave3 has 6 swings, yet the relevant constrained pattern search still reports no raw candidate. This is not explained by the minimum-span guard alone.
+- All listed examples show zero policy/kind/endpoint rejections. The permitted recognizer did not find an eligible raw pattern; it was not finding a pattern and then rejecting it downstream.
+- This is a bounded explanation of the current no-match behavior, not proof that a particular alternate sensitivity or Elliott rule should be adopted. Do not change thresholds or grammar without a separate controlled test and worklog decision.
