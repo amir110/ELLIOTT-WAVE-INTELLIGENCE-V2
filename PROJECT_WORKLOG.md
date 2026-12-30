@@ -1,3 +1,19 @@
+## 2026-12-30 — تحلیل Full جدید پس از Patch 11 بازپایه‌گذاری‌شده
+
+- Return تازه از مسیر `EWI_24M_FULL_RETURN.zip` در ریشهٔ مخزن دریافت شد؛ Git blob SHA=`f7e25913fdc338df821185a378e79779e8c763b4`. هر ۷ فایل داخلی ZIP از نظر CRC32 معتبر بود. این Blob SHA شناسهٔ Git object است، نه SHA-256 خود ZIP.
+- CMake Release configure/build موفق و CTest=`6/6 PASS`. Probe با `success=1`، `searchComplete=1`، `validationComplete=1`، `incomplete=0` و `status=OK` کامل شد.
+- ورودی همان XAUUSD M15 بیست‌وچهارماهه است: 52,982 کندل؛ warm-up از `2024-02-18T00:00:00Z`، Analysis از `2024-05-18T00:00:00Z` و Snapshot برابر `2026-05-18T00:00:00Z`. CSV SHA-256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`. 579 شکاف بالای 45 دقیقه و بیشینه 263,700s؛ synthetic/interpolation/resampling/gap-fill همگی صفر.
+- Snapshot: 3,982 Pivot و 259 Wave؛ 258 completed، 25 validated، 234 provisional، 1 in-progress، alternates=0. تعداد کالیبراسیون Pivotهای confirmed/causal/complete-profile برابر 3,972/3,972/3,972 و calibration=90D با lookahead=0.
+- Root منتخب اکنون صریح ثبت شده: 20 completed، 13 validated، 6 `CANDIDATE_UNRESOLVED` و 1 `CONTAINING_PATTERN_IN_PROGRESS`. Root Refinement جداگانه 20 completed/13 validated/7 unresolved دارد؛ `rootRefinementAttempts=1` و `rootRefinementImproved=0`. وضعیت `ATTEMPT_RESULT_NOT_SELECTED` به معنی نبود Root منتخب نیست.
+- Source review روی Base v0.2.139 و زنجیرهٔ دقیق Patchهای 01–11 بازسازی‌شده، علت معنایی هفت ردیف را تفکیک کرد: G3:A/C/E سه زیرموج مستقل unresolved در Running Triangle (Pattern=12) هستند؛ G5:A/B/C هر سه ماسک جمع‌شدهٔ Parent correction را به ارث می‌برند و سه failure مستقل را ثابت نمی‌کنند؛ G6:W1 جزء پایان‌یافته‌ای در Parent impulse در حال تشکیل است و r1024 به معنای `CONTAINING_PATTERN_IN_PROGRESS` است. جزئیات و مراجع Source در `docs/EWI_24M_FULL_RETURN_PATCH11_REBASED_ANALYSIS_20261230_FA.md`.
+- `other=13` در Histogram برابر تعداد 13 leg معتبر با mask صفر است و 13 خطای ناشناخته نیست. شمارنده‌های تشخیصی 64-bit مثبت/غیرمنفی‌اند؛ overflow منفی قبلی تکرار نشده است.
+- `TOP_LEVEL_DISCOVERY requests=8,159,260,294`، `SELECTED_ROOT_VERIFICATION requests=35,540,578` و `CHILD_HIERARCHY requests=8,890,315`؛ در این سه فاز budgetStops صفر.
+- Root/Count acceptance همچنان OPEN است؛ این Full فقط یک Context/Snapshot دارد و دو گسترش متوالی با fingerprint برابر را اثبات نمی‌کند. Target records=0؛ اجرا `SUPPRESSED_ANALYSIS_ONLY` بوده، پس Projection/Target پذیرش نشده و Trade Geometry اجرا نشده است.
+- **گام بعد:** به‌جای ماتریس یا Full تکراری، trace محدود روی G3 A/C/E و G5 parent correction تهیه شود؛ درخواست‌های مستقیم و بازگشتی، policy/cache/status و علت تبدیل resolver ثبت شوند. G6 W1 و Parent در حال تشکیل جدا بررسی شوند. تا قبل از این trace، threshold/قواعد Elliott/ranking/Root policy تغییر نکند. هیچ Full تازه‌ای از کاربر در این مرحله درخواست نشده است؛ Cache موجود حفظ شود.
+- وضعیت رسمی Release `v0.2.139` / ABI `0x00020009` بدون تغییر است. Build، MetaEditor، MT5 runtime و Parity gate تأییدشده تکرار نشده‌اند.
+
+---
+
 ## 2026-12-30 — بازیابی Kit قبلی، بازتولید Patch 11 و تصحیح تحلیل Root منتخب
 
 - از Library بازیابی شد: همان Kit قبلی `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230.zip` و گزارش `EWI_24M_FULL_RETURN.zip`. Base سورس v0.2.139، آرشیو Patchهای 01–05 و Patchهای 06–10 از همین مصنوعات بازیابی شدند؛ درخواست قبلی پنج فایل از کاربر غیرضروری بود.
