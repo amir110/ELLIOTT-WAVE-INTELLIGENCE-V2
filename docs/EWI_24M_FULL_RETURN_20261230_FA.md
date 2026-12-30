@@ -119,3 +119,19 @@ Patch پژوهشی واحد:
 - این Patch روی Release/Production v0.2.139 اعمال نشده و هنوز در Kit محلی کاربر بسته‌بندی نشده است.
 - Return فعلی، هویت 7 Leg نامعتبر Root منتخب را جداگانه ثبت نکرده؛ جزئیات قبلی G3/G5/G6 متعلق به refinement attempt است. اجرای بعدی با این Patch، هر دو لیست را جداگانه چاپ خواهد کرد.
 - اجرای 24M مجدد هنوز انجام نشده و از کاربر نیز درخواست نشده است.
+
+## Kit تشخیصی واحد — ۳۰ دسامبر ۲۰۲۶
+
+بستهٔ پژوهشی واحد با Patch 11 آماده شد:
+- `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230.zip`
+- SHA-256: `1c9ee8939f103d67c69d89f93738f134e92439f17aebf6cc4ee68f6a9dd847a8`
+- ZIP integrity: PASS؛ 21 entries؛ Manifest داخلی 15/15 فایل PASS.
+- Patch 11 در `patches/11_DIAGNOSTICS_ROOT_LINEAGE_WIDE_COUNTERS_20261230.patch`، Git Blob SHA=`d027088e06bf47bb4774243fda83412c5b40078b`. Runner بعد از Patch 10 آن را با Hash و `patch --dry-run --fuzz=0` کنترل و سپس Apply می‌کند.
+
+تست‌های Kit: Bash syntax، Python py_compile، Context repair 9/9، Hash utility، Runner config 8/8، data hash pin، Patch 11 contract 5/5، Manifest 15/15 و ZIP integrity همگی PASS.
+
+Patch 11 روی درخت پژوهشی موجود 10-Patch با Reverse/Forward و fuzz=0 round-trip شد. Release build هسته و تست‌های پیش‌فرض PASS؛ هدف `ew_target_coverage_probe` جداگانه PASS؛ CTest=6/6 PASS؛ `ew_v17014_foundation_tests` جداگانه Build/Run و PASS.
+
+**محدودیت بازسازی محلی:** فایل‌های cache محلی 06 تا 10 با Git Blob SHAهای pinned یکی نبودند (مثلاً Patch 06 محلی 1,041 bytes در برابر نسخهٔ pinned GitHub با 9,437 bytes). بنابراین بازسازی مستقل از ZIP پایه در این محیط روی Patch 06 متوقف شد و cache محلی برای اعتبارسنجی زنجیره استفاده نشد. Runner تحویلی Patchهای 06 تا 10 را از Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` می‌گیرد و Hash دقیق را پیش از repair/apply کنترل می‌کند. لاگ اجرای قبلی کاربر، Apply موفق 10 Patch pinned را نشان می‌دهد. Build فعلی بر درخت پژوهشی موجود 10-Patch اجرا شده؛ اجرای end-to-end تازهٔ Runner در این محیط به‌علت نبود DNS outbound انجام نشده است.
+
+Release رسمی v0.2.139 / ABI 0x00020009 و سورس Production تغییر نکرده‌اند. Full 24M جدید اجرا نشده است؛ هنوز برای اجرای مجدد از کاربر درخواست نشده.
