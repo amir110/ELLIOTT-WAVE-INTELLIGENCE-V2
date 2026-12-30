@@ -1,0 +1,21 @@
+Full Return reconciliation: selected-root unresolved slots — 2026-12-30
+
+probe_log_sha256=6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+hf_m15_csv_sha256=2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+selected_root_counts=completed:20,validated:13,unresolved:7
+selected_root_anchor=bar:27712,time:1745302500
+selected_root_D0_WAVE_indices=0,1,2,3,4,5,6,7,9,11,13,14,15,20
+attempt_valid_slots_match_selected_WAVEs=0,1,2,3,4,5,6,7,9,11,13,14,15
+selected_root_unresolved_slot_indices=8,10,12,16,17,18,19
+G3_unresolved_selected_slot_geometry:
+  slot=8 aligned_label=A bars=43953-44189
+  slot=10 aligned_label=C bars=45993-46205
+  slot=12 aligned_label=E bars=46871-47237
+G5_G6_unresolved_selected_slot_geometry:
+  slot=16 aligned_label=G5:A bars=51101-51840 rootPivotIds=272->273
+  slot=17 aligned_label=G5:B bars=51840-52026 rootPivotIds=273->274
+  slot=18 aligned_label=G5:C bars=52026-52125 rootPivotIds=274->275
+  slot=19 aligned_label=G6:W1 bars=52125-52614 rootPivotIds=275->276
+root_top_pivot_prefix=276_confirmed_pivots_chronological_and_alternating=true
+slot_mapping=13_valid_attempt_rows_match_selected_WAVEs_by_index;7_unresolved_attempt_slots_equal_selected_WAVE_index_gaps
+scope=unresolved selected-root slots and geometry recovered; selected-root reason masks are not recovered from this old Return
