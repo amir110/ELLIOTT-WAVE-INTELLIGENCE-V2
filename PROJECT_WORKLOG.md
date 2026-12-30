@@ -7,7 +7,7 @@
 - Release Build PASS؛ هدف `ew_target_coverage_probe` PASS؛ Foundation tests PASS؛ CTest=6/6 PASS. Hash utility PASS؛ Context Repair=9/9 PASS؛ Data hash pin PASS؛ Runner config=8/8 PASS؛ Patch 11 pin/placement/zero-fuzz PASS.
 - اصلاح مهم تحلیل Full Return: فیلد `SNAPSHOT.rootValidation` خودِ جزئیات Root منتخب را نگه می‌دارد. `ENGINE_SUMMARY.rootLegValidationDetail` مربوط به refinement attempt است، نه Root منتخب. Root منتخب 20 leg کامل و 13 معتبر دارد؛ هفت unresolved آن: G3:A/C/E با `CANDIDATE_UNRESOLVED`؛ G5:A/B/C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`؛ و G6:W1 با `CANDIDATE_UNRESOLVED`. بنابراین گزارهٔ قبلی مبنی بر ثبت‌نشدن هویت 7 leg منتخب صحیح نبود و با این مدخل اصلاح می‌شود.
 - Full 24M یا Profile 120s در این اصلاح تکرار نشد. برای تعیین هویت 7 leg Root منتخب اجرای دوباره لازم نیست. Cache دادهٔ WSL دست‌نخورده می‌ماند.
-- Kit اصلاح‌شده: `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230_FIXED.zip`; SHA-256=`2fe98a836248969ff0d531e79369407275b08d4f4bdc9304f4aab61e6ddae5ad`; ZIP integrity و manifest داخلی 21/21 PASS. Patchهای 06–10 اکنون در خود Kit bundle شده‌اند و Runner برای دریافتشان به شبکه نیاز ندارد.
+- Kit اصلاح‌شده: `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230_FIXED.zip`; SHA-256=`56190dbd7339d0b3c9621814b4ed493fe4c6f2c79574212fb2b20395fca00018`; ZIP integrity و manifest داخلی 21/21 PASS. Patchهای 06–10 اکنون در خود Kit bundle شده‌اند و Runner برای دریافتشان به شبکه نیاز ندارد.
 - گام بعد: ادامهٔ Root/Count Lineage analysis از همین Full Return و ردیابی هفت unresolved leg؛ هیچ Full/120s تکراری از کاربر درخواست نشود مگر پس از تحلیل مشخص شود دادهٔ جدید واقعاً لازم است.
 
 ---
