@@ -31,3 +31,11 @@ Trace14 SHA-256: `a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6
 ## G5:A Leading Diagonal Wave3 swing sequence (trace16)
 
 The actionary Wave3 component (bars 51226–51527) has ten identical confirmed swings across all three scales. Exact points and five contiguous six-swing windows are documented in `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt`. All five contiguous windows have W4 overlap; window2 also makes W3 shorter than both W1 and W5. The role-specific diagnostic request allows only IMPULSE/IMPULSE pattern for this Leading Diagonal actionary leg; nested diagonal overlap is prohibited. This explains the contiguous-window no-match. It does not yet prove every non-contiguous combination considered by the recognizer is invalid, so that narrow enumerator question remains open.
+
+
+## Superseding Enumerator counters — G5:A diagonal Wave3 / Trace17
+
+Actual enumerator counters, identical at scaleIndex 0/1/2, for `DIAGONAL_COMPONENT_3` bars 51226–51527, 10 swings, mode/pattern IMPULSE only, allowDiagonal=0:
+`wave1Starts=2; wave2Candidates=2; wave3Candidates=3; wave3NotBeyondWave1Rejects=2; wave4OverlapRejects=1; wave4Candidates=0; wave5Candidates=0; finishImpulseAttempts=0`.
+
+Two W3 proposals fail to exceed W1; a third passes W3, but W4 overlaps W1 and is rejected. The enumerator never reaches W5. This replaces the earlier sliding-window arithmetic; exact record: `FOCUSED_IMPULSE_ENUMERATOR_DIAGNOSTICS_20261230.txt`.
