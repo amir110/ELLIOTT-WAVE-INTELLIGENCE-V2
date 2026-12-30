@@ -100,3 +100,10 @@
 فرمان:
 
     python verify_selected_root_validated_wave_reconciliation.py full_24m_probe.log
+
+
+### کنترل پیوستگی زنجیرهٔ Refinement attempt
+
+اسکریپت تطبیق گسترش یافت تا ترتیب گروه‌ها و پیوستگی barها را نیز کنترل کند. نتیجه PASS است: ۲۰ Segment تلاش Refinement بدون gap یا overlap از bar 27712 تا 52614 مرتب‌اند؛ ترتیب گروه‌ها با G1:A/B/C، G2:W1–W5، G3:A–E، G4:A/B/C، G5:A/B/C و G6:W1 سازگار است. موج درحال‌تشکیل G6:W2 نیز در WAVE از bar 52614 آغاز می‌شود و دقیقاً به انتهای G6:W1 attempt متصل است.
+
+این کنترل، پیوستگی و سازگاری topology تلاش Refinement را نشان می‌دهد و به‌همراه تطبیق ۱۳ موج معتبر، فرض متناظر بودن زنجیره را قوی‌تر می‌کند. با این حال چون Full قدیمی جزئیات ۷ موج unresolved از selected Root را جداگانه ننوشته، این هنوز اثبات قطعی هویت آن هفت Segment در selected Root نیست.
