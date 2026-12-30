@@ -1,3 +1,27 @@
+## 2026-12-30 — تحویل Kit مستقل برای بررسی Leading Diagonal جایگزین G6:W1
+
+- مطابق ماتریس unresolved slotها، تنها فرضیهٔ جایگزین مهم و مشخص برای اولین آزمون محدود، Leading Diagonal برای G6:W1 در endpoint ثابت bars 52125–52614 است؛ Policy موج 1 ایمپالس، Impulse و Leading Diagonal را مجاز می‌داند.
+- در Trace17 درخواست مستقیم همین بازه با modeMask=IMPULSE و patternMask=IMPULSE|LEADING_DIAG اجرا شده بود و Winner چاپ‌شده Impulse بود؛ اما فهرست resolved.alternateCandidates در Trace چاپ نمی‌شد. بنابراین وجود/عدم وجود Leading Diagonal در فهرست alternateهای retained هنوز معلوم نبود.
+- Patch پژوهشی جدید فقط فهرست alternateCandidates موجود را به خروجی Trace اضافه می‌کند: kind، diag، patternBit، scale/mode، metric، pivots، structureValidated و علت‌های per-leg. هیچ تصمیم Search، ranking، selection، cache یا ABI تغییر نمی‌کند.
+- در این محیط: g++ -std=c++17 -O0 -fsyntax-only -Iinclude src/ew_analysis_engine.cpp PASS؛ bash -n runner PASS؛ Python py_compile checker PASS؛ Patch با --dry-run و Apply با fuzz=0 روی baseline دقیق PASS؛ Hash/CRC و ZIP integrity PASS.
+- **Build بهینهٔ Release library و replay در این محیط کامل نشدند**؛ کامپایل مجدد TU بزرگ ew_analysis_engine.cpp از سقف 120 ثانیهٔ اجرای فرمان عبور کرد. این timeout، compile error یا نتیجهٔ Pattern نیست؛ هیچ Trace خروجی و هیچ structural finding از اجرای جدید وجود ندارد. به‌جای retry نامحدود، Kit کامل به کاربر تحویل شد.
+- بسته: EWI_G6_W1_ALT_TRACE_KIT_20261230.zip
+  - SHA-256: f641325e05a8741c2659d0ce67f8d7d6bc70014b902fef93d28ea186038cbd48
+  - حجم: حدود 3.8 MB.
+  - شامل Source snapshot پژوهشی post-Patch-11/Trace17، Patch تشخیصی، runner، analyzer، CSV canonical HF M15 24M و Full Return log. هر دو ورودی با Hash pin کنترل می‌شوند.
+- دستورات داخل README: پس از Extract در WSL، فقط ./scripts/Run-G6-W1-Alternate-Trace.sh اجرا شود. این Full 24M، Profile 120s، Matrix، Parity یا MT5 نیست.
+- Expected result: Winner برای G6:W1 و صفر یا چند FOCUSED_ALTERNATE_COUNT. Finding باید میان Leading Diagonal معتبر، Leading Diagonal unresolved، یا نبود آن در retained alternate list فرق بگذارد. نبود در retained list، اثبات exhaustive نبودن candidate در تمام فضای جست‌وجو نیست. حتی alternate معتبر نیز خودکار Root را PASS نمی‌کند و به Root reselection/lineage نیاز دارد.
+- مستند، Patch، runner، checker و manifest در GitHub main ثبت شدند:
+  - docs/EWI_G6_W1_ALT_TRACE_KIT_20261230_FA.md
+  - research_artifacts/FOCUSED_ALTERNATE_CANDIDATE_TRACE_20261230.patch
+  - research_artifacts/run_g6_w1_alternate_trace_20261230.sh
+  - research_artifacts/check_g6_w1_alt_candidates_20261230.py
+  - research_artifacts/EWI_G6_W1_ALT_TRACE_KIT_MANIFEST_20261230.txt
+- کاربر فقط همین اجرای مشخص را در WSL انجام دهد و سه فایل g6_w1_alternate_trace.log، g6_w1_alternate_summary.txt و RESULTS.sha256 را برگرداند. هیچ اجرای سنگین یا Full دیگری لازم نیست.
+- Root فعلی 20 completed / 13 validated / 7 unresolved است؛ Count Lineage OPEN؛ Two-Context gate متوقف می‌ماند تا Root PASS شود.
+
+---
+
 ## 2026-12-30 — ماتریس محدود فرضیه‌های Candidate برای هفت slot باز Root
 
 - ماتریس جدید slot-by-slot بر اساس policy Source، per-leg traces و endpoint واقعی تهیه شد: `docs/EWI_ROOT_UNRESOLVED_HYPOTHESIS_MATRIX_20261230_FA.md`.
