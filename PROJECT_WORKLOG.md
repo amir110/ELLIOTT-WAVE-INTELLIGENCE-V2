@@ -1,3 +1,16 @@
+## 2026-12-30 — G6:W1 Focused Trace در Parent Impulse درحال‌تشکیل
+
+- Trace پژوهشی مستقل برای Impulse in-progress دو نقطه‌ای توسعه یافت؛ حالت والد در متد تشخیصی `state=0` است و فقط componentهای کامل‌شده را اعتبارسنجی می‌کند. این تغییر به Production/ABI منتقل نشده است.
+- G6:W1 از bar52125 تا bar52614 با Candidate مستقیم Impulse شش‌نقطه‌ای پیدا شد؛ raw status=1 ولی final status=-5 و علت Parent `CANDIDATE_UNRESOLVED` است.
+- Candidate داخلی نقاط 52125،52210،52239،52397،52544،52614 را دارد؛ زیرموج‌های داخلی 1/2/3/5 آن `NO_CANDIDATE` و زیرموج داخلی 4 معتبر است. پس W1 Candidate دارد ولی substructure کامل تأیید نشده است.
+- W2 در Full اصلی، جداگانه از bar52614 تا52944 درحال‌تشکیل با reason1024=`CONTAINING_PATTERN_IN_PROGRESS` است؛ این حالت با unresolved زیرساختار W1 یکی نیست.
+- COLD_REPLAY شامل 48 subrequest (8 miss،16 hit،24 terminal accept) بود. لاگ trace SHA-256=`b6f1ed904c745c20fb880c512b85bfb88055d2a386570083d82be830e2f7824d`؛ این cache history، Full اصلی را بازسازی نمی‌کند.
+- Build کتابخانهٔ پژوهشی و ابزار Trace موفق؛ Foundation target build موفق؛ CTest=6/6 PASS. Full 24M، parity، DLL، MetaEditor و MT5 اجرا نشدند.
+- Patch و Evidence در main ثبت شدند؛ گزارش G3/G5/G6 و Retention نیز به‌روز شدند. Release رسمی `v0.2.139 / 0x00020009`، قوانین و Root selection دست‌نخورده‌اند.
+- گام بعد: جمع‌بندی Parent/Anchor برای G3/G5/G6 و کنترل مرزهای ساختاری هرکدام؛ پس از آن تصمیم دربارهٔ Root completeness، نه اجرای خودکار دو-Context در وضعیتی که Root هنوز unresolved است.
+
+---
+
 ## 2026-12-30 — بازیابی جایگاه و هندسهٔ هفت unresolved در Root منتخب
 
 - با استفاده از indexهای اصلی WAVE (فقط Validated یا In-progressها چاپ می‌شوند)، ۱۳ موج معتبر منتخب با ۱۳ ردیف معتبر Refinement به‌صورت index-by-index تطبیق داده شدند؛ group، label، startBar و endBar در هر ۱۳ مورد برابر است.
