@@ -135,3 +135,11 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 ## ممیزی یکپارچه Parent / Anchor — ۳۰ دسامبر ۲۰۲۶
 
 گزارش جمع‌بندی ساختار Root و مرزهای Anchor در `docs/EWI_ROOT_PARENT_ANCHOR_AUDIT_20261230_FA.md` ثبت شد. این گزارش به Evidenceهای G3/G5/G6 و Root slot/pivot verification ارجاع می‌دهد و صراحتاً COLD_REPLAY را از Full Return جدا می‌کند.
+
+
+## Patchهای Diagonal per-leg و اصلاح Fixture Root detail — ۳۰ دسامبر ۲۰۲۶
+
+- `research_artifacts/EWI_DIAGONAL_PER_LEG_DIAGNOSTICS_20261230.patch`: حفظ وضعیت هر یک از پنج زیرموج Diagonal بدون تغییر تصمیم اعتبارسنجی.
+- `research_artifacts/EWI_SELECTED_ROOT_DETAIL_TEST_FIX_20261230.patch`: اصلاح فرض نادرست تستی که دو Snapshot را الزاماً متفاوت فرض می‌کرد.
+- `research_artifacts/DIAGONAL_PER_LEG_AND_RESOLVER_RESULTS_20261230.txt`: نتایج Foundation، CTest، و معنی دقیق شمارنده‌های Resolver.
+- Evidence مربوط به G5 نیز با وضعیت پنج زیرموج Diagonal به‌روزرسانی شد.
