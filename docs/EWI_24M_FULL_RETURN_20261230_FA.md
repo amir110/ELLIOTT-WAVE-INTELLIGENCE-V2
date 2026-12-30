@@ -135,3 +135,12 @@ Patch 11 روی درخت پژوهشی موجود 10-Patch با Reverse/Forward �
 **محدودیت بازسازی محلی:** فایل‌های cache محلی 06 تا 10 با Git Blob SHAهای pinned یکی نبودند (مثلاً Patch 06 محلی 1,041 bytes در برابر نسخهٔ pinned GitHub با 9,437 bytes). بنابراین بازسازی مستقل از ZIP پایه در این محیط روی Patch 06 متوقف شد و cache محلی برای اعتبارسنجی زنجیره استفاده نشد. Runner تحویلی Patchهای 06 تا 10 را از Commit ثابت `b804b9fd4eeff3fa8651cd24a397995f2c53c7ea` می‌گیرد و Hash دقیق را پیش از repair/apply کنترل می‌کند. لاگ اجرای قبلی کاربر، Apply موفق 10 Patch pinned را نشان می‌دهد. Build فعلی بر درخت پژوهشی موجود 10-Patch اجرا شده؛ اجرای end-to-end تازهٔ Runner در این محیط به‌علت نبود DNS outbound انجام نشده است.
 
 Release رسمی v0.2.139 / ABI 0x00020009 و سورس Production تغییر نکرده‌اند. Full 24M جدید اجرا نشده است؛ هنوز برای اجرای مجدد از کاربر درخواست نشده.
+
+
+## 2026-12-30 — تلاش مستقل بعدی در محیط ChatGPT
+
+Runner مربوط به Kit تشخیصی با `--mode full` در محیط Linux این نشست اجرا شد. Hash فایل منبع v0.2.139، تست تعمیر Patch برابر 9/9 و کنترل pin داده PASS شدند. اجرای Runner در اولین دانلود `HF_XAUUSD_TICKS_part-01.zip` به علت خطای DNS یعنی `curl: (6) Could not resolve host: github.com` متوقف شد (Exit=6، حدود 27.75 ثانیه). در این محیط آرشیوهای داده cache نشده بودند و DNS برای GitHub در دسترس نبود.
+
+بنابراین این تلاش پیش از دریافت داده، اعمال Patchهای 06–11، Build و اجرای Probe متوقف شده است؛ هیچ خروجی تازهٔ SNAPSHOT، ENGINE_SUMMARY یا PROBE_COMPLETE وجود ندارد. وضعیت صحیح `BLOCKED_ENVIRONMENT_DNS` است و نباید به‌عنوان timeout موتور یا رد ساختار تعبیر شود. هشدار Spreadsheet runtime در شروع پایتون علت توقف نبود؛ تست‌های ذکرشده پس از آن PASS شدند.
+
+برای ادامه، کاربر می‌تواند همان Kit با Patch 11 را در WSL Ubuntu 24.04 که دسترسی شبکه دارد اجرا کند. نیازی به تکرار تست DLL/MetaEditor/MT5 یا parity نیست. پس از دریافت Full Return، Root منتخب و refinement attempt با شمارنده‌های 64بیتی جداگانه بررسی خواهند شد.
