@@ -1,0 +1,98 @@
+# Focused Swing Sequence and Pattern-Eligibility Evidence — 2026-12-30
+
+## Inputs and provenance
+
+- HF M15 24M CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
+- Full Return log SHA-256: `6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95`
+- Focused trace16 swing-list log SHA-256: `1d3efd239a2b06a2c8aeabeb958e5d7ae82179d959db538496d1338a5e62419a`
+- Focused replay is cold and limited. It is not the Full 24M run.
+
+## 1. G6:W1 / internal Wave 3 — direct structural reason
+
+All three scales returned the same six-point swing vector for the G6 W1 internal Wave3 request, bars 52239–52397:
+
+| Point | Bar | Side | Price |
+|---|---:|---|---:|
+| start | 52239 | LOW | 4545.975 |
+| 1 | 52288 | HIGH | 4722.825 |
+| 2 | 52294 | LOW | 4660.195 |
+| 3 | 52302 | HIGH | 4717.205 |
+| 4 | 52315 | LOW | 4678.845 |
+| end | 52397 | HIGH | 4764.595 |
+
+Absolute leg lengths:
+- W1 = 176.850
+- W2 = 62.630
+- W3 = 57.010
+- W4 = 38.360
+- W5 = 85.750
+
+Two independent standard-impulse disqualifiers are visible:
+1. W3 is shorter than both W1 and W5 (57.010 < 176.850 and 85.750). `CEWImpulseSearch::FinishImpulse` rejects when `len3 < len1 && len3 < len5` (source `src/ew_impulse_search.cpp`).
+2. W4 falls to 4678.845, below the end of W1 at 4722.825, so it overlaps Wave1 price territory. `CEWImpulseSearch::Search` rejects overlap when `overlap && !options_.allowDiagonal`. For an Impulse's Wave3, `EWPatternEligibility` permits only an Impulse and explicitly prohibits a diagonal; the hierarchy also sets allowDiagonal=false for child label W3.
+
+The role-specific request was modeMask=IMPULSE and patternMask=IMPULSE. Therefore the resolver cannot switch to a corrective 3 or a diagonal to rescue this segment. This is a concrete, source-backed explanation for the no-raw-candidate result; it does not require relaxing Elliott rules.
+
+## 2. G5:A / Leading Diagonal candidate / Wave 3 component — no-match remains only partially closed
+
+For the six-point Leading Diagonal interpretation of G5:A, its internal actionary Wave3 segment is bars 51226–51527. All three scales returned the same ten swings:
+
+| Swing | Bar | Side | Price |
+|---|---:|---|---:|
+| 0 | 51226 | HIGH | 4832.845 |
+| 1 | 51311 | LOW | 4668.275 |
+| 2 | 51353 | HIGH | 4772.165 |
+| 3 | 51418 | LOW | 4693.638 |
+| 4 | 51420 | HIGH | 4753.585 |
+| 5 | 51459 | LOW | 4684.095 |
+| 6 | 51468 | HIGH | 4742.985 |
+| 7 | 51488 | LOW | 4664.045 |
+| 8 | 51489 | HIGH | 4721.915 |
+| 9 | 51527 | LOW | 4657.485 |
+
+The selected diagnostic request had modeMask=IMPULSE and patternMask=IMPULSE. In `CEWPatternValidator::ValidateDiagonalSubstructure`, a Leading Diagonal actionary leg (odd child leg) is forced through the motive impulse interpretation. Nested diagonal overlap is not enabled for this role.
+
+The five consecutive six-swing windows were checked explicitly. Every window crosses into Wave1 price territory with W4; window 2 also has W3 shorter than both W1 and W5:
+
+| Window | Bars | W1 | W3 | W5 | W3 shortest? | W4 overlap? |
+|---|---|---:|---:|---:|---|---|
+| 0 | 51226–51459 | 164.570 | 78.527 | 69.490 | No | Yes |
+| 1 | 51311–51468 | 103.890 | 59.947 | 58.890 | No | Yes |
+| 2 | 51353–51488 | 78.527 | 69.490 | 78.940 | Yes | Yes |
+| 3 | 51418–51489 | 59.947 | 58.890 | 57.870 | No | Yes |
+| 4 | 51420–51527 | 69.490 | 78.940 | 64.430 | No | Yes |
+
+This explains why the five contiguous candidate windows cannot produce a standard impulse under the role's no-diagonal rule. It is not yet a formal proof that every non-contiguous combination considered by the search is invalid; those combinations and the precise candidate enumerator path remain a bounded follow-up. Do not change the role policy or threshold based on this partial analysis.
+
+## 3. G5:C — three legs are not eligible for the motive role
+
+The direct correction-C request, bars 52026–52125, had four swings at all three scales:
+
+| Bar | Side | Price |
+|---:|---|---:|
+| 52026 | HIGH | 4660.065 |
+| 52102 | LOW | 4525.855 |
+| 52119 | HIGH | 4583.005 |
+| 52125 | LOW | 4500.665 |
+
+This is a three-leg segment. The policy for C of an unclassified Correction allows only IMPULSE mode and IMPULSE or ENDING_DIAGONAL pattern; it does not permit ABC as the C-wave result. Four pivots cannot form a complete five-leg impulse/ending diagonal. Thus the result is consistent with the role's current policy and available swing count; it is not evidence that a corrective three should be accepted as C.
+
+## 4. G6:W1 / internal Wave 5 — three-leg segment, motive-only role
+
+The Wave5 request, bars 52544–52614, had four swings at all three scales:
+
+| Bar | Side | Price |
+|---:|---|---:|
+| 52544 | LOW | 4647.825 |
+| 52576 | HIGH | 4748.485 |
+| 52587 | LOW | 4707.715 |
+| 52614 | HIGH | 4773.335 |
+
+The segment contains three legs. An Impulse's Wave5 policy allows only an Impulse or Ending Diagonal (motive five), not ABC. With only four pivots, neither a completed five-leg impulse nor a five-leg ending diagonal can be emitted. This explains the no-candidate result without altering Wave5 eligibility.
+
+## Interpretation and limits
+
+- G6 internal Wave3: no-candidate has a direct, source-backed standard-impulse rejection explanation (W3 shortest and W4 overlap; diagonal prohibited).
+- G6 internal Wave5 and G5:C: the available four-point sequences have only three legs while those motive positions require five-leg motive structures.
+- G5:A diagonal component3: the five contiguous six-point windows are structurally excluded by W4 overlap, and one also by W3-shortest. Exhaustive non-contiguous candidate enumeration is not yet proven invalid; this case stays open for a focused enumerator-level audit.
+- No Elliott rules, policy permissions, thresholds, Root ranking or selection were changed.
