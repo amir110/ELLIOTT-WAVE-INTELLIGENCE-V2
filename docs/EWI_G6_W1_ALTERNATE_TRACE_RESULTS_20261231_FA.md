@@ -45,3 +45,13 @@ Winner یک Impulse شش‌نقطه‌ای است، اما `structureValidated=0
 
 ## وضعیت کلی پروژه
 Root هنوز 20 completed، 13 validated و 7 unresolved است. Count Lineage acceptance باز است. Two-context gate، Full 24M، Parity و MT5 gate در این مرحله اجرا نشده‌اند. Release رسمی v0.2.139 / ABI 0x00020009 بدون تغییر باقی مانده است.
+
+
+## کشف تکمیلی در بررسی Source — ۳۱ دسامبر ۲۰۲۶
+
+در بررسی مسیر instrumentation مشخص شد که Engine از قبل callback مستقلی به نام `diagonalEntryTrace` دارد. این callback در `ew_count_offer.cpp` درست پیش از فراخوانی `DiagonalValid()` برای هر Count با `kind==1 && diag==true` اجرا می‌شود و رکوردهای آن در فیلد جداگانهٔ `diagonalEntryTrace` نگهداری می‌شوند؛ این رکوردها عضو `traceLines` نیستند.
+
+Runner فعلی `Trace/ew_focused_root_trace.cpp` فقط `r3.traceLines`، `r5.traceLines` و `r6.traceLines` را چاپ می‌کند و فیلد `r6.diagonalEntryTrace` را چاپ نمی‌کند. بنابراین نبودن رکورد `DIAGONAL_ENTRY` در فایل لاگ قبلی، **شاهدی بر اجرا نشدن Diagonal path نیست**؛ آن کانال در runner فعلی اصلاً صادر نشده است.
+
+### اصلاح گام بعدی
+اولین اصلاح باید صرفاً در ابزار Trace باشد: چاپ `r6.diagonalEntryTrace` و شمارندهٔ dropped آن، همراه با فیلتر/گروه‌بندی بازهٔ bars 52125–52614. سپس همان replay محدود یک بار اجرا شود. فقط اگر این کانال نشان دهد Diagonal candidate وارد `DiagonalValid()` شده، مرحلهٔ بعد بررسی نتیجهٔ هندسی و per-leg آن است. هیچ instrumentation جدید در Engine یا تغییر semantics فعلاً لازم نیست.
