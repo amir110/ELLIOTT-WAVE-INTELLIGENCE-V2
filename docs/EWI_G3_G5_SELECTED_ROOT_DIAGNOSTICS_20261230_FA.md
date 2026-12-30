@@ -250,3 +250,45 @@ Segment بازیابی‌شده:
 مصنوعات:
 - `research_artifacts/ROOT_LINEAGE_FOCUSED_G6_IMPULSE_TRACE_20261230.patch`
 - `research_artifacts/G6_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+
+
+## ۱۴. تکمیل per-leg برای Diagonal و رفع Assertion بیش‌ازحدِ Fixture
+
+در ادامهٔ G5:A مشخص شد Candidate شش‌نقطه‌ای آن یک Leading Diagonal است (kind=1, patternBit=2). مسیر `DiagonalValid` قبلاً وضعیت زیرموج‌ها را در خروجی per-leg ثبت نمی‌کرد. Patch تشخیصی جدید فقط arrays ثبت نتیجه را پر می‌کند و انتخاب Variant، Geometry، شرط‌های اعتبار، Score و پذیرش را تغییر نمی‌دهد.
+
+نتیجهٔ Candidate Diagonal روی bars `51101–51840`:
+- Leg1، bars `51101–51140`: `NO_CANDIDATE`
+- Leg2، bars `51140–51226`: `NO_CANDIDATE`
+- Leg3، bars `51226–51527`: `NO_CANDIDATE`
+- Leg4، bars `51527–51565`: `NO_CANDIDATE`
+- Leg5، bars `51565–51840`: معتبر
+
+در هر یک از چهار زیرموج اول، جست‌وجوی مجاز سه Scale را امتحان کرد و در هر سه `modeNoMatches=3`, `rawCandidateMatches=0` بود؛ Policy/Kind/Endpoint rejection صفر بود. زیرموج پنجم در هر سه Scale Candidate داشت. این مورد نشان می‌دهد per-leg output قبلی برای Diagonal ناقص بوده؛ حالا علت هر پنج جزء مستقل در ساختار ثبت می‌شود.
+
+### معنای دقیق SHORT و NO_CANDIDATE
+
+Source Resolver ابتدا اگر `endBar-startBar < minParentBars` باشد، پیش از ساخت Swing و جست‌وجوی Mode، نتیجهٔ `SHORT` می‌دهد. مقدار پیکربندی Probe Full برابر ۱۲ کندل است.
+
+در مقابل، `NO_CANDIDATE` پس از پایان همهٔ تلاش‌های Mode/Scale صادر می‌شود، وقتی هیچ Candidate خامی برنگشته باشد. در مواردی که در این گزارش به آن اشاره شده، شمارنده‌ها نشان می‌دهند `modeNoMatches=modeAttempts`، `rawCandidateMatches=0` و `policyRejected=kindRejected=endpointRejected=0`. بنابراین هیچ Candidateای پیدا نشده تا در Policy/Kind/Endpoint رد شود؛ برای این موارد «الگوی مجاز با Recognition فعلی پیدا نشده» تعبیر دقیق‌تری از «Candidate رد شد» است.
+
+نمونه‌های طولانی‌تر از حداقل ۱۲ کندل:
+- G3:A جزء داخلی دوم، 18 کندل: 6 تلاش، 6 عدم تطابق، بدون Candidate خام.
+- G5:A در تفسیر Corrective-3، جزء دوم 38 کندل: 6 تلاش، 6 عدم تطابق؛ در Diagonal منتخب، چهار جزء اول با طول‌های 39، 86، 301 و 38 کندل هرکدام در سه Scale هیچ Match نداشتند.
+- G5:B، جزء دوم 89 کندل: 6 تلاش/6 عدم تطابق؛ جزء سوم 18 کندل: 3 تلاش/3 عدم تطابق.
+- G5:C کل بازه 99 کندل: 3 تلاش/3 عدم تطابق.
+- G6:W1، اجزای داخلی 85، 29، 158 و 70 کندلی: هرکدام سه تلاش و سه عدم تطابق؛ زیرموج چهارم 147 کندلی Candidate معتبر داشت.
+
+نمونه‌های کوتاه:
+- G3:A جزء اول 6 کندل و G3:C جزء اول 6 کندل‌اند؛ هر دو قبل از جست‌وجو با `SHORT` متوقف می‌شوند. این‌ها را نباید NO_CANDIDATE نامید.
+
+این تفکیک، محل توقف را روشن می‌کند ولی به‌تنهایی به معنی نیاز قطعی به تغییر Threshold یا قواعد نیست. هیچ Threshold یا Rule در این مرحله تغییر نکرد.
+
+### اصلاح تست Root Detail
+
+اجرای تازهٔ Foundation سه Assertion قدیمی را آشکار کرد که به‌اشتباه انتظار داشتند جزئیات Selected Root و Refinement Attempt حتماً متفاوت باشند و ReasonMaskهای از پیش hardcodeشده‌ای را مطالبه می‌کردند. خروجی واقعی Fixture مصنوعی 240 کندلی نشان داد هر دو Snapshot همان زنجیرهٔ شش‌موجی را دارند؛ پس یکسان بودن Detail و Histogram در این Fixture رفتار مجاز و درست است.
+
+Assertionها اصلاح شدند تا وجود مستقل هر دو فیلد، سازگاری فیلد legacy با مبنای Refinement و حضور Reasonهای واقعی Snapshot را بررسی کنند، نه اینکه تفاوتِ اجباری بین دو جمعیت را تحمیل کنند. هیچ تغییر Engine یا رفتار محصول انجام نشد.
+
+Patchها:
+- `research_artifacts/EWI_DIAGONAL_PER_LEG_DIAGNOSTICS_20261230.patch`
+- `research_artifacts/EWI_SELECTED_ROOT_DETAIL_TEST_FIX_20261230.patch`
