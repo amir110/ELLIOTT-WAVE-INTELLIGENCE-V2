@@ -189,6 +189,6 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 ## G5:B / G3:A effective swing-floor diagnostics — ۳۱ دسامبر ۲۰۲۶
 
 - Evidence: research_artifacts/G5_B_SWING_FLOOR_DIAGNOSTICS_20261231.txt
-- Evidence SHA-256: 4a98819c45179c64320b6019413d2731229b4f2397a65017ff25196bedc5a3c5
+- Evidence SHA-256: 0994f80711fe703ca82f4142f01e7a01324750dd4103318c74bd828c17f26fae
 - Focused replay log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
 - Finding: causal floorThreshold dominates all three sensitivity multipliers for G3:A child leg2 and G5:B child legs2/3; their effective thresholds are identical and each scale emits two swings. This is diagnostic only; no floor/threshold change or Root promotion.
