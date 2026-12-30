@@ -184,3 +184,11 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 - Inputs: canonical HF M15 CSV SHA-256 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ Full Return/Pivot Ledger SHA-256 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95.
 - Source snapshot came from EWI_G6_W1_ALT_TRACE_KIT_20261230.zip. Debug domain build and focused runner/replay passed; this was not a Full 24M run and no CTest/Parity/MT5/Release gate was repeated.
 - Result: G3:E nested Triangle mode was enabled and attempted on three scales but had no raw candidate; ABC winner remains generic correction / POLICY_REVIEW because variant2 and ratio2=0.726885 is below Flat classification 0.90. No production behavior or Elliott rule changed.
+
+
+## G5:B / G3:A effective swing-floor diagnostics — ۳۱ دسامبر ۲۰۲۶
+
+- Evidence: research_artifacts/G5_B_SWING_FLOOR_DIAGNOSTICS_20261231.txt
+- Evidence SHA-256: 4a98819c45179c64320b6019413d2731229b4f2397a65017ff25196bedc5a3c5
+- Focused replay log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
+- Finding: causal floorThreshold dominates all three sensitivity multipliers for G3:A child leg2 and G5:B child legs2/3; their effective thresholds are identical and each scale emits two swings. This is diagnostic only; no floor/threshold change or Root promotion.
