@@ -78,10 +78,10 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 ## تکمیل نگهداری Patchهای Correction per-leg و Regression تفکیک Root — ۳۰ دسامبر ۲۰۲۶
 
 دو Patch پژوهشی اکنون در شاخهٔ main ذخیره شده‌اند:
-- \`research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch\`: ثبت مستقل علت اعتبارسنجی A/B/C در Correction و انتقال آن به Wave خروجی.
-- \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\`: آزمون Engine-level برای جلوگیری از خلط Root منتخب با تلاش Refinement ردشده.
+- `research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch`: ثبت مستقل علت اعتبارسنجی A/B/C در Correction و انتقال آن به Wave خروجی.
+- `research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch`: آزمون Engine-level برای جلوگیری از خلط Root منتخب با تلاش Refinement ردشده.
 
-گزارش و نتایج: \`docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md\` و \`research_artifacts/G3_G5_SELECTED_ROOT_DIAGNOSTICS_RESULTS_20261230.txt\`.
+گزارش و نتایج: `docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md` و `research_artifacts/G3_G5_SELECTED_ROOT_DIAGNOSTICS_RESULTS_20261230.txt`.
 
 این ذخیره‌سازی شکاف نگهداری کامل Kit را نمی‌بندد: Base Source ZIP، زنجیرهٔ کامل Patchها، Runner/Helperها و Kit اجرایی immutable همچنان باید به‌عنوان Artifact قابل‌بازیابی در GitHub Release نگهداری شوند.
 
@@ -112,3 +112,12 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 ## شواهد Focused Trace برای G3 Running Triangle — ۳۰ دسامبر ۲۰۲۶
 
 قطعهٔ G3 از COLD_REPLAY در `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt` ثبت شده است. این Evidence شامل Parent status، Candidateهای مستقیم A/C/E، reasonهای nested و مرز Policy در E است. منبع کامل replay با SHA-256 ثبت‌شده در گزارش شناخته می‌شود؛ قطعهٔ استخراجی جایگزین Full Return نیست.
+
+
+## بازیابی هفت slot نامعتبر Root منتخب از Full Return — ۳۰ دسامبر ۲۰۲۶
+
+اسکریپت و خروجی بازسازی جایگاه‌ها و هندسهٔ هفت موج نامعتبر Root منتخب:
+- `research_artifacts/verify_selected_root_unresolved_identity.py`
+- `research_artifacts/SELECTED_ROOT_UNRESOLVED_IDENTITY_20261230.txt`
+
+این بازسازی از indexهای WAVE، تطبیق ۱۳ موج معتبر، Prefix با ۲۷۶ Pivot اصلی Root و چهار فاصلهٔ متوالی بین Pivotهای 272–276 استفاده می‌کند. هندسه و slotها بازیابی می‌شوند؛ Reasonهای اختصاصی selected Root در Full قدیمی ثبت نشده و از attempt/COLD_REPLAY به آن نسبت داده نمی‌شوند.
