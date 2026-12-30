@@ -107,3 +107,27 @@
 اسکریپت تطبیق گسترش یافت تا ترتیب گروه‌ها و پیوستگی barها را نیز کنترل کند. نتیجه PASS است: ۲۰ Segment تلاش Refinement بدون gap یا overlap از bar 27712 تا 52614 مرتب‌اند؛ ترتیب گروه‌ها با G1:A/B/C، G2:W1–W5، G3:A–E، G4:A/B/C، G5:A/B/C و G6:W1 سازگار است. موج درحال‌تشکیل G6:W2 نیز در WAVE از bar 52614 آغاز می‌شود و دقیقاً به انتهای G6:W1 attempt متصل است.
 
 این کنترل، پیوستگی و سازگاری topology تلاش Refinement را نشان می‌دهد و به‌همراه تطبیق ۱۳ موج معتبر، فرض متناظر بودن زنجیره را قوی‌تر می‌کند. با این حال چون Full قدیمی جزئیات ۷ موج unresolved از selected Root را جداگانه ننوشته، این هنوز اثبات قطعی هویت آن هفت Segment در selected Root نیست.
+
+
+## ۹. تأیید Pivot و Calibration برای تمام مرزهای زنجیره
+
+اسکریپت مستقل روی CSV canonical بیست‌وچهارماههٔ HF و ۳٬۹۷۲ رکورد PIVOT_CALIBRATION در Full Return اجرا شد. از ۲۰ Segment ثبت‌شده در rootValidation، تعداد ۲۱ مرز یکتا استخراج شد.
+
+نتیجهٔ کنترل:
+- ۲۱ از ۲۱ مرز دقیقاً به یک Pivot calibration منطبق شدند.
+- هر ۲۱ مورد `completeWindow=1` دارند.
+- هر ۲۱ مورد `lookaheadBars=0` دارند.
+- زمان تأیید هر ۲۱ Pivot بعد از زمان وقوع extreme است.
+- قیمت هر ۲۱ Pivot دقیقاً با High/Low همان کندل CSV برابر است.
+- سمت Pivotها در کل زنجیره به‌صورت HIGH/LOW متناوب است.
+- هر ۲۱ مورد از یک profileId مشترک استفاده می‌کنند.
+
+Hash ورودی‌ها:
+- Full Return log: `6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95`
+- HF M15 24M CSV: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
+
+اسکریپت و خروجی:
+- `research_artifacts/verify_root_attempt_pivot_boundaries_20261230.py`
+- `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`
+
+این نتیجه نشان می‌دهد مرزهای زنجیرهٔ refinement attempt به Pivotهای واقعی، تأییدشده و دارای calibration علّی متصل‌اند؛ شواهدی از مرز مصنوعی، پنجرهٔ ناقص یا lookahead در این ۲۱ نقطه دیده نشد. اما این کنترل به‌تنهایی هویت هفت unresolved این attempt را در Root منتخب قدیمی ثابت نمی‌کند.
