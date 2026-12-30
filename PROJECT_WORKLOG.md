@@ -1,13 +1,27 @@
-## 2026-12-30 — هندسهٔ دقیق Swing و تبیین ساختاری NO_CANDIDATE
+## 2026-12-30 — Trace17: تکمیل ممیزی Enumerator غیرمتوالی G5:A و اصلاح معنای شمارنده‌ها
+
+- ابتدا دفتر کار و اسناد Trace16/Trace17 مرور شد. گزارش Retention از پیش وجود Trace17 را ثبت کرده بود، اما Worklog هنوز آن را به‌عنوان گام تکمیل‌شده ثبت نکرده و بخشی از تفسیر مقدماتی Trace16 را بدون برچسب نگه داشته بود؛ این ناسازگاری در همین به‌روزرسانی اصلاح شد.
+- Trace17 با شمارنده‌های صرفاً گزارش‌گر برای سه Scale اجرا شد؛ هر سه Scale برای چهار درخواست هدف آمار یکسان داشتند. دادهٔ HF M15 24M همان CSV قبلی با SHA-256=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff` و trace log SHA-256=`49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269` است.
+- **اصلاح معنای شمارنده G5:A / Diagonal Wave3:** `wave3Candidates` فقط پس از عبور از شرط `v3 > v1` افزایش می‌یابد. پس در هر Scale، ۲ endpoint در شرط عبور W1 رد شده‌اند و ۳ W3 candidate دیگر به مرحلهٔ W4 رسیده‌اند. در شاخه‌های بعدی، یک W4 به‌علت overlap رد شده و هیچ W4 candidate پذیرفته نشده است؛ در دو شاخهٔ باقیمانده هم W4 واجدشرایط در Swingهای بعدی وجود ندارد. بنابراین W5 و FinishImpulse اجرا نشده‌اند. این نتیجه برای هر سه Scale عیناً برابر است.
+- این نتیجه، shortcut پنج پنجرهٔ متوالی شش‌نقطه‌ای را supersede می‌کند؛ آن محاسبه، شاخه‌بندی و pruning واقعی Enumerator را بازنمایی نمی‌کرد. گزارش و Artifact اصلاح شدند تا ادعای نادرست «از سه W3 proposal، دو رد و یکی قبول» باقی نماند.
+- **اصلاح G6:W1 داخلی Wave3:** در هر Scale یک endpoint در شرط عبور از W1 رد شده و یک W3 candidate عبور کرده است؛ ولی W4 candidate بعدی وجود ندارد. Counterهای W3-shortest و W4-overlap برای این درخواست صفرند؛ بنابراین توضیح قبلی مبتنی بر کوتاه‌ترین بودن W3 و overlap علت مستقیم توقف Enumerator نبود.
+- G5:C و G6:W1 internal Wave5 هرکدام چهار Swing دارند؛ هر Scale یک W1/W2/W3 می‌سازد و به W4/W5 نمی‌رسد. Policy این نقش‌ها motive-only است و ABC جایگزین مجاز نیست.
+- Validation بعد از instrumentation: Build هدف domain PASS؛ Build هدف foundation PASS؛ Foundation executable PASS؛ CTest=6/6 PASS. SHA-256: rebuild=`a0188a3655b9f54ed03574df7cfc91f871630c08af4601a7fb38463f4bb38fff`; Foundation build=`759df4c25e5bf200bb084da9e5437d2d4246b42d15b12458d6c0fea99b561d0c`; Foundation run=`a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a`; CTest=`a53e6c93df55e99f2f3d52bc35bde831338696fd40d0fb02335f52181030251a`.
+- Patch شمارنده‌ها reporting-only است؛ هیچ Search decision، Threshold، Elliott grammar، Policy، Root rank/selection، budget یا ABI را تغییر نمی‌دهد. Full 24M، DLL، MetaEditor، MT5 و Parity تکرار نشدند.
+- گام بعد: مرور per-leg کل G5:A با تفکیک Candidateهای پنج‌نقطه‌ایِ مختلف و تبیین اینکه کدام جزءهای Diagonal واقعاً کاندید می‌سازند؛ سپس جمع‌بندی Root/Count acceptance. Two-Context fingerprint gate تا معتبرشدن هر ۲۰ leg اجرا نشود. اگر برای نتیجهٔ بعدی اجرای طولانی لازم شود، بستهٔ کامل آزمون به کاربر تحویل می‌شود و از او فقط همان آزمون مشخص خواسته می‌شود.
+
+---
+
+## 2026-12-30 — هندسهٔ Swing؛ بررسی مقدماتی Trace16 (تفسیر جست‌وجو بعداً با Trace17 اصلاح شد)
 
 - از Trace16، نقاط واقعی هر فراخوانی (با تفکیک SUB_BUILD_REQUEST/CALL sequence) برای G6 internal W3، G6 internal W5، G5:C و G5:A diagonal component3 بازسازی شدند؛ تکرارهای ناشی از چند Merge/Request جداگانه، Swing تکراری داخل یک فراخوانی تلقی نشدند.
-- G6 internal W3 در سه Scale بردار یکسان شش‌نقطه‌ای دارد؛ طول‌ها W1=176.850، W3=57.010 و W5=85.750 است، پس W3 از هر دو کوتاه‌تر و طبق FinishImpulse رد می‌شود. W4=4678.845 زیر انتهای W1=4722.825 قرار می‌گیرد و overlap دارد؛ Policy Wave3 فقط Impulse و بدون Diagonal را مجاز می‌کند. این علت no-candidate مستقیم و Source-backed است.
-- G5:A Leading Diagonal internal Wave3، بازه 51226–51527، در هر سه Scale ده Swing یکسان دارد. نقش Wave3 کنشی، مسیر اعتبارسنجی را به Impulse اجباری می‌کند و nested diagonal را نمی‌پذیرد. هر پنج پنجرهٔ متوالی شش‌نقطه‌ای W4 overlap دارند؛ پنجره دوم additionally W3 کوتاه‌ترین است. با این حال تمام ترکیب‌های غیرمتوالی در enumerator هنوز exhaustive رد نشده‌اند؛ این مورد باز می‌ماند و هیچ Policy/Threshold تغییر نمی‌کند.
+- در بازسازی هندسی Trace16 یک شش‌نقطه‌ای با W3 کوتاه‌تر و W4 هم‌پوشان دیده شد؛ اما این توصیف را نباید علت مستقیم توقف Enumerator تلقی کرد. Trace17 بعداً نشان داد در مسیر واقعی جست‌وجو، یک W3 proposal از شرط عبور W1 رد می‌شود، یک W3 candidate دیگر عبور می‌کند ولی به‌علت نبود W4 بعدی کامل نمی‌شود؛ شمارنده‌های `finishWave3ShortestRejects` و `wave4OverlapRejects` برای این درخواست صفرند. تفسیر علت جست‌وجو از Trace17 مرجع است.
+- G5:A Leading Diagonal internal Wave3، بازه 51226–51527، در هر سه Scale ده Swing یکسان دارد. نقش Wave3 کنشی، مسیر اعتبارسنجی را به Impulse اجباری می‌کند و nested diagonal را نمی‌پذیرد. محاسبهٔ پنج پنجرهٔ متوالی در Trace16 فقط یک تقریب مقدماتی بود و مسیر انتخاب Enumerator را بازنمایی نمی‌کرد؛ Trace17 واقعی سه W3 candidate را پس از شرط عبور از W1 بررسی می‌کند، یک W4 overlap را رد می‌کند، و هیچ W4 candidateی باقی نمی‌گذارد. تفسیر پنج پنجرهٔ متوالی superseded است و نباید مبنای تصمیم باشد.
 - G5:C (52026–52125) و G6 internal W5 (52544–52614) هر کدام فقط چهار Pivot/سه حرکت دارند، درحالی‌که Policy هر دو جایگاه فقط IMPULSE/ENDING_DIAG را مجاز می‌کند. ABC در C موج اصلاحیِ پایان‌دهندهٔ Correction یا Wave5 مجاز نیست؛ چهار Pivot هم پنج زیرموج کامل نمی‌سازند.
 - شواهد کامل شامل نقاط و جدول پنجره‌های G5:A در `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt` ثبت شد. آخرین Build/Foundation/CTest نیز در `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt` ثبت شد.
 - آخرین Build domain و Foundation موفق؛ Foundation executable PASS؛ CTest=6/6 PASS. SHA لاگ‌ها: rebuild=`7969919648d50655929e818c53b9db169877ef5c86a47b7cadf50121fc914dee`, Foundation=`a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a`, CTest=`7613ae8ba105e9ea02250708cc577500fb13c70daefaac5be52cee25f58c9917`.
 - گزارش تشخیصی G3/G5/G6 و Retention به‌روزرسانی شدند. هیچ Full 24M، DLL، MetaEditor، MT5 یا Parity gate تکرار نشد؛ هیچ Release/ABI/Root selection/Rule/Threshold تغییر نکرد.
-- گام بعد: ممیزی Enumerator غیرمتوالی برای G5:A Diagonal component3 به‌صورت محدود؛ سپس بستن علت‌های باقی‌ماندهٔ G5 و Root acceptance قبل از هر دو-Context gate.
+- Trace17 ممیزی واقعی ترکیب‌های Enumerator برای G5:A component3 را تکمیل کرد؛ گام بعد، مرور per-leg کل G5:A (از جمله اینکه فقط جزء پنجم diagonal کاندیدهای انتهایی می‌سازد) و سپس جمع‌بندی پذیرش Root است. Two-Context gate تا معتبرشدن همهٔ 20 leg اجرا نشود.
 
 ---
 
