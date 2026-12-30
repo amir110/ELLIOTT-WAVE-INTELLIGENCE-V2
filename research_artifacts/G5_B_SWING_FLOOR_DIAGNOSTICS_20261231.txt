@@ -36,3 +36,10 @@ Interpretation
 - This explains why all three scales return the same two-swing vector; it does not prove the floor is incorrect or justify reducing minSwingBars/threshold.
 - No parameter was changed. No candidate was promoted. No acceptance state changed.
 - Any future calibration counterfactual must be separately authorized, isolated from Production, preserve exact endpoints, and report the full candidate/validation deltas. It must not be used to pass Root by lowering the floor.
+
+
+G5:B parent candidate and retained alternates
+- Full B candidate: pivots 51840,51919,52008,52026; kind=2; variant=1; patternBit=8 (Zigzag); ratio2=0.629861; ratio3=0.725918; exact endpoint=52026.
+- Parent B per-leg state: leg1 valid; leg2 (51919–52008) NO_CANDIDATE; leg3 (52008–52026) NO_CANDIDATE.
+- The focused trace emitted no FOCUSED_ALTERNATE_COUNT row for this exact G5:B parent request. No distinct retained alternate B geometry was observed.
+- This does not prove exhaustive absence of all other candidate geometries; it confirms the current retained winner cannot validate its B/C children under the existing effective floor.
