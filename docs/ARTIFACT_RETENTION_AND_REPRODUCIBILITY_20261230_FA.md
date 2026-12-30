@@ -143,3 +143,8 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - `research_artifacts/EWI_SELECTED_ROOT_DETAIL_TEST_FIX_20261230.patch`: اصلاح فرض نادرست تستی که دو Snapshot را الزاماً متفاوت فرض می‌کرد.
 - `research_artifacts/DIAGONAL_PER_LEG_AND_RESOLVER_RESULTS_20261230.txt`: نتایج Foundation، CTest، و معنی دقیق شمارنده‌های Resolver.
 - Evidence مربوط به G5 نیز با وضعیت پنج زیرموج Diagonal به‌روزرسانی شد.
+
+
+## Resolver no-match diagnostics — ۳۰ دسامبر ۲۰۲۶
+
+گزارش استخراج‌شده از Trace14 شامل span، raw Swing count در سه Scale، mode attempts و rejection counters در `research_artifacts/FOCUSED_TRACE14_RESOLVER_DIAGNOSTICS_20261230.txt` ذخیره شد. این نتیجه فقط رفتار COLD_REPLAY را توضیح می‌دهد و مبنای تغییر آستانه/قواعد نیست.
