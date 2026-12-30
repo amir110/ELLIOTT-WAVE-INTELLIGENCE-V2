@@ -26,3 +26,8 @@ The final research source also records independent per-leg results for the six-p
 The corresponding selected interpretation uses mode masks for impulse/corrective diagonal components; detailed resolver stats show all 3 scale attempts for each of the first four component searches had `modeNoMatches=3`, `rawCandidateMatches=0`, `policyRejected=0`, `kindRejected=0`, `endpointRejected=0`. The fifth component found candidates on all 3 scales. This closes the missing per-leg diagnostic that was not populated for full six-point diagonals in the previous evidence excerpt.
 
 Trace14 SHA-256: `a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6ea`.
+
+
+## G5:A Leading Diagonal Wave3 swing sequence (trace16)
+
+The actionary Wave3 component (bars 51226–51527) has ten identical confirmed swings across all three scales. Exact points and five contiguous six-swing windows are documented in `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt`. All five contiguous windows have W4 overlap; window2 also makes W3 shorter than both W1 and W5. The role-specific diagnostic request allows only IMPULSE/IMPULSE pattern for this Leading Diagonal actionary leg; nested diagonal overlap is prohibited. This explains the contiguous-window no-match. It does not yet prove every non-contiguous combination considered by the recognizer is invalid, so that narrow enumerator question remains open.
