@@ -1,0 +1,34 @@
+KIT ZIP:
+EWI_G6_W1_ALT_TRACE_KIT_20261230.zip
+SHA-256: f641325e05a8741c2659d0ce67f8d7d6bc70014b902fef93d28ea186038cbd48
+
+Key files:
+patches/FOCUSED_ALTERNATE_CANDIDATE_TRACE_20261230.patch
+SHA-256: 9a41e043a30375dd57056490be197a9aae426c4be6ae0c768101689490305552
+
+scripts/Run-G6-W1-Alternate-Trace.sh
+SHA-256: 03796cdfbab22c974a72a504ff204f5b5d8328f9c88d8902bf417d9facb0a54f
+
+scripts/check_g6_w1_alt_candidates.py
+SHA-256: dd3d4abfa170aad895905f431ec724396ba600a23cfce9d2c3d30b4530dd2069
+
+Trace/ew_focused_root_trace.cpp
+SHA-256: 4d2dbbbb57979b89dc4db31e7c8b7b56223bac37de959fbb22f4fe01bd112720
+
+README_FA.md
+SHA-256: 3ee9ea76cf83e917091d25d6e7af5e0c198086ef4cc33f04622b4f1e56c1b7fb
+
+Source/src/ew_analysis_engine.cpp
+SHA-256: 4a2800e37fa0b915c32bf71777b7f32ca766dc0909dafcf3c29d2498bf62e891
+
+Inputs:
+XAUUSD_M15_24M.csv SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+full_24m_probe.log SHA-256: 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+
+Preflight:
+- ZIP integrity PASS.
+- patch --dry-run/apply with fuzz=0 against its exact pre-instrumentation Source baseline PASS.
+- bash -n runner PASS.
+- Python py_compile checker PASS.
+- g++ -std=c++17 -O0 -fsyntax-only on packaged ew_analysis_engine.cpp PASS.
+- No Release object build, focused replay, or CTest was completed in this environment; the optimized engine translation unit rebuild exceeded the execution window and is delegated as this bounded user-run test.
