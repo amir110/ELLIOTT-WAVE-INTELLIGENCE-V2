@@ -1,3 +1,18 @@
+## 2026-12-30 — زیرساخت Trace محدود Root / Count Lineage
+
+- بر اساس Full Return ثبت‌شده، سه بازهٔ هدف بدون تغییر در داده/Context تعریف شد: G3 Running Triangle، bars 43953–47237؛ G5 Correction parent، bars 51101–52125؛ G6 in-progress impulse، bars 52125–52944.
+- در کپی پژوهشی دقیق post-Patch-11، Trace اختیاری و مستقل اضافه شد: session/candidate nesting، درخواست‌های بازگشتی ResolveSub، validation depth/phase، Parent/Child identity، policy status/reason، Resolver raw/final status، cache/provisional-cache path و fingerprint، reason تبدیل وضعیت و delta شمارنده‌ها.
+- Trace buffer مستقل است و PivotMerge trace را فعال نمی‌کند؛ بنابراین مسیر causal child swing cache را به‌عنوان عارضهٔ جانبی خاموش نمی‌کند. سقف 16,384 فقط برای تعداد خطوط ذخیره‌شدهٔ Trace است و هیچ capی بر جست‌وجو/Anchor/Candidate/Validation اعمال نمی‌کند.
+- گزینهٔ اختیاری `--root-lineage-trace-stop-after-targets` پس از مشاهدهٔ تمام بازه‌ها Search را با status صریح `ROOT_LINEAGE_TRACE_EARLY_STOP`، `complete=0` و بدون Root acceptance متوقف می‌کند؛ این خروجی یک Full/Acceptance result نیست.
+- Patch روی Source دقیق post-Patch-11 با dry-run و Apply برابر `fuzz=0` PASS شد؛ هر شش فایل خروجی byte-identical با Source کامپایل‌شده هستند. Patch بازشده SHA-256=`9b6e3cc0eca3d5a6132276e24c39ac2a2f4c8dfd10628ecfccc81e983656a4c1`، gzip SHA-256=`5ce48072a552fd3bb4dc65cbbaf83b98057254547634116152d94ce59384481c`.
+- CMake Release Build هدف‌های Trace PASS؛ CTest=`6/6 PASS`؛ آزمون real-market برابر `REAL_MARKET_ONLY: PASS checks=272`. این‌ها صحت Build و تست Fixture را می‌سنجند، نه تکمیل Trace در 24M.
+- CSV دقیق Full از شواهد Library بازسازی شد و SHA-256 آن با Return برابر است: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
+- **Trace واقعی 24M در این محیط کامل نشد**؛ محدودیت زمانی اجرای فرمان مانع تولید خروجی نهایی شد. Early-Stop فقط روی Fixture تست شده و رسیدن به سه بازه در جست‌وجوی واقعی 24M هنوز اثبات نشده است. هیچ‌یک از Source-level فرضیه‌های G3/G5/G6 را به علت نهایی ارتقا ندهید. از کاربر اجرای Full طولانی دیگری درخواست نشده است.
+- Patch در `research_artifacts/ROOT_LINEAGE_TARGETED_TRACE_20261230.patch.gz.base64` و گزارش در `docs/EWI_ROOT_LINEAGE_TARGETED_TRACE_20261230_FA.md` ثبت شده‌اند. فایل Patch Base64 Git blob SHA=`d10801e28d5c78efa38757078ff516af3dc2a47d`.
+- ABI و Release رسمی `v0.2.139 / 0x00020009` بدون تغییرند؛ Root/Count acceptance همچنان OPEN است. Target/Projection و Trade Geometry بعداً و طبق ترتیب Worklog دنبال می‌شوند.
+
+---
+
 ## 2026-12-30 — تحلیل Full جدید پس از Patch 11 بازپایه‌گذاری‌شده
 
 - Return تازه از مسیر `EWI_24M_FULL_RETURN.zip` در ریشهٔ مخزن دریافت شد؛ Git blob SHA=`f7e25913fdc338df821185a378e79779e8c763b4`. هر ۷ فایل داخلی ZIP از نظر CRC32 معتبر بود. این Blob SHA شناسهٔ Git object است، نه SHA-256 خود ZIP.
