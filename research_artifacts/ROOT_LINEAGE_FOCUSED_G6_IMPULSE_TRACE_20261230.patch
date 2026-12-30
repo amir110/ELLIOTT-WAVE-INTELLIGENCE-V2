@@ -1,0 +1,48 @@
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -2696,7 +2696,10 @@
+     evalEnd_ = ClampEvaluationEnd(count, current_.lastBarClosed);
+     evaluationLastBar_ = count - 1;
+     previewOnly_ = false;
+-    if (evalEnd_ < 0 || parentSwings.size() < 4 || parentSwings.size() > 6 ||
++    const bool validParentShape = parentKind == 1
++        ? (parentSwings.size() >= 2 && parentSwings.size() <= 6)
++        : (parentSwings.size() >= 4 && parentSwings.size() <= 6);
++    if (evalEnd_ < 0 || !validParentShape ||
+         (direction != 1 && direction != -1)) {
+         output.traceLines.push_back("TRACE_INPUT_INVALID|reason=invalid parent segment shape or direction");
+         return output;
+@@ -2734,7 +2737,7 @@
+     SEWCount parent;
+     CEWCountEvaluator::InitCount(parent);
+     parent.kind = parentKind;
+-    parent.state = 1;
++    parent.state = (parentKind == 1 ? 0 : 1);
+     parent.npts = static_cast<int>(parentSwings.size());
+     parent.sub5 = parentSub5;
+     parent.ratio[2] = ratio2;
+@@ -2745,7 +2748,12 @@
+             return ResolveSubRequest(request, validationDepth, fractalDegreeContext, stats).status;
+         };
+ 
+-    if (parentKind == 3) {
++    if (parentKind == 1) {
++        output.parentStatus = validator.ValidateImpulseSubstructure(parent, validationDepth, resolver);
++        output.parentReasonMask = 0;
++        for (int leg = 1; leg < parent.npts; ++leg)
++            output.parentReasonMask |= parent.legValidationReasonMask[static_cast<std::size_t>(leg)];
++    } else if (parentKind == 3) {
+         const bool accepted = validator.FiveLegValid(parent, validationDepth, resolver);
+         output.parentStatus = accepted ? (parent.structureValidated ? 1 : -1) : 0;
+         output.parentReasonMask = parent.validationReasonMask;
+--- a/tools/ew_focused_root_trace.cpp
++++ b/tools/ew_focused_root_trace.cpp
+@@ -85,5 +85,8 @@
+     auto r5=engine.TraceFocusedParent(data,pivots,g5,2,0,-1,b5/a5,c5/a5,0,0);
+     std::cout<<"TRACE_GROUP=G5_CORRECTION\n"; for(const auto& x:r5.traceLines)std::cout<<x<<"\n";
+ 
++    auto g6=ParentSwings({52125,52614},data.time,byBar);
++    auto r6=engine.TraceFocusedParent(data,pivots,g6,1,0,1,0.0,0.0,0,0);
++    std::cout<<"TRACE_GROUP=G6_IN_PROGRESS_IMPULSE_W1\n"; for(const auto& x:r6.traceLines)std::cout<<x<<"\n";
+     return 0;
+ }
