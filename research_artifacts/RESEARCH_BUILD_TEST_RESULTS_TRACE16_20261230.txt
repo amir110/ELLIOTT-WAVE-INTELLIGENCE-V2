@@ -1,0 +1,29 @@
+Research build/test rerun after trace16 diagnostic instrumentation — 2026-12-30
+
+Rebuild:
+- ew_v17014_domain: PASS
+- ew_v17014_foundation_tests: PASS
+
+Foundation executable:
+- PASS: v1.70.14 domain foundation tests
+- Loaded public XAUUSD D1 fixture: 82 bars
+
+CTest:
+- 6/6 PASS
+- ew_legacy_real_market_tests: PASS
+- ew_registry_abi_real_market_tests: PASS
+- ew_alternate_count_model_tests: PASS
+- ew_analysis_abi_tests: PASS
+- ew_sub_resolver_chronology_tests: PASS
+- ew_legacy_causal_calibration_tests: PASS
+
+Logs:
+- rebuild SHA-256: 7969919648d50655929e818c53b9db169877ef5c86a47b7cadf50121fc914dee
+- Foundation SHA-256: a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a
+- CTest SHA-256: 7613ae8ba105e9ea02250708cc577500fb13c70daefaac5be52cee25f58c9917
+
+Scope:
+- Research worktree only.
+- No Full 24M rerun.
+- No Product DLL, MetaEditor, MT5, or closed Parity gates rerun.
+- No Release/ABI/rule/threshold/Root-selection change.
