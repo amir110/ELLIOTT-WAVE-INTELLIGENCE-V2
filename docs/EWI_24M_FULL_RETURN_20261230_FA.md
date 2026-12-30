@@ -37,7 +37,8 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 ### Root / Count Lineage
 
 - `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED`.
-- گزارش Root می‌گوید 20 leg کامل و 13 leg تأییدشده‌اند؛ 7 leg تأییدنشده مانده‌اند.
+- گزارش Root می‌گوید 20 leg کامل و 13 leg تأییدشده‌اند؛ 7 leg تأییدنشده مانده‌اند. همین نسبت برای Root منتخب نیز 13/20 است.
+- کد انتخاب Root-refinement در `src/ew_analysis_engine.cpp` فقط وقتی خروجی تلاش مجدد را انتخاب می‌کند که تعداد legهای Validationشده بیشتر شود، یا تعداد برابر با نسبت بهتر باشد، یا نسبت Validation دقیقاً برابر باشد و امتیاز اصلاح‌شده از `best.score` بالاتر رود. در این Run تعداد و نسبت هر دو 13/20 مانده، `rootRefinementImproved=0` و وضعیت `ATTEMPT_RESULT_NOT_SELECTED` است؛ بنابراین تلاش مجدد نه Validation را بهتر کرده و نه امتیاز تعدیل‌شده‌اش از Count منتخب قبلی بیشتر شده است. این یک ردِ انتخاب بر اساس معیار موجود است، نه شکست اجرای پردازش.
 - Legهای تأییدنشده:
   - G3:A، G3:C و G3:E با `CANDIDATE_UNRESOLVED`.
   - G5:A، G5:B و G5:C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`.
@@ -47,14 +48,16 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 
 ## Target / Projection / Trade Geometry
 
-این Probe با پرچم صریح `--market-structure-only` اجرا شده است. خط INFO نیز می‌گوید TradeAdvisor عمداً سرکوب شده است.
+این Probe با پرچم صریح `--market-structure-only` اجرا شده است، اما این گزینه فقط TradeAdvisor را غیرفعال می‌کند؛ کد `CEWTargetBuilder::Compute` همچنان در مسیر تحلیل فراخوانی می‌شود و Target Builder طبق کامنت سورس دست‌نخورده فعال می‌ماند.
 
-- `targets=0`.
+- `targets=0`؛ Target Builder اجرا شده اما هیچ Target قابل‌تولیدی برنگردانده است.
 - `targetSnapshots=0` و `targetRecords=0`.
 - `tradeAvailableSnapshots=0` و `tradeValidSnapshots=0`.
-- `tradeOutput=SUPPRESSED_ANALYSIS_ONLY`.
+- `tradeOutput=SUPPRESSED_ANALYSIS_ONLY`؛ TradeAdvisor عمداً اجرا نشده است.
 
-بنابراین این اجرای موفق، Target/Projection/Trade Geometry را **اندازه‌گیری یا تأیید نکرده است**. نباید از صفر بودن Targets یا Trade outputs نتیجه گرفت که هدفی پیدا نشده یا Geometry نامعتبر است؛ این بخش طبق تنظیم اجرا نشده است.
+**علت ساختاریِ هم‌راستا با لاگ:** تنها Wave در حال پیشرفتِ گزارش‌شده، `degree=0, group=6, label=2 (W2)` است و از `startBar=52614` آغاز می‌شود. Leg متناظر G6:W1 در جزئیات Root دقیقاً تا bar=52614 ادامه دارد، اما `CANDIDATE_UNRESOLVED` است. Target Builder فقط برای Waveهای in-progress و دارای `HasValidatedProjectionBasis` هدف می‌سازد؛ برای W2، Wave1 همان گروه باید `structureValidated=true` داشته باشد. پس مبنای مجاز Projection برای W2 موجود نیست و خروجی صفر با شرط محافظتی Target Builder سازگار است.
+
+نتیجهٔ پذیرش: مسیر Target/Projection **اجرا شده ولی خروجی آن صفر است**؛ به علت فقدان مبنای ساختاریِ تأییدشده، Target acceptance همچنان OPEN است. Trade Geometry/Advisor در این Run **NOT RUN** است، چون `--market-structure-only` آن را صریحاً غیرفعال کرده.
 
 ## ناهنجاری شمارنده‌های تشخیصی
 
@@ -65,7 +68,9 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 - `SIDEWAYS_TRIANGLE_PROBE w4NonExtreme=-1845009296`
 - `SIDEWAYS_TRIANGLE_PROBE w4Confirmed=-1845010801`
 
-چون این فیلدها ظاهراً تعداد رخداد/درخواست‌اند، منفی‌شدنشان به احتمال زیاد نشان‌دهندهٔ overflow شمارندهٔ signed با ظرفیت محدود (احتمالاً 32-bit) یا اشکال مشابه در instrumentation است. این هنوز از روی سورسِ نوع فیلدها اثبات نشده؛ پس فعلاً این counters برای استنتاج تعداد واقعی درخواست/قبولی قابل اتکا نیستند. هیچ شواهدی در این Return ثابت نمی‌کند که خود تصمیم‌های ساختاری به‌علت overflow تغییر کرده‌اند؛ باید نوع داده و محل افزایش این counters در سورس دقیقاً بررسی شود.
+**RCA نوع داده تأیید شد.** در سورس موجود در Kit، فایل `include/ew_v17014/ew_analysis_engine.hpp` فیلدهای `validationPhaseRequests` و `validationPhaseTerminalAccepts` را به‌صورت `std::array<int,4>` و شمارنده‌های `sidewaysTriangleProbeRequests` و `sidewaysW4*` را به‌صورت `int` تعریف کرده است. `include/ew_v17014/ew_impulse_search.hpp` نیز شمارنده‌های W4 را از نوع `int` نگه می‌دارد. مسیر تجمیع در `src/ew_analysis_engine.cpp` از `++` و `+=` استفاده می‌کند. در همین مسیر، `terminalProbeRequestsByPhase` و `STerminalSignatureBatch::pending` نیز `int` هستند.
+
+این فیلدها فقط برای شمارش/گزارش استفاده شده‌اند: جست‌وجو در کل سورس نشان می‌دهد این شمارنده‌های مشخص در شرط انتخاب Count یا Validation budget خوانده نمی‌شوند؛ کامنت صریح کد در بخش تجمیع نیز می‌گوید این شمارنده‌ها reporting-only هستند و در Validation budget یا candidate selection شرکت نمی‌کنند. بنابراین اعداد منفی، سرریز شمارنده‌های signed در telemetry هستند و شواهد موجود نشان نمی‌دهد این مقادیر انتخاب ساختار را تغییر داده باشند. با این حال signed overflow در C++ رفتار تعریف‌نشده دارد؛ اصلاح باید end-to-end و با نوع 64-bit unsigned در تمام مبدأها/میانجی‌ها/تجمیع‌ها انجام شود، نه فقط در قالب چاپ نهایی.
 
 ## وضعیت پذیرش
 
@@ -77,14 +82,15 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 | Snapshot / search execution | PASS |
 | PROBE_COMPLETE | PASS |
 | Root / Count Lineage acceptance | OPEN — Root result not selected; 7/20 root legs unresolved |
-| Target / Projection / Trade Geometry | NOT RUN — explicitly suppressed |
-| Counter telemetry integrity | OPEN — suspicious negative counters |
+| Target / Projection | Executed; 0 targets because the sole in-progress W2 lacks a validated W1 basis; OPEN |
+| Trade Geometry / TradeAdvisor | NOT RUN — explicitly suppressed by analysis-only mode |
+| Counter telemetry integrity | RCA confirmed — signed `int` counters overflow; reporting-only fields |
 
 ## ادامهٔ کار
 
-1. نوع و محل افزایش شمارنده‌های منفی در سورس بررسی شود؛ تشخیص باید مشخص کند overflow فقط telemetry را خراب کرده یا در کنترل/تصمیم موتور هم مصرف شده است. اصلاح telemetry نباید قواعد کشف، Validation یا انتخاب Count را تغییر دهد.
-2. هفت Root leg حل‌نشده و علت‌های `CANDIDATE_UNRESOLVED` / `SHORT` / `NO_CANDIDATE` به تفکیک بازه و Degree بررسی شوند؛ Root را به‌زور منتخب نکنیم و provisionalها Setup معاملاتی نسازند.
-3. Target/Projection/Trade Geometry هنوز طبق این Run قابل ارزیابی نیست؛ اجرای مناسب آن باید TradeAdvisor را به‌صورت صریح فعال کند و زمینهٔ Ask/spread لازم را داشته باشد. خروجی این Probe مبنای ادعای پذیرش این بخش نیست.
+1. اصلاح telemetry با پهنای 64-bit unsigned به‌صورت end-to-end، بدون تغییر Search/Validation/Count selection و بدون افزودن هیچ cap.
+2. تحلیل هفت Root leg حل‌نشده، به‌ویژه G6:W1 که مانع Projection موج W2 شده، و علت‌های `CANDIDATE_UNRESOLVED` / `SHORT` / `NO_CANDIDATE` به تفکیک Degree.
+3. پس از تأیید مبنای ساختاری Targetها، اجرای جداگانهٔ TradeAdvisor با Quote context معتبر و Ask/Spread واقعی؛ هیچ Ask مصنوعی ساخته نشود.
 
 ## محدودیت این سند
 
