@@ -7,6 +7,7 @@ complete_windows=21
 zero_lookahead=21
 confirmed_after_extreme=21
 pivot_price_matches_candle_extreme=21
+unique_profile_ids=1
 alternating_high_low_sequence=true
 boundary_rows:
   bar=27712 pivotId=138 side=HIGH price=3499.915000 extremeTime=1745302500 confirmedTime=1745328600 profileId=2902831312692864325
