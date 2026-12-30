@@ -1,3 +1,28 @@
+## 2026-12-30 — Diagonal per-leg، معنای Resolver NO_CANDIDATE و اصلاح Foundation assertions
+
+- برای Candidate شش‌نقطه‌ای Diagonal در مسیر `DiagonalValid`، arrays مستقل per-leg قبلاً ثبت نمی‌شدند. Patch تشخیصی جدید نتیجهٔ هر پنج جزء را در Variant منتخب حفظ می‌کند؛ منطق Geometry، انتخاب Variant، پذیرش، Score، Ranking و ABI تغییر نکرد.
+- G5:A Motive-5 / Diagonal (51101–51840): Leg1 تا Leg4 به‌ترتیب در barهای 51140، 51226، 51527 و 51565 هرکدام `NO_CANDIDATE`؛ Leg5 در bar51840 معتبر. در چهار Search اول modeAttempts=3 و modeNoMatches=3، rawCandidateMatches=0، policyRejected=0، kindRejected=0 و endpointRejected=0 است.
+- Resolver Source بررسی شد: اگر `endBar-startBar < minParentBars` باشد، `SHORT` قبل از ساخت Swing و تلاش Mode بازمی‌گردد. مقدار Probe Full برابر 12 است. در غیر این صورت NO_CANDIDATE پس از همهٔ تلاش‌های Scale/Mode بدون Candidate خام و بدون winner صادر می‌شود.
+- نمونه‌های مهم NO_CANDIDATE واقعی (همه با modeNoMatches برابر modeAttempts و rawCandidateMatches=0):
+  - G3:A، child leg2، 18 کندل: 6/6 عدم Match.
+  - G5:A Corrective-3، child leg2، 38 کندل: 6/6 عدم Match.
+  - G5:B، child leg2، 89 کندل: 6/6؛ child leg3، 18 کندل: 3/3.
+  - G5:C، parent interval 99 کندل: 3/3.
+  - G6:W1، child legs 1/2/3/5 با طول 85/29/158/70 کندل: هر کدام 3/3 عدم Match.
+  - G3:A و G3:C child leg1 هرکدام فقط 6 کندل‌اند و با SHORT زودهنگام متوقف می‌شوند؛ این دو مورد NO_CANDIDATE نیستند.
+- برای این موارد NO_CANDIDATE، policyRejected/kindRejected/endpointRejected صفر است؛ پس Candidate کشف نشده تا بعداً توسط این لایه‌ها رد شود. این نتیجه به‌تنهایی مجوز تغییر Threshold یا قواعد نیست.
+- Foundation rerun ابتدا سه assertion قدیمی را آشکار کرد که به‌اشتباه فرض می‌کردند selected Root detail و refinement-attempt detail همیشه باید متفاوت باشند و reasonهای ثابتی انتظار داشتند. Fixture deterministic 240-bar در واقع همان chain شش‌موجی را در هر دو snapshot تولید می‌کند. Assertionها اصلاح شدند تا وجود و محتوای واقعی هر دو فیلد، basis legacy و Histogramهای populated را بررسی کنند؛ Engine behavior تغییر نکرد.
+- پس از اصلاح تست: هدف `ew_v17014_domain` و `ew_v17014_foundation_tests` Build موفق؛ Foundation executable PASS؛ CTest **6/6 PASS**.
+- Focused trace14 SHA-256=`a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6ea`. Full 24M، DLL، MetaEditor، MT5 و Parity تکرار نشدند.
+- Patchها و Results:
+  - `research_artifacts/EWI_DIAGONAL_PER_LEG_DIAGNOSTICS_20261230.patch`
+  - `research_artifacts/EWI_SELECTED_ROOT_DETAIL_TEST_FIX_20261230.patch`
+  - `research_artifacts/DIAGONAL_PER_LEG_AND_RESOLVER_RESULTS_20261230.txt`
+  - Evidence مربوط به G5 به‌روزرسانی شد.
+- Root/Count acceptance همچنان OPEN است؛ هیچ Root/Target/Trade acceptance جدیدی از این ردیابی به‌تنهایی صادر نمی‌شود. گام بعد باید یک ارزیابی علت‌شناختی کنترل‌شده از Pattern-recognition no-matchها باشد، بدون تغییر قاعده تا قبل از مشخص شدن اختلاف مستقل.
+
+---
+
 ## 2026-12-30 — جمع‌بندی Parent / Anchor زنجیرهٔ Root منتخب
 
 - Anchor آغاز زنجیره از WAVE0 و Source chain-start بازسازی شد: bar27712، Pivot HIGH، price=3499.915، extremeTime=2025-04-22T06:15:00Z و confirmationTime=2025-04-22T13:30:00Z.
