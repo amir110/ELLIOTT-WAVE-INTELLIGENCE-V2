@@ -157,3 +157,32 @@ Evidence excerpt:
 - `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt`
 - source log SHA-256: `9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1`
 - HF CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
+
+
+## ۱۱. تفکیک دقیق علت‌های A/C/E در Running Triangle گروه G3
+
+Focused COLD_REPLAY برای Parent مثلث G3 این خروجی را داد: A، C و E هر سه `CANDIDATE_UNRESOLVED`؛ B و D معتبرند. با این حال، دلیل سه مورد یکسان نیست:
+
+**G3:A — bars 43953–44189**
+- Candidate اصلاحی چهارنقطه‌ای وجود دارد؛ raw resolver status=1 است ولی final validation unresolved می‌ماند.
+- جزء داخلی اول `SHORT` است؛ جزء دوم `NO_CANDIDATE`؛ جزء سوم معتبر.
+- بنابراین این مورد نبود Candidate والد نیست؛ Candidate هست، ولی زیرساختار آن تأیید نمی‌شود.
+
+**G3:C — bars 45993–46205**
+- Candidate اصلاحی چهارنقطه‌ای وجود دارد؛ raw status=1.
+- فقط جزء داخلی اول `SHORT` است و دو جزء دیگر معتبرند.
+- علت این مورد را نباید به `NO_CANDIDATE` تعمیم داد.
+
+**G3:E — bars 46871–47237**
+- Candidate وجود دارد و هر سه جزء داخلی معتبرند.
+- با این حال Variant=2 (شاخهٔ A3-only) و `ratio2=0.726885` است؛ `patternBit=0` و `POLICY_REVIEW` صادر می‌شود.
+- بنابراین مشکل E اعتبار زیرساختار نیست؛ مرز Classification/Policy است. شرط Flat حفظ می‌شود و نباید به 72.69٪ کاهش داده شود.
+
+در هر سه مورد، raw resolver status=1 ولی final status=-5 ثبت شد؛ تفاوت فقط در مرحلهٔ نهایی علت unresolved است: ساختار داخلی ناقص برای A/C و عدم پذیرش Policy برای E.
+
+این نتیجه از COLD_REPLAY است و توالی Cache یا جمع Reason mask را معادل Full اصلی نمی‌کند. با این حال، نوع علت‌ها در مسیر مستقیم Resolver تفکیک شده‌اند و با Regressionهای مورد توافق هم‌راستا هستند.
+
+Evidence:
+- `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+- source log SHA-256: `9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1`
+- HF CSV SHA-256: `2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`
