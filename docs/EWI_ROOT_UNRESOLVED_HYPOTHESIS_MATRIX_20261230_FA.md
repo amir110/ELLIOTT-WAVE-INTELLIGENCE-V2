@@ -68,3 +68,10 @@ Focused replay با Source snapshot، داده و Full Pivot Ledger pinned تک�
 Winner با endpoint دقیق 47237 و pivots `46871,46980,47095,47237`، variant2، ratio2=0.726885 و ratio3=0.8851 است. A3 child معتبر و A5 motive child نامعتبر/بدون Candidate است؛ B و C نیز معتبرند. با variant2، طبقه‌بندی Flat فقط وقتی انجام می‌شود که ratio2 حداقل 0.90 باشد؛ Zigzag به variant1/A5 motive نیاز دارد. بنابراین PatternBit صفر و POLICY_REVIEW نتیجهٔ مستقیم classifier است؛ خود Triangle-E policy برابر ALLOW بوده است. پنج alternate record فقط دو توالی Pivot یکتا نشان می‌دهند؛ هیچ Triangle-kind retained alternate وجود ندارد.
 
 نتیجه: فرضیهٔ classification برای Candidate مشاهده‌شده بسته شد. بدون کاهش Flat threshold یا تغییر policy، G3:E unresolved باقی می‌ماند مگر Candidate متفاوتی با endpoint دقیق و Pattern مجاز پیدا شود. Evidence: `research_artifacts/G3_E_CLASSIFICATION_RCA_20261231.txt`.
+
+
+### نکتهٔ تکمیلی دربارهٔ سه Scale در G3:A و G5:B — ۳۱ دسامبر ۲۰۲۶
+
+بازبینی فرمول Resolver و OHLC همان CSV نشان داد که برای G3:A child leg2 و دو child نامعتبر G5:B، سه scale index به سه threshold مؤثر متفاوت تبدیل نمی‌شوند. در هر سه interval، مقدار `minSwingBars × averageLogRange` برابر floor ثابت `0.004232427743` است و هر سه مقدار `subSens × multiplier × range` از آن کمترند. بنابراین threshold واقعی در هر سه Scale یکسان و rawSwingCount در هر سه فقط 2 است.
+
+این نتیجه، علت یکسان‌بودن سه Swing vector را توضیح می‌دهد، اما به‌تنهایی اثبات نمی‌کند floor نادرست است و مجوز کاهش آن نیست. هیچ پارامتر یا Rule تغییر نکرده است. اگر counterfactual کالیبراسیون لازم شد، باید به‌صورت پژوهشی مستقل، با endpoint ثابت و گزارش کامل تغییر Candidate/per-leg اجرا شود؛ نه برای تبدیل اجباری Root به PASS. محاسبات در `research_artifacts/G5_B_SWING_FLOOR_DIAGNOSTICS_20261231.txt` ثبت شده‌اند.
