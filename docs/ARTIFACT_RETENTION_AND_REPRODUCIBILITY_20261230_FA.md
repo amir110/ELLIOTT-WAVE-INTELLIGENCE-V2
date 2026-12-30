@@ -93,3 +93,12 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - research_artifacts/SELECTED_ROOT_VALIDATED_WAVE_RECONCILIATION_20261230.txt
 
 اسکریپت فقط بخش معتبر ۱۳تایی را تطبیق می‌دهد؛ هویت هفت unresolved در Root منتخب را اثبات نمی‌کند. SHA لاگ ورودی Full Return در گزارش تطبیق ثبت شده است.
+
+ 
+## کنترل Pivotهای مرزی Root attempt — ۳۰ دسامبر ۲۰۲۶
+
+ابزار و خروجی کنترل تطبیق مرزهای ۲۰ Segment با Pivot Ledger و CSV واقعی HF ثبت شدند:
+- `research_artifacts/verify_root_attempt_pivot_boundaries_20261230.py`
+- `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`
+
+نتیجه: ۲۱/۲۱ مرز، Pivot calibration یکتا با پنجرهٔ کامل، lookahead صفر، تأیید پس از extreme و قیمت برابر High/Low همان کندل هستند. این کنترل فقط اعتبار مرزهای زنجیرهٔ refinement attempt را تأیید می‌کند و هویت هفت unresolved در selected Root قدیمی را اثبات نمی‌کند.
