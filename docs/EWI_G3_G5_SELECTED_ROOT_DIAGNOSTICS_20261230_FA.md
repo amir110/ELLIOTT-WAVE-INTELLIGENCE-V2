@@ -292,3 +292,12 @@ Assertionها اصلاح شدند تا وجود مستقل هر دو فیلد، 
 Patchها:
 - `research_artifacts/EWI_DIAGONAL_PER_LEG_DIAGNOSTICS_20261230.patch`
 - `research_artifacts/EWI_SELECTED_ROOT_DETAIL_TEST_FIX_20261230.patch`
+
+
+### Swing-density cross-check برای NO_CANDIDATE
+
+Trace14 علاوه بر وضعیت Resolver، تعداد Swingهای ساخته‌شده در هر سه Scale را ثبت می‌کند. در بسیاری از بازه‌های بلندتر از حداقل ۱۲ کندل، فقط دو Swing (ابتدا و انتها) در هر سه Scale وجود دارد؛ مانند G3:A leg2، G5:A diagonal legهای 1/2/4، G5:B legهای 2/3 و چند زیرموج G6:W1. این توضیح می‌دهد چرا Recognition عملاً توالی داخلی قابل‌بررسی در اختیار ندارد، با وجود اینکه طول زمانی Parent از حداقل بیشتر است.
+
+دو مورد نشان می‌دهند «فقط دو Swing» توضیح همهٔ موارد نیست: G5:A diagonal leg3 با ۱۰ Swing در هر Scale و G6:W1 Wave3 با ۶ Swing نیز در Mode/Pattern محدود خود Candidate خام تولید نکرده‌اند. این‌ها به بررسی مستقل هندسه/قواعد Recognition نیاز دارند؛ فعلاً هیچ Threshold یا Rule تغییر نمی‌کند.
+
+جدول کامل role، بازه، span، rawSwingCount سه Scale، modeAttempts و علت‌های rejection در `research_artifacts/FOCUSED_TRACE14_RESOLVER_DIAGNOSTICS_20261230.txt` آمده است.
