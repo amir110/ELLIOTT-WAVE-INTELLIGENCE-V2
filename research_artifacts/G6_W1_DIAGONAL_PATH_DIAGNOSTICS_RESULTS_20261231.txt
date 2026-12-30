@@ -1,0 +1,18 @@
+G6:W1 diagonal path diagnostic — 2026-12-31
+Debug domain build: PASS
+Focused replay: PASS
+Diagonal Offer rows for bars 52125-52614: 5
+All five: indicesValid=1; fixedEndOk=1; completeOk=1; legsConsistent=0; firstFailingLeg=5; offerReturned=0
+Unique candidate pivots:
+- 52125,52288,52294,52397,52421,52614 (scale 0,1,2)
+- 52125,52288,52294,52397,52524,52614 (scale 1,2)
+Wave4 overlap candidates by scale: 1,2,2
+FinishDiagonalAttempts by scale: 1,2,2
+FinishDiagonalAccepted by scale: 1,2,2 (accepted by FinishImpulse enumeration; not accepted by CountOffer)
+Canonical CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+W5 candidate 1 start low=4675.648; low limit=4670.8481; actual minimum low=4647.825 at bar 52544 (2026-05-11 05:45 UTC); violation=23.023
+W5 candidate 2 start low=4670.125; low limit=4665.1102; actual minimum low=4647.825 at bar 52544 (2026-05-11 05:45 UTC); violation=17.285
+Interpretation: all five Diagonal candidates are rejected by the common LegsConsistent precheck on W5. No Elliott rule or production behavior changed.
+Patch: research_artifacts/G6_W1_DIAGONAL_PATH_DIAGNOSTICS_20261231.patch
+Patch SHA-256: 6a96966fedb23e5882f588961b9915887445ccf7f9617e4960eb373628bcb5b6
+Focused diagnostic log SHA-256: 848028c136ffab0706de2c212f102ff4568a11b1a638f42651ccdaca19ae9f3f
