@@ -1,0 +1,54 @@
+G3:E classification RCA — 2026-12-31
+
+Scope
+- Focused COLD_REPLAY only for G3 Running Triangle E, bars 46871–47237.
+- Canonical HF M15 CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+- Full Return input SHA-256: 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+- Focused replay log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
+
+Build / execution
+- CMake Debug configure: PASS
+- ew_v17014_domain build: PASS
+- Focused runner compile: PASS
+- Focused replay: PASS; no Full 24M, no CTest, no Parity, no MT5.
+
+Resolver request
+- role=FIVE_LEG_10; startBar=46871; endBar=47237; directionDown.
+- modeMask=6 (ABC + Triangle); patternMask=56 (Zigzag + Flat + Triangle).
+- All three LEGACY scales built 34 raw swings each.
+- Aggregate resolver stats: modeAttempts=6; modeNoMatches=3; rawCandidateMatches=3; policyRejected=0; kindRejected=0; endpointRejected=0; winningScale=0; winnerKind=2; winnerNpts=4.
+- The 3 raw matches are ABC candidates; the 3 no-matches are Triangle-mode attempts. No raw nested-Triangle candidate was found in the three scales.
+
+Winning full-endpoint ABC candidate
+- pivotBars=46871,46980,47095,47237
+- kind=2; variant=2; structureValidated=0; validationReasonMask=64 (POLICY_REVIEW); PolicyPatternBit=0.
+- ratio2=0.726885; ratio3=0.8851.
+- Child legs A/B/C each validated independently.
+- Variant2 is selected because corrective-3 A substructure validates while motive-5 A does not.
+
+Source-level explanation
+1. CEWPatternValidator::ValidateCorrectionSubstructure sets variant=2 when rA3==1 and rA5!=1.
+2. CEWCountEvaluator::ClassifyCorrection classifies variant1 as Zigzag only when its Zigzag constraints hold. For variant2/0, Flat classification first requires ratio2 >= 0.90. Here ratio2=0.726885, so the result is generic EW_PAT_CORRECTION, not Zigzag or Flat.
+3. CEWCountEvaluator::PolicyPatternBit maps Zigzag/Flat to policy bits; generic EW_PAT_CORRECTION maps to 0.
+4. CEWSubResolver marks a candidate with candidatePattern==0 as unresolved and adds EW_VALIDATION_REASON_POLICY_REVIEW. This is the actual origin of POLICY_REVIEW. The Triangle-E child policy itself is ALLOW, not REVIEW.
+5. EWPolicyBuild allows Triangle E to search corrective subdivisions and, when enableTriangles=true, adds Triangle mode/pattern. The trace confirms modeMask=6, so Triangle mode was enabled. Nevertheless, the Triangle mode produced no raw candidate on all three scales. The retained/winning candidates are all kind=2 (ABC), not kind=3 (Triangle).
+
+Retained alternate evidence
+- Five FOCUSED_ALTERNATE_COUNT rows were retained across scales 1 and 2; they represent two distinct pivot sequences, not five independent geometries.
+- Sequence A: 46871,46980,47095,47237; variant2; kind2; patternBit0; all three children valid; POLICY_REVIEW.
+- Sequence B: 46871,46877,46911,47237; variant0; kind2; patternBit0; child1 SHORT, child2 NO_CANDIDATE, child3 valid.
+- A further validation candidate 46871,47203,47230,47237 is provisional with SHORT/NO_CANDIDATE child reasons; it is not a valid alternative.
+- No retained kind3 Triangle candidate was present.
+
+Conclusion
+- The current G3:E unresolved state is explained by classification, not by an E-position policy denial: the full-endpoint ABC candidate has all children validated but cannot be classified as Zigzag (variant2) or Flat (ratio2 below 0.90). Nested Triangle was enabled and attempted but returned no raw candidate in all three scales.
+- Do not lower the Flat 0.90 threshold, re-label generic correction as Flat/Zigzag, or alter Triangle policy. Keep G3:E unresolved unless a distinct, exact-endpoint, allowed-pattern candidate is found under existing rules.
+- This closes the current classification hypothesis for the observed candidate; it is not an exhaustive proof that no other candidate exists anywhere in the full search space.
+
+Source file SHA-256 (kit Source snapshot)
+- src/ew_count_evaluator.cpp: 1eb816c01278ab1aa7ed2c5f47565c14cf9edcb8d2d91ffaf6e774c9c239b6be
+- src/ew_pattern_validation.cpp: 5e76169d839b13db2c6d32490f5eadefa7ec7ed748af53c03d503eb33d110c86
+- src/ew_pattern_eligibility.cpp: 7eb161e3b932b1c61a1e5222ac0e21c0d6f4e3ac1ddb3615be89ad1f12105dce
+- src/ew_pattern_search.cpp: ed130bd9081ca5af69c957452700033a4b1bb05e0a17d4daf6c06b2da57d9b90
+- src/ew_sub_resolver.cpp: f52cb83ee5064852aabdd66b784acaacf0e40a444c4442ffff061a25222478eb
+- src/ew_analysis_engine.cpp: 4a2800e37fa0b915c32bf71777b7f32ca766dc0909dafcf3c29d2498bf62e891
