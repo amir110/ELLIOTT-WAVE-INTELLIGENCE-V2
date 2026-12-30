@@ -1,3 +1,14 @@
+## 2026-12-30 — Swing-density cross-check برای NO_CANDIDATE
+
+- از Trace14 تعداد Swing خام ساخته‌شده در هر سه Scale برای subrequestهای unresolved استخراج شد. در اکثر spanهای بالاتر از minParentBars=12، فقط دو Swing ابتدا/انتها وجود دارد؛ از جمله G3:A leg2، G5:A diagonal legهای 1/2/4، G5:B leg2/3 و G6:W1 child leg1/2/5.
+- دو مورد طولانی‌تر با Pivot داخلی بیشتر نیز Candidate خام نساختند: G5:A diagonal leg3 در 301 کندل، 10 Swing در هر Scale؛ G6:W1 child Wave3 در 158 کندل، 6 Swing در هر Scale. پس حداقل طول یا فقط دو Pivot، علت همهٔ NO_CANDIDATEها نیست؛ در این موارد محدودیت Mode/Pattern و Recognition باید جدا بررسی شود.
+- در تمام نمونه‌های جدول، modeNoMatches=modeAttempts، rawCandidateMatches=0 و rejection counters مربوط به Policy/Kind/Endpoint صفرند. بنابراین Candidate خامی وجود نداشته که این مراحل رد کنند.
+- G3:A و G3:C child leg1 هرکدام 6 کندل و زیر floor=12 هستند؛ SHORT زودهنگام با modeAttempts=0.
+- جدول کامل در `research_artifacts/FOCUSED_TRACE14_RESOLVER_DIAGNOSTICS_20261230.txt` ذخیره و به گزارش/Retention ارجاع داده شد.
+- تصمیم: هیچ حساسیت یا قاعدهٔ Elliott تغییر نکند. موارد دارای 6/10 Swing برای بررسی دقیق‌تر Mode/Pattern recognition جدا نگه داشته شوند؛ no-matchهای دو-Swing را صرفاً با پایین‌آوردن threshold به‌عنوان حل‌شده تلقی نکنیم.
+
+---
+
 ## 2026-12-30 — Diagonal per-leg، معنای Resolver NO_CANDIDATE و اصلاح Foundation assertions
 
 - برای Candidate شش‌نقطه‌ای Diagonal در مسیر `DiagonalValid`، arrays مستقل per-leg قبلاً ثبت نمی‌شدند. Patch تشخیصی جدید نتیجهٔ هر پنج جزء را در Variant منتخب حفظ می‌کند؛ منطق Geometry، انتخاب Variant، پذیرش، Score، Ranking و ABI تغییر نکرد.
