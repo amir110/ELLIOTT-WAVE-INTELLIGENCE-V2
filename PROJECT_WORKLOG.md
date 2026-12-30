@@ -1,3 +1,15 @@
+## 2026-12-30 — تطبیق ۱۳ موج معتبر Root با Refinement detail در Full Return
+
+- لاگ اصلی full_24m_probe.log از همان EWI_24M_FULL_RETURN.zip موجود بازخوانی شد؛ SHA-256 لاگ=6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95.
+- ۱۳ موج کامل و معتبر درجهٔ صفر در رکوردهای WAVE با ۱۳ مورد معتبر در rootValidation که مبنایش ROOT_REFINEMENT_ATTEMPT است، پس از نرمال‌سازی نام‌گذاری Impulse، تطبیق دقیق دارند.
+- شمارها نیز برابرند: Root منتخب ۲۰ completed / ۱۳ validated / ۷ unresolved؛ Refinement detail نیز ۲۰ / ۱۳ / ۷؛ WAVEهای کامل و معتبر درجهٔ صفر=۱۳.
+- این نتیجه، تطبیق بخش معتبر ۱۳تایی را ثابت می‌کند و سازگاری دو جمعیت را تقویت می‌کند. اما چون هفت موج نامعتبر Root منتخب در WAVE خروجی نیستند و Return قدیمی فیلد مستقل selected detail نداشت، هویت هفت unresolved منتخب هنوز قطعی نیست. فهرست G3/G5/G6 در attempt نباید بدون قید به Root منتخب منتسب شود.
+- اسکریپت بازتولید و خروجی در main ثبت شدند: research_artifacts/verify_selected_root_validated_wave_reconciliation.py و research_artifacts/SELECTED_ROOT_VALIDATED_WAVE_RECONCILIATION_20261230.txt.
+- گزارش EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS و سند نگهداری مصنوعات نیز با این تطبیق تکمیل شدند. هیچ Full مجدد، تغییر Source/ABI/Release یا آزمون بسته‌شدهٔ DLL/MT5/Parity انجام نشد.
+- گام بعد: استفاده از این تطبیق برای محدودکردن بررسی‌های باقی‌مانده به همان ۷ Segment attempt و کنترل پیوستگی Parent/anchors؛ تا زمانی که منبعی برای تأیید هویت unresolvedهای selected Root پیدا نشده، آن‌ها همچنان با وضعیت «فرضیهٔ منطبق» و نه «قطعی» ثبت شوند.
+
+---
+
 ## 2026-12-30 — Regression تفکیک per-leg و Root منتخب از Refinement
 
 - سه regression مورد تأیید کاربر اجرا شد: G3:E مرز A3-only/Flat با \`ratio2=0.726885\` همچنان Correction عمومی و \`PolicyPatternBit=0\` است؛ G3:A وجود Candidate والد را همراه با \`NO_CANDIDATE\` زیرموج B حفظ می‌کند؛ G3:C علت \`SHORT\` زیرموج A را مستقل از B/C معتبر نگه می‌دارد.
