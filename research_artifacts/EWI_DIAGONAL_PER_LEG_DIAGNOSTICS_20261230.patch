@@ -1,0 +1,63 @@
+--- a/src/ew_pattern_validation.cpp
++++ b/src/ew_pattern_validation.cpp
+@@ -285,9 +285,22 @@
+     if (diagonalMode != 1) kinds[kindCount++] = 2;
+     int firstOkVariant = 0;
+     bool haveOk = false;
++    struct SLegValidationSnapshot {
++        std::array<bool, 6> checked{};
++        std::array<bool, 6> validated{};
++        std::array<int, 6> reasonMask{};
++    } firstOkLegs;
++    const auto reasonForStatus = [](const int status) {
++        if (status == EW_SUB_UNRESOLVED_BUDGET) return EW_VALIDATION_REASON_BUDGET;
++        if (status == EW_SUB_UNRESOLVED_NO_CANDIDATE) return EW_VALIDATION_REASON_NO_CANDIDATE;
++        if (status == EW_SUB_UNRESOLVED_SHORT) return EW_VALIDATION_REASON_SHORT;
++        if (status == EW_SUB_UNRESOLVED_RANGE) return EW_VALIDATION_REASON_RANGE;
++        return EW_VALIDATION_REASON_CANDIDATE_UNRESOLVED;
++    };
+     for (int ki = 0; ki < kindCount; ++ki) {
+         bool ok = true;
+         bool unresolved = false;
++        SLegValidationSnapshot variantLegs;
+         for (int k = 1; k < n; ++k) {
+             const bool motive = (kinds[ki] == 1 && (k & 1) == 1);
+             const int sIdx = c.idx[static_cast<std::size_t>(k - 1)];
+@@ -299,15 +312,26 @@
+             const auto req = MakeRequest(c, sIdx, eIdx, up, parent, static_cast<ENUM_EW_LABEL>(k), k,
+                 "DIAGONAL_COMPONENT_" + std::to_string(k), forcedMode, forcedPattern);
+             const int result = resolver(req);
++            const auto legIndex = static_cast<std::size_t>(k);
++            variantLegs.checked[legIndex] = true;
++            variantLegs.validated[legIndex] = (result == 1);
++            variantLegs.reasonMask[legIndex] = (result == 1) ? 0 : reasonForStatus(result);
+             if (result == 0) { ok = false; break; }
+             if (result < 0) unresolved = true;
+         }
+         if (ok) {
+             const int thisVariant = (kinds[ki] == 2) ? 2 : 1;
+-            if (!haveOk) { firstOkVariant = thisVariant; haveOk = true; }
++            if (!haveOk) {
++                firstOkVariant = thisVariant;
++                firstOkLegs = variantLegs;
++                haveOk = true;
++            }
+             if (!unresolved) {
+                 c.variant = thisVariant;
+                 c.structureValidated = true;
++                c.legValidationChecked = variantLegs.checked;
++                c.legStructureValidated = variantLegs.validated;
++                c.legValidationReasonMask = variantLegs.reasonMask;
+                 return true;
+             }
+         }
+@@ -315,6 +339,9 @@
+     if (haveOk) {
+         c.variant = firstOkVariant;
+         c.structureValidated = false;
++        c.legValidationChecked = firstOkLegs.checked;
++        c.legStructureValidated = firstOkLegs.validated;
++        c.legValidationReasonMask = firstOkLegs.reasonMask;
+         return true;
+     }
+     return false;
