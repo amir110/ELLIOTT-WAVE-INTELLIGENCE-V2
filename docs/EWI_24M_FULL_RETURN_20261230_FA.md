@@ -37,13 +37,11 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 ### Root / Count Lineage
 
 - `rootVerificationStatus=ATTEMPT_RESULT_NOT_SELECTED`.
-- گزارش Root می‌گوید 20 leg کامل و 13 leg تأییدشده‌اند؛ 7 leg تأییدنشده مانده‌اند. همین نسبت برای Root منتخب نیز 13/20 است.
-- کد انتخاب Root-refinement در `src/ew_analysis_engine.cpp` فقط وقتی خروجی تلاش مجدد را انتخاب می‌کند که تعداد legهای Validationشده بیشتر شود، یا تعداد برابر با نسبت بهتر باشد، یا نسبت Validation دقیقاً برابر باشد و امتیاز اصلاح‌شده از `best.score` بالاتر رود. در این Run تعداد و نسبت هر دو 13/20 مانده، `rootRefinementImproved=0` و وضعیت `ATTEMPT_RESULT_NOT_SELECTED` است؛ بنابراین تلاش مجدد نه Validation را بهتر کرده و نه امتیاز تعدیل‌شده‌اش از Count منتخب قبلی بیشتر شده است. این یک ردِ انتخاب بر اساس معیار موجود است، نه شکست اجرای پردازش.
-- Legهای تأییدنشده:
-  - G3:A، G3:C و G3:E با `CANDIDATE_UNRESOLVED`.
-  - G5:A، G5:B و G5:C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`.
-  - G6:W1 با `CANDIDATE_UNRESOLVED`.
-- در نتیجه تلاش Root-refinement نتوانسته جای Root منتخب اولیه را بگیرد؛ Root اولیه همچنان در خروجی باقی است، اما 7 leg آن تأییدنشده‌اند و Count Lineage acceptance باز است. `searchComplete=1` و `incomplete=0` به معنی پذیرفته‌شدن همهٔ legها نیست؛ این دو فیلد فقط وضعیت تکمیل اجرای جست‌وجو را گزارش می‌کنند.
+- Root منتخب 20 leg کامل، 13 leg تأییدشده و 7 leg تأییدنشده دارد.
+- کد انتخاب Root-refinement در `src/ew_analysis_engine.cpp` فقط وقتی خروجی تلاش مجدد را انتخاب می‌کند که تعداد legهای Validationشده بیشتر شود، یا تعداد برابر با نسبت بهتر باشد، یا نسبت Validation دقیقاً برابر باشد و امتیاز اصلاح‌شده از `best.score` بالاتر رود. در این Run هر دو Root شمارش 13/20 داشته‌اند، `rootRefinementImproved=0` و وضعیت `ATTEMPT_RESULT_NOT_SELECTED` است؛ بنابراین تلاش مجدد انتخاب نشده است، نه اینکه اجرای پردازش شکست خورده باشد.
+- **محدودیت مهم شواهد:** `rootLegValidationBasis=ROOT_REFINEMENT_ATTEMPT` است؛ بنابراین `rootLegValidationDetail` و فهرست بعدی، هفت Leg حل‌نشدهٔ *تلاش مجدد* را نشان می‌دهند، نه لزوماً همان هفت Leg در Root منتخب. جزئیات هویت Legهای نامعتبر Root منتخب در Return فعلی چاپ نشده است؛ فقط شمار 7/20 ثبت شده. برای جلوگیری از انتساب اشتباه، هویت‌های G3/G5/G6 از این detail نباید به Root منتخب نسبت داده شوند.
+- هفت مورد در **تلاش مجدد** عبارت‌اند از G3:A/C/E با `CANDIDATE_UNRESOLVED`؛ G5:A/B/C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`؛ و G6:W1 با `CANDIDATE_UNRESOLVED`.
+- در نتیجه Root اولیه حفظ شده، اما Count Lineage acceptance باز است. `searchComplete=1` و `incomplete=0` فقط تکمیل اجرای جست‌وجو را نشان می‌دهند و به معنی پذیرفته‌شدن همهٔ Legها نیست.
 - `ENGINE_SUMMARY` عیناً: `D1: 2 in progress (Impulse) [20 completed]`.
 
 ## Target / Projection / Trade Geometry
@@ -55,7 +53,7 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 - `tradeAvailableSnapshots=0` و `tradeValidSnapshots=0`.
 - `tradeOutput=SUPPRESSED_ANALYSIS_ONLY`؛ TradeAdvisor عمداً اجرا نشده است.
 
-**علت ساختاریِ هم‌راستا با لاگ:** تنها Wave در حال پیشرفتِ گزارش‌شده، `degree=0, group=6, label=2 (W2)` است و از `startBar=52614` آغاز می‌شود. Leg متناظر G6:W1 در جزئیات Root دقیقاً تا bar=52614 ادامه دارد، اما `CANDIDATE_UNRESOLVED` است. Target Builder فقط برای Waveهای in-progress و دارای `HasValidatedProjectionBasis` هدف می‌سازد؛ برای W2، Wave1 همان گروه باید `structureValidated=true` داشته باشد. پس مبنای مجاز Projection برای W2 موجود نیست و خروجی صفر با شرط محافظتی Target Builder سازگار است.
+**علت ساختاریِ قابل اثبات از خروجی منتخب:** تنها Wave در حال پیشرفتِ گزارش‌شده، `degree=0, group=6, label=2 (W2)` است و از `startBar=52614` آغاز می‌شود. Target Builder برای W2 به Wave1 همان گروه نیاز دارد و آن Wave باید در خروجی نهایی موجود، کامل و `structureValidated=true` باشد. در WAVEهای نهاییِ چاپ‌شده، G6:W2 در حال پیشرفت است و هیچ G6:W1 معتبر/قابل‌استفاده‌ای ثبت نشده است؛ بنابراین شرط W1 برای Projection تأمین نیست و Target Builder آن را رد می‌کند. این نتیجه به جزئیات تلاش Root-refinement وابسته نیست.
 
 نتیجهٔ پذیرش: مسیر Target/Projection **اجرا شده ولی خروجی آن صفر است**؛ به علت فقدان مبنای ساختاریِ تأییدشده، Target acceptance همچنان OPEN است. Trade Geometry/Advisor در این Run **NOT RUN** است، چون `--market-structure-only` آن را صریحاً غیرفعال کرده.
 
@@ -89,8 +87,8 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 ## ادامهٔ کار
 
 1. اصلاح telemetry با پهنای 64-bit unsigned به‌صورت end-to-end، بدون تغییر Search/Validation/Count selection و بدون افزودن هیچ cap.
-2. تحلیل هفت Root leg حل‌نشده، به‌ویژه G6:W1 که مانع Projection موج W2 شده، و علت‌های `CANDIDATE_UNRESOLVED` / `SHORT` / `NO_CANDIDATE` به تفکیک Degree.
-3. پس از تأیید مبنای ساختاری Targetها، اجرای جداگانهٔ TradeAdvisor با Quote context معتبر و Ask/Spread واقعی؛ هیچ Ask مصنوعی ساخته نشود.
+2. ثبت جداگانهٔ جزئیات Root منتخب و Root-refinement؛ سپس تحلیل هفت Leg نامعتبر Root منتخب و علت‌هایشان به تفکیک Degree. هویت‌های فعلی G3/G5/G6 متعلق به تلاش مجددند، نه قطعاً Root نگه‌داشته‌شده.
+3. پس از داشتن مبنای ساختاری تأییدشده برای Projection، اجرای جداگانهٔ TradeAdvisor با Quote context معتبر و Ask/Spread واقعی؛ هیچ Ask مصنوعی ساخته نشود.
 
 ## محدودیت این سند
 
