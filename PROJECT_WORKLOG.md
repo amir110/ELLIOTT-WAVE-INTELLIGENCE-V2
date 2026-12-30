@@ -1,3 +1,16 @@
+## 2026-12-30 — هندسهٔ دقیق Swing و تبیین ساختاری NO_CANDIDATE
+
+- از Trace16، نقاط واقعی هر فراخوانی (با تفکیک SUB_BUILD_REQUEST/CALL sequence) برای G6 internal W3، G6 internal W5، G5:C و G5:A diagonal component3 بازسازی شدند؛ تکرارهای ناشی از چند Merge/Request جداگانه، Swing تکراری داخل یک فراخوانی تلقی نشدند.
+- G6 internal W3 در سه Scale بردار یکسان شش‌نقطه‌ای دارد؛ طول‌ها W1=176.850، W3=57.010 و W5=85.750 است، پس W3 از هر دو کوتاه‌تر و طبق FinishImpulse رد می‌شود. W4=4678.845 زیر انتهای W1=4722.825 قرار می‌گیرد و overlap دارد؛ Policy Wave3 فقط Impulse و بدون Diagonal را مجاز می‌کند. این علت no-candidate مستقیم و Source-backed است.
+- G5:A Leading Diagonal internal Wave3، بازه 51226–51527، در هر سه Scale ده Swing یکسان دارد. نقش Wave3 کنشی، مسیر اعتبارسنجی را به Impulse اجباری می‌کند و nested diagonal را نمی‌پذیرد. هر پنج پنجرهٔ متوالی شش‌نقطه‌ای W4 overlap دارند؛ پنجره دوم additionally W3 کوتاه‌ترین است. با این حال تمام ترکیب‌های غیرمتوالی در enumerator هنوز exhaustive رد نشده‌اند؛ این مورد باز می‌ماند و هیچ Policy/Threshold تغییر نمی‌کند.
+- G5:C (52026–52125) و G6 internal W5 (52544–52614) هر کدام فقط چهار Pivot/سه حرکت دارند، درحالی‌که Policy هر دو جایگاه فقط IMPULSE/ENDING_DIAG را مجاز می‌کند. ABC در C موج اصلاحیِ پایان‌دهندهٔ Correction یا Wave5 مجاز نیست؛ چهار Pivot هم پنج زیرموج کامل نمی‌سازند.
+- شواهد کامل شامل نقاط و جدول پنجره‌های G5:A در `research_artifacts/FOCUSED_SWING_SEQUENCE_EVIDENCE_20261230.txt` ثبت شد. آخرین Build/Foundation/CTest نیز در `research_artifacts/RESEARCH_BUILD_TEST_RESULTS_TRACE16_20261230.txt` ثبت شد.
+- آخرین Build domain و Foundation موفق؛ Foundation executable PASS؛ CTest=6/6 PASS. SHA لاگ‌ها: rebuild=`7969919648d50655929e818c53b9db169877ef5c86a47b7cadf50121fc914dee`, Foundation=`a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a`, CTest=`7613ae8ba105e9ea02250708cc577500fb13c70daefaac5be52cee25f58c9917`.
+- گزارش تشخیصی G3/G5/G6 و Retention به‌روزرسانی شدند. هیچ Full 24M، DLL، MetaEditor، MT5 یا Parity gate تکرار نشد؛ هیچ Release/ABI/Root selection/Rule/Threshold تغییر نکرد.
+- گام بعد: ممیزی Enumerator غیرمتوالی برای G5:A Diagonal component3 به‌صورت محدود؛ سپس بستن علت‌های باقی‌ماندهٔ G5 و Root acceptance قبل از هر دو-Context gate.
+
+---
+
 ## 2026-12-30 — Swing-density cross-check برای NO_CANDIDATE
 
 - از Trace14 تعداد Swing خام ساخته‌شده در هر سه Scale برای subrequestهای unresolved استخراج شد. در اکثر spanهای بالاتر از minParentBars=12، فقط دو Swing ابتدا/انتها وجود دارد؛ از جمله G3:A leg2، G5:A diagonal legهای 1/2/4، G5:B leg2/3 و G6:W1 child leg1/2/5.
