@@ -102,3 +102,8 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`
 
 نتیجه: ۲۱/۲۱ مرز، Pivot calibration یکتا با پنجرهٔ کامل، lookahead صفر، تأیید پس از extreme و قیمت برابر High/Low همان کندل هستند. این کنترل فقط اعتبار مرزهای زنجیرهٔ refinement attempt را تأیید می‌کند و هویت هفت unresolved در selected Root قدیمی را اثبات نمی‌کند.
+
+
+## شواهد استخراج‌شدهٔ Focused Trace برای G5 — ۳۰ دسامبر ۲۰۲۶
+
+قطعهٔ قابل‌بازبینی از G5 COLD_REPLAY در `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt` ثبت شده است. این Evidence excerpt شامل Parent status، Candidateهای A و B، درخواست بی‌نتیجهٔ C و نمونه‌های nested SHORT است؛ لاگ کامل replay با SHA-256 مشخص‌شده در گزارش حفظ و تفکیک شده است. این قطعه، جای Full Return/Cache history اصلی را نمی‌گیرد.
