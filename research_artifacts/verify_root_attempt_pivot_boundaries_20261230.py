@@ -129,6 +129,8 @@ def main() -> int:
         return fail(f"missing calibration pivots for boundary bars {missing}")
     if len({int(item["pivot_id"]) for item in verified}) != len(verified):
         return fail("pivot IDs are not unique across boundaries")
+    if len({str(item["profile_id"]) for item in verified}) != 1:
+        return fail("boundary pivots do not share one calibration profile")
     if any(not item["complete_window"] for item in verified):
         return fail("one or more boundary pivots have incomplete calibration windows")
     if any(item["lookahead_bars"] != 0 for item in verified):
@@ -149,6 +151,7 @@ def main() -> int:
     print(f"zero_lookahead={sum(item['lookahead_bars'] == 0 for item in verified)}")
     print(f"confirmed_after_extreme={sum(bool(item['confirmed_after_extreme']) for item in verified)}")
     print(f"pivot_price_matches_candle_extreme={sum(bool(item['price_matches_candle']) for item in verified)}")
+    print("unique_profile_ids=%d" % len(set(str(item.get("profile_id")) for item in verified)))
     print("alternating_high_low_sequence=true")
     print("boundary_rows:")
     for item in verified:
