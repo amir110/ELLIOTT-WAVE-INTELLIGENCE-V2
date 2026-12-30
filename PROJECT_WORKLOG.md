@@ -1,3 +1,13 @@
+## 2026-12-30 — کنترل پیوستگی Segmentهای Refinement attempt و G6:W2
+
+- اسکریپت تطبیق موجود گسترش یافت تا ترتیب گروه‌ها و پیوستگی barها را بررسی کند. تمام ۲۰ Segment در detail تلاش Refinement بدون gap/overlap از bar 27712 تا 52614 مرتب‌اند و ترتیب گروه‌ها با G1:A/B/C، G2:W1–W5، G3:A–E، G4:A/B/C، G5:A/B/C و G6:W1 تطبیق دارد.
+- WAVE درحال‌تشکیل G6:W2 از bar 52614 شروع می‌شود؛ این start دقیقاً با end موج G6:W1 در attempt برابر است.
+- این نتیجه، زنجیرهٔ attempt را از نظر پیوستگی و topology تأیید می‌کند و همراه با تطبیق دقیق ۱۳ موج معتبر، فرض متناظر بودن ساختارها را قوی‌تر می‌سازد. اما به‌دلیل نبود detail مستقل از هفت unresolved در selected Root در Return قدیمی، هویت همان هفت Segment در selected Root هنوز قطعی نیست.
+- اسکریپت و گزارش تطبیق در main به‌روز شدند. هیچ موتور Full یا دادهٔ HF دوباره اجرا نشد؛ هیچ تغییر محصول/ABI/قواعد انجام نشد.
+- مرحلهٔ بعد: از این زنجیرهٔ پیوسته به‌عنوان فرضیهٔ کاری برای بررسی Parent/Anchor و علت‌های per-leg استفاده شود؛ نتیجهٔ نهایی همچنان باید با حفظ تمایز selected Root و refinement attempt گزارش شود.
+
+---
+
 ## 2026-12-30 — تطبیق ۱۳ موج معتبر Root با Refinement detail در Full Return
 
 - لاگ اصلی full_24m_probe.log از همان EWI_24M_FULL_RETURN.zip موجود بازخوانی شد؛ SHA-256 لاگ=6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95.
