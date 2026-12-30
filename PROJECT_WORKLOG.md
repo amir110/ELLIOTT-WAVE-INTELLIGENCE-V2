@@ -1,3 +1,17 @@
+## 2026-12-30 — بازیابی Kit قبلی، بازتولید Patch 11 و تصحیح تحلیل Root منتخب
+
+- از Library بازیابی شد: همان Kit قبلی `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230.zip` و گزارش `EWI_24M_FULL_RETURN.zip`. Base سورس v0.2.139، آرشیو Patchهای 01–05 و Patchهای 06–10 از همین مصنوعات بازیابی شدند؛ درخواست قبلی پنج فایل از کاربر غیرضروری بود.
+- تمام Patchهای 01–10 با Hash اصلی و ترتیب Runner بازسازی و اعمال شدند. Patchهای 08–10 با Context Repair اصلی و بدون tolerated context mismatch اعمال شدند.
+- Patch 11 اصلی با Git blob SHA=`d027088e06bf47bb4774243fda83412c5b40078b` روی همان درخت دقیق post-10 با `fuzz=0` dry-run شد و دقیقاً همان Hunk failureهای گزارش کاربر بازتولید شد. علت: چند declaration در Source تک‌خطی بود ولی Patch 11 Context چندخطی انتظار داشت؛ Hunk درج Root detail نیز با Context واقعی هم‌خوان نبود.
+- Patch 11 بر همان Source واقعی بازپایه‌گذاری شد: `research_artifacts/DIAGNOSTICS_ROOT_LINEAGE_WIDE_COUNTERS_REBASED_20261230.patch`; Git blob SHA=`ffbbe468a662df85c48ceb1fe79c8c20f016d8a1`; SHA-256=`f165f06dd69bfd65c61452f50d228c89db5cbf0b68f6d14e2e176d0ba8813ba3`. Strict dry-run/apply با fuzz=0 PASS؛ پنج فایل خروجی بایت‌به‌بایت با درخت مرجع تطبیق دارند.
+- Release Build PASS؛ هدف `ew_target_coverage_probe` PASS؛ Foundation tests PASS؛ CTest=6/6 PASS. Hash utility PASS؛ Context Repair=9/9 PASS؛ Data hash pin PASS؛ Runner config=8/8 PASS؛ Patch 11 pin/placement/zero-fuzz PASS.
+- اصلاح مهم تحلیل Full Return: فیلد `SNAPSHOT.rootValidation` خودِ جزئیات Root منتخب را نگه می‌دارد. `ENGINE_SUMMARY.rootLegValidationDetail` مربوط به refinement attempt است، نه Root منتخب. Root منتخب 20 leg کامل و 13 معتبر دارد؛ هفت unresolved آن: G3:A/C/E با `CANDIDATE_UNRESOLVED`؛ G5:A/B/C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`؛ و G6:W1 با `CANDIDATE_UNRESOLVED`. بنابراین گزارهٔ قبلی مبنی بر ثبت‌نشدن هویت 7 leg منتخب صحیح نبود و با این مدخل اصلاح می‌شود.
+- Full 24M یا Profile 120s در این اصلاح تکرار نشد. برای تعیین هویت 7 leg Root منتخب اجرای دوباره لازم نیست. Cache دادهٔ WSL دست‌نخورده می‌ماند.
+- Kit اصلاح‌شده: `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230_FIXED.zip`; SHA-256=`2fe98a836248969ff0d531e79369407275b08d4f4bdc9304f4aab61e6ddae5ad`; ZIP integrity و manifest داخلی 21/21 PASS. Patchهای 06–10 اکنون در خود Kit bundle شده‌اند و Runner برای دریافتشان به شبکه نیاز ندارد.
+- گام بعد: ادامهٔ Root/Count Lineage analysis از همین Full Return و ردیابی هفت unresolved leg؛ هیچ Full/120s تکراری از کاربر درخواست نشود مگر پس از تحلیل مشخص شود دادهٔ جدید واقعاً لازم است.
+
+---
+
 ## 2026-12-30 — ممیزی نگهداری مصنوعات بازسازی Kit؛ نقص در زنجیرهٔ قابل‌بازیابی
 
 - ممیزی درخت main و Releaseهای GitHub انجام شد. دفتر کار، گزارش‌های Full/Profile، Patch 11 و چند Patch پژوهشی قبلی موجودند.
