@@ -1,0 +1,52 @@
+--- a/src/ew_analysis_engine.cpp
++++ b/src/ew_analysis_engine.cpp
+@@ -2739,6 +2739,51 @@
+         }
+         stats.focusedSubRequestTrace.push_back(countLine.str());
+     }
++    if (stats.focusedTraceEnabled && resolved.status == 1) {
++        for (std::size_t alternateIndex = 0;
++             alternateIndex < resolved.alternateCandidates.size(); ++alternateIndex) {
++            const auto& alternate = resolved.alternateCandidates[alternateIndex];
++            CEWCountEvaluator alternateEvaluator(config_, alternate.swings,
++                current_.high, current_.low, request.up ? 1 : -1, &rangeExtremaIndex_);
++            const int alternatePatternBit = alternateEvaluator.PolicyPatternBit(alternate.count);
++            std::ostringstream alternateLine;
++            alternateLine << "FOCUSED_ALTERNATE_COUNT"
++                << "|role=" << (request.role.empty() ? "none" : request.role)
++                << "|startBar=" << request.startBar << "|endBar=" << request.endBar
++                << "|alternateIndex=" << alternateIndex
++                << "|scaleIndex=" << alternate.scaleIndex << "|modeIndex=" << alternate.modeIndex
++                << "|kind=" << alternate.count.kind << "|diag=" << (alternate.count.diag ? 1 : 0)
++                << "|state=" << alternate.count.state << "|npts=" << alternate.count.npts
++                << "|structureValidated=" << (alternate.count.structureValidated ? 1 : 0)
++                << "|variant=" << alternate.count.variant
++                << "|validationReasonMask=" << alternate.count.validationReasonMask
++                << "|patternBit=" << alternatePatternBit
++                << "|metric=" << std::setprecision(12) << alternate.metric
++                << "|pivotBars=";
++            for (int point = 0; point < alternate.count.npts && point < 6; ++point) {
++                if (point) alternateLine << ',';
++                const int swingIndex = alternate.count.idx[static_cast<std::size_t>(point)];
++                if (swingIndex >= 0 && static_cast<std::size_t>(swingIndex) < alternate.swings.size())
++                    alternateLine << alternate.swings[static_cast<std::size_t>(swingIndex)].bar;
++                else alternateLine << -1;
++            }
++            for (int leg = 1; leg < alternate.count.npts && leg < 6; ++leg) {
++                const auto i = static_cast<std::size_t>(leg);
++                alternateLine << "|leg" << leg << "Checked="
++                    << (alternate.count.legValidationChecked[i] ? 1 : 0)
++                    << "|leg" << leg << "Validated="
++                    << (alternate.count.legStructureValidated[i] ? 1 : 0)
++                    << "|leg" << leg << "Reason=" << alternate.count.legValidationReasonMask[i]
++                    << "(" << EWValidationReasonMaskText(alternate.count.legValidationReasonMask[i]) << ")";
++                const int swingIndex = alternate.count.idx[i];
++                if (swingIndex >= 0 && static_cast<std::size_t>(swingIndex) < alternate.swings.size())
++                    alternateLine << "|leg" << leg << "Bar="
++                        << alternate.swings[static_cast<std::size_t>(swingIndex)].bar;
++            }
++            stats.focusedSubRequestTrace.push_back(alternateLine.str());
++        }
++    }
+ 
+     // Match v1.70.14 SubResolves() cache semantics exactly.
