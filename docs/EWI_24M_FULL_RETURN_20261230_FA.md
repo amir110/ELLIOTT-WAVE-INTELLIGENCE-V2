@@ -43,7 +43,7 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
   - G3:A، G3:C و G3:E با `CANDIDATE_UNRESOLVED`.
   - G5:A، G5:B و G5:C با `SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED`.
   - G6:W1 با `CANDIDATE_UNRESOLVED`.
-- در نتیجه Root منتخب/تأییدشده هنوز حاصل نشده است. `searchComplete=1` و `incomplete=0` به معنی پذیرفته‌شدن همهٔ legها نیست؛ این دو فیلد فقط وضعیت تکمیل اجرای جست‌وجو را گزارش می‌کنند.
+- در نتیجه تلاش Root-refinement نتوانسته جای Root منتخب اولیه را بگیرد؛ Root اولیه همچنان در خروجی باقی است، اما 7 leg آن تأییدنشده‌اند و Count Lineage acceptance باز است. `searchComplete=1` و `incomplete=0` به معنی پذیرفته‌شدن همهٔ legها نیست؛ این دو فیلد فقط وضعیت تکمیل اجرای جست‌وجو را گزارش می‌کنند.
 - `ENGINE_SUMMARY` عیناً: `D1: 2 in progress (Impulse) [20 completed]`.
 
 ## Target / Projection / Trade Geometry
@@ -81,7 +81,7 @@ SHA-256 فایل دریافتی: `5335c4dac89d43dde2f8e9a1bf709acf595d4b4d7e9f5b
 | CTest | PASS (6/6) |
 | Snapshot / search execution | PASS |
 | PROBE_COMPLETE | PASS |
-| Root / Count Lineage acceptance | OPEN — Root result not selected; 7/20 root legs unresolved |
+| Root / Count Lineage acceptance | OPEN — original Root retained; 7/20 root legs unresolved; refinement not selected |
 | Target / Projection | Executed; 0 targets because the sole in-progress W2 lacks a validated W1 basis; OPEN |
 | Trade Geometry / TradeAdvisor | NOT RUN — explicitly suppressed by analysis-only mode |
 | Counter telemetry integrity | RCA confirmed — signed `int` counters overflow; reporting-only fields |
