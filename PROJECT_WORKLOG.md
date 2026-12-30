@@ -1,3 +1,16 @@
+## 2026-12-30 — تفکیک مستقیم علت‌های A/C/E در G3 Running Triangle
+
+- Focused COLD_REPLAY برای G3 Parent: A، C و E هر سه `CANDIDATE_UNRESOLVED`؛ B و D معتبر.
+- G3:A (43953–44189): Candidate چهار نقطه‌ای موجود است؛ زیرموج داخلی اول `SHORT`، دوم `NO_CANDIDATE`، سوم معتبر.
+- G3:C (45993–46205): Candidate چهار نقطه‌ای موجود است؛ فقط زیرموج داخلی اول `SHORT` و دو زیرموج دیگر معتبرند.
+- G3:E (46871–47237): Candidate موجود و هر سه زیرموج معتبرند؛ اما Variant=2 / A3-only با `ratio2=0.726885` به علت `patternBit=0` و `POLICY_REVIEW` پذیرفته نمی‌شود. شرط Flat تغییر نکرد.
+- در هر سه مورد raw status=1 و final status=-5 است؛ علت نهایی A/C نقص زیرساختار و E مرز Classification/Policy است. هیچ‌کدام را نباید «نبود Candidate والد» تعبیر کرد.
+- Evidence excerpt در `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt` ذخیره شد؛ گزارش G3/G5 و Retention به‌روزرسانی شدند.
+- COLD_REPLAY است و ترتیب Cache/aggregate reasonها را با Full اصلی یکسان فرض نمی‌کند؛ هویت هفت unresolved selected Root قدیمی همچنان قطعی نیست. هیچ قاعده، Root selection، ABI یا Release تغییر نکرد؛ Full 24M دوباره اجرا نشد.
+- گام بعد: علت‌های مستقیم G3/G5 در خروجی per-leg نگه داشته شوند؛ سپس گیت Root/Count برای Context بعدی تنها پس از راهی محدود برای بازسازی/اثبات selected Root اجرا شود.
+
+---
+
 ## 2026-12-30 — تفکیک مستقیم و nested علت‌های G5 در Focused Replay
 
 - Focused COLD_REPLAY برای G5 از همان M15 24M و Pivot Ledger استفاده کرد؛ لاگ کامل replay با SHA-256=`9bd7c66463c63412e7d2b2558ed167718a8789cbe5f25847e88742f086316fa1` و CSV canonical با SHA=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
