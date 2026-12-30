@@ -1,0 +1,15 @@
+G6:W1 alternate trace — 2026-12-31
+status=PASS_TRACE_COMPLETED
+bars=52125-52614
+winner=Impulse; structureValidated=0; reason=NO_CANDIDATE
+winner_pivots=52125,52210,52239,52397,52544,52614
+retained_alternates=2
+alternate_0=Impulse; scaleIndex=1; same pivot sequence; not validated; NO_CANDIDATE
+alternate_1=Impulse; scaleIndex=2; same pivot sequence; not validated; NO_CANDIDATE
+leading_diagonal_alternates=0
+validated_leading_diagonal_alternates=0
+policy=modeMask:1; patternMask:3; allowDiagonal:1
+scope=retained resolved.alternateCandidates only; not exhaustive proof
+trace_sha256=ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
+summary_sha256=922619aa2f6806b590982d0f49dbb9b2f842f29bc62f7aa190726c2a2d551e3b
+next=trace diagonal candidate generation/validation/filtering without semantic changes
