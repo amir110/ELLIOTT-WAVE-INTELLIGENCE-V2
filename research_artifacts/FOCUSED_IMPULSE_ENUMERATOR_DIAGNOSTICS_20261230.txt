@@ -1,0 +1,79 @@
+Impulse Enumerator focused statistics — Trace17 — 2026-12-30
+
+Provenance:
+- Trace17 SHA-256: 49a2eda77bdbfd6d0679666208112a2d17210a70db224d9399fc4f6f51cc4269
+- HF M15 24M CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+- Mode: focused COLD_REPLAY, not Full 24M.
+- Same counts reported independently at scaleIndex 0, 1 and 2 for each target.
+- strictFib=0 in all four requests; Fib rejects = 0.
+
+1) G5:A / Leading Diagonal actionary Wave3
+Range 51226–51527; swingCount=10; modeMask=1 (IMPULSE); patternMask=1 (IMPULSE); allowDiagonal=0.
+Per scale 0/1/2:
+- wave1Starts=2
+- wave2Candidates=2
+- wave3Candidates=3
+- wave3NotBeyondWave1Rejects=2
+- wave4Candidates=0
+- wave4OverlapRejects=1
+- wave4BeyondWave2Rejects=0
+- wave5Candidates=0
+- finishImpulseAttempts=0
+- finishAccepted=0
+
+Interpretation: the enumerator attempts three W3 candidates. Two fail the requirement to extend beyond W1. One passes W3, but its W4 overlaps W1 and is rejected because allowDiagonal=0. No legal W4 candidate survives, so the search never creates W5 or reaches FinishImpulse. This is the actual enumerator path for all three scales and supersedes the earlier five-consecutive-six-point-window shortcut; that shortcut did not model the enumerator's pruned candidate combinations.
+
+2) G6:W1 / internal Wave3
+Range 52239–52397; swingCount=6; modeMask=1 (IMPULSE); patternMask=1 (IMPULSE); allowDiagonal=0.
+Per scale 0/1/2:
+- wave1Starts=1
+- wave2Candidates=1
+- wave3NotBeyondWave1Rejects=1
+- wave3Candidates=1
+- wave4Candidates=0
+- wave4OverlapRejects=0
+- wave5Candidates=0
+- finishImpulseAttempts=0
+- finishAccepted=0
+
+Interpretation: one proposed W3 extreme is rejected because it does not exceed W1. A later W3 candidate does pass the W1-extension check, but it occurs at the end of the component and has no subsequent W4 candidate; therefore the search produces no complete impulse. The earlier explanation that the direct enumerator rejected this request at the W3-shortest or W4-overlap test is incorrect; those are not the counters that stopped this enumerator path. No W5 or finalization is reached.
+
+3) G5:C / correction C
+Range 52026–52125; swingCount=4; modeMask=1 (IMPULSE); patternMask=5 (IMPULSE | ENDING_DIAGONAL); allowDiagonal=1.
+Per scale 0/1/2:
+- wave1Starts=1
+- wave2Candidates=1
+- wave3Candidates=1
+- wave4Candidates=0
+- wave5Candidates=0
+- finishImpulseAttempts=0
+- finishAccepted=0
+
+The role's permitted modes/patterns are motive-only. Four swings provide only three legs; no W4/W5 sequence is available, and an ABC corrective pattern is not in the allowed policy for this C position.
+
+4) G6:W1 / internal Wave5
+Range 52544–52614; swingCount=4; modeMask=1 (IMPULSE); patternMask=5 (IMPULSE | ENDING_DIAGONAL); allowDiagonal=1.
+Per scale 0/1/2:
+- wave1Starts=1
+- wave2Candidates=1
+- wave3Candidates=1
+- wave4Candidates=0
+- wave5Candidates=0
+- finishImpulseAttempts=0
+- finishAccepted=0
+
+The Wave5 role is also motive-only. Four swings yield only three legs, so the search cannot form the required five-leg impulse or ending diagonal. It does not have permission to substitute an ABC correction.
+
+Validation after adding counters:
+- Release-mode research library rebuilt successfully (target ew_v17014_domain).
+- Foundation executable rebuilt successfully (target ew_v17014_foundation_tests) and passed.
+- CTest: 6/6 PASS.
+- Rebuild log SHA-256: a0188a3655b9f54ed03574df7cfc91f871630c08af4601a7fb38463f4bb38fff
+- Foundation build log SHA-256: 759df4c25e5bf200bb084da9e5437d2d4246b42d15b12458d6c0fea99b561d0c
+- Foundation run log SHA-256: a7a7bf8c5cc7c286da134f88ba2bd15964eae801296720aea574b788382c817a
+- CTest log SHA-256: a53e6c93df55e99f2f3d52bc35bde831338696fd40d0fb02335f52181030251a
+
+Scope and constraints:
+- Counters are reporting-only and do not participate in search decisions.
+- No thresholds, Elliott grammar, policy masks, Root ranking/selection, budget or ABI changed.
+- No Full 24M rerun, product DLL, MetaEditor, MT5 or closed Parity suite rerun.
