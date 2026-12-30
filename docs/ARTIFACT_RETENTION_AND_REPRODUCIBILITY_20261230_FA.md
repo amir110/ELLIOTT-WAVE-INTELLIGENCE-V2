@@ -73,3 +73,14 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 این Patch تنها درخت Source پژوهشی دقیق post-Patch-11 را تغییر می‌دهد و Product Release را تغییر نمی‌دهد. آن را نمی‌توان روی سورس خام v0.2.139 بدون زنجیرهٔ Patchهای قبلی اعمال کرد.
 
 **شکاف نگهداری هنوز بسته نشده است:** Base source ZIP، Patch chain کامل، Runner/Helperهای نسخه‌بندی‌شده و Kit کامل هنوز به‌صورت Release asset immutable مستقل در GitHub قرار نگرفته‌اند. قرارگرفتن یک Patch فشرده در شاخهٔ main، جایگزین ذخیرهٔ این مصنوعات کامل نیست. پیش از تحویل Kit اجرایی بعدی، این شکاف باید در GitHub Release/مسیر آرشیو مستقل حل شود.
+
+
+## تکمیل نگهداری Patchهای Correction per-leg و Regression تفکیک Root — ۳۰ دسامبر ۲۰۲۶
+
+دو Patch پژوهشی اکنون در شاخهٔ main ذخیره شده‌اند:
+- \`research_artifacts/EWI_CORRECTION_PER_LEG_DIAGNOSTICS_20261230.patch\`: ثبت مستقل علت اعتبارسنجی A/B/C در Correction و انتقال آن به Wave خروجی.
+- \`research_artifacts/EWI_SELECTED_ROOT_DETAIL_REGRESSION_20261230.patch\`: آزمون Engine-level برای جلوگیری از خلط Root منتخب با تلاش Refinement ردشده.
+
+گزارش و نتایج: \`docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md\` و \`research_artifacts/G3_G5_SELECTED_ROOT_DIAGNOSTICS_RESULTS_20261230.txt\`.
+
+این ذخیره‌سازی شکاف نگهداری کامل Kit را نمی‌بندد: Base Source ZIP، زنجیرهٔ کامل Patchها، Runner/Helperها و Kit اجرایی immutable همچنان باید به‌عنوان Artifact قابل‌بازیابی در GitHub Release نگهداری شوند.
