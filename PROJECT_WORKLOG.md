@@ -4426,3 +4426,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - هشدار Spreadsheet runtime در startup پایتون ظاهر شد، اما دو مجموعه تست یادشده پس از آن اجرا و PASS شدند؛ علت توقف، DNS دریافت آرشیو است.
 - داده یا فایل cache معتبر موجود حذف نشد؛ فقط دریافت اولین آرشیو به‌علت عدم دسترسی شبکه ممکن نشد. Release رسمی v0.2.139/ABI 0x00020009 و سورس Production تغییر نکرده‌اند.
 - Patch 11 و زنجیرهٔ pinned در GitHub همان نسخهٔ قبلی باقی‌اند؛ این تلاش هیچ Patch سورسی تازه‌ای ایجاد نکرد. گزارش این مانع ثبت شد تا اجرای بعدی کاربر از همین Kit و همان دادهٔ canonical ادامه یابد، بدون تکرار Build/MT5/parityهای بسته‌شده.
+
+
+## 2026-12-30 — اجرای واقعی کاربر: Patch 11 با زنجیرهٔ 01–10 ناسازگار است؛ Kit تحویلی متوقف
+
+- گزارش PowerShell/WSL کاربر از اجرای `Run-24M-Full.ps1` دریافت شد. Patchهای 01 تا 07 با Hash و Apply موفق شدند؛ Patchهای 08 تا 10 نیز با `PATCH_CONTEXT_REPAIRED` و `tolerated_context_mismatches=0` اعمال شدند. Hash مربوط به Patch 11 نیز دقیقاً تأیید شد.
+- شکست در preflight مربوط به Patch 11 رخ داد: `patch` برای `include/ew_v17014/ew_types.hpp`، چند Hunk از `include/ew_v17014/ew_analysis_engine.hpp` و Hunk شمارهٔ 7 از `src/ew_analysis_engine.cpp` تطبیق نداد. در خروجی ارسالی برای Patch 11 فقط `checking file` و `Hunk FAILED` دیده می‌شود و هیچ `patching file` یا `PATCH_APPLIED 11` ثبت نشده است؛ بنابراین Patch 11 اعمال نشده و Runner پیش از Build/CTest/Probe متوقف شده است.
+- این گزارش ثابت می‌کند زنجیرهٔ Patchهای 01–10 و دسترسی دانلود در اجرای کاربر سالم بوده‌اند؛ توضیح قبلی مبنی بر DNS blocker برای این اجرای محلی نادرست بود و نباید به‌عنوان علت این توقف تکرار شود.
+- RCA فعلی: Patch 11 با یک درخت assembled ده‌پچی متفاوت از درخت واقعی تولیدشده توسط Runner کاربر اعتبارسنجی شده است. Round-trip قبلی روی آن درخت، سازگاری با خروجی دقیق زنجیرهٔ pinned و context repair واقعی کاربر را اثبات نمی‌کرد. بنابراین ادعای قبلی «Patch 11 آماده و سازگار» زودهنگام و نادرست بود. Hash صحیح فقط اصالت بایت‌های Patch را ثابت می‌کند، نه تطبیق context آن با source tree.
+- وضعیت اجرای فعلی: `BLOCKED_PATCH11_CONTEXT`. هیچ Build/CTest/Probe/تحلیل 24M جدیدی در این اجرای کاربر انجام نشده است. هیچ نتیجهٔ ساختاری یا الگوریتمی از آن قابل استنتاج نیست.
+- اقدام اصلاحی: اجرای مجدد از کاربر درخواست نشود. Patch 11 فعلی و Kit مشتمل بر آن برای اجرای Full قابل استفاده/تأیید نیستند. ابتدا باید source tree دقیق پس از Patchهای 01–10 و repairهای 08–10 بازسازی یا از همان WSL cache کاربر به‌دست آید؛ سپس Patch 11 با context دقیق و `--fuzz=0` بازتولید، dry-run و apply شود و کل زنجیره از ابتدا روی همان source tree واقعی آزموده شود. اگر source tree دقیق در دسترس نباشد، باید کاربر فقط فایل‌های source مشخص موردنیاز را ارسال کند؛ نه اینکه کل اجرای 24M را تکرار کند.
+- تا تکمیل این اصلاح، Kit `EWI_24M_PROFILE_KIT_ROOT_DIAGNOSTICS_20261230.zip` معیوب/غیرقابل‌قبول برای اجرای Full محسوب می‌شود. Release رسمی v0.2.139 و ABI 0x00020009 تغییر نکرده‌اند. داده‌ها و cache کاربر باید حفظ شوند.
