@@ -116,3 +116,29 @@ Anchor منتخب از اولین موج خروجی و مسیر `RunChainForAnch
 - `research_artifacts/G3_FOCUSED_TRACE_EVIDENCE_20261230.txt`
 - `research_artifacts/G5_FOCUSED_TRACE_EVIDENCE_20261230.txt`
 - `research_artifacts/G6_FOCUSED_TRACE_EVIDENCE_20261230.txt`
+
+
+## ضمیمه — نتیجهٔ تکمیلی Trace17 برای G5:A و وضعیت Parent-level
+
+Focused replay روی بازهٔ کامل Root A (51101–51840) روشن کرد که Candidate شش‌نقطه‌ای Leading Diagonal از نظر هندسه وجود دارد، اما per-leg validation کامل نیست:
+
+- جزء 1 و 4 در نقش‌های موتیو/اصلاحی موردنیاز Candidate ندارند؛ جزء 2 نیز در نقش اصلاحی Candidate ندارد.
+- برای جزء 3، جست‌وجوی موتیو/Impulse مخصوص Wave3 هیچ Candidateی نمی‌دهد. جست‌وجوی جداگانهٔ اصلاحی همان Segment یک ABC معتبر پیدا می‌کند، ولی این ABC نمی‌تواند به‌جای زیرساختار Wave3 در Leading Diagonal استفاده شود.
+- جزء 5 Candidate ایمپالس معتبر دارد و هر پنج زیرموجش تأیید شده‌اند.
+- یک Leading Diagonal کامل‌تر از نظر per-leg تا bar=51741 و یک Correction سه‌موجی تا همان bar دیده می‌شود؛ اما Root A در bar=51840 پایان می‌یابد، پس این دو Candidate کوتاه‌تر کل Root leg را پوشش نمی‌دهند.
+- Candidate اصلاحی جایگزین با endpoint=51840 نیز در جزء میانی 51527–51565، `NO_CANDIDATE` دارد.
+
+### جمع‌بندی Root-level
+
+| بخش | وضعیت در Full منتخب / شواهد محدود | مانع باقی‌مانده |
+|---|---|---|
+| G1 Zigzag | 3/3 معتبر | ندارد |
+| G2 Impulse | 5/5 معتبر | ندارد |
+| G3 Running Triangle | B/D معتبر؛ A/C/E unresolved | دو زیرساختار ناقص و یک Policy/Classification mismatch |
+| G4 Running Flat | 3/3 معتبر | ندارد |
+| G5 Correction | A/B unresolved؛ C بدون Candidate مجاز | A در endpoint کامل هیچ تفسیر کامل ندارد؛ B دو child no-match؛ C motive-only no-match |
+| G6 Impulse | W1 unresolved؛ W2 in-progress | W1 زیرساختار کامل ندارد؛ W2 وضعیت in-progress مستقل است |
+
+Root منتخب همچنان 20 completed / 13 validated / 7 unresolved است. این گزارش علت‌های Focused COLD_REPLAY را به Full تاریخی تبدیل نمی‌کند و ReasonMask اختصاصی selected Root را بازسازی‌شده فرض نمی‌کند.
+
+**تصمیم:** Root/Count Lineage هنوز OPEN است؛ گیت دو-Context اجرا نشود، چون Root کامل و معتبر نیست. هیچ Threshold، Pattern permission، Elliott rule، Root ranking یا ABI برای رفع این وضعیت تغییر نکند. Full 24M نیز فعلاً تکرار نشود.
