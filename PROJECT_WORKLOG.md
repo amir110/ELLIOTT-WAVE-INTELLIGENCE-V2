@@ -17,6 +17,7 @@
 - اسکریپت مستقل `verify_root_attempt_pivot_boundaries_20261230.py` روی Full Return log و HF M15 canonical 24M اجرا شد؛ SHA لاگ=`6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95` و SHA CSV=`2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff`.
 - ۲۰ Segment زنجیره ۲۱ مرز یکتا دارند؛ هر ۲۱ مرز دقیقاً به یک Pivot calibration منطبق شدند.
 - همهٔ ۲۱ مرز دارای `completeWindow=1`، `lookaheadBars=0` و `confirmedTime >= extremeTime` هستند. قیمت هر Pivot با High/Low همان کندل دقیقاً برابر است؛ Pivotها متناوب HIGH/LOW هستند و از profileId مشترک استفاده می‌کنند.
+- اسکریپت بازتولید اکنون یکتایی profileId را نیز به‌صورت assertion کنترل می‌کند؛ نتیجهٔ به‌روزشده `unique_profile_ids=1` را ثبت می‌کند.
 - نتیجه، اعتبار نقاط اتصال زنجیرهٔ refinement attempt را از نظر Pivot واقعی و calibration علّی تأیید می‌کند؛ مرز مصنوعی یا نقص پنجرهٔ کالیبراسیون در این ۲۱ نقطه مشاهده نشد.
 - این نتیجه هویت هفت unresolved در Root منتخب Return قبلی را به‌طور مستقل اثبات نمی‌کند؛ برچسب‌های unresolved در attempt تا زمان مدرک مستقیم، قطعی به selected Root منتسب نشوند.
 - اسکریپت و خروجی در main ذخیره شدند: `research_artifacts/verify_root_attempt_pivot_boundaries_20261230.py` و `research_artifacts/ROOT_ATTEMPT_PIVOT_BOUNDARY_VERIFICATION_20261230.txt`. گزارش G3/G5 و Retention نیز به‌روزرسانی شدند.
