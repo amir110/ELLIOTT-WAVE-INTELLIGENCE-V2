@@ -3,6 +3,10 @@ selected_root_counts=completed:20,validated:13,unresolved:7
 refinement_detail_counts=completed:20,validated:13,unresolved:7
 emitted_selected_degree0_validated_waves=13
 validated_segment_sets_match=true
+attempt_chain_contiguous=true
+attempt_chain_topology_matches_G1_to_G6=true
+live_G6_W2_bars=(52614, 52944)
+attempt_G6_W1_ends_at_live_W2_start=true
 unresolved_refinement_attempt_segments:
   G3:A bars=43953-44189 reason=CANDIDATE_UNRESOLVED
   G3:C bars=45993-46205 reason=CANDIDATE_UNRESOLVED
@@ -11,4 +15,4 @@ unresolved_refinement_attempt_segments:
   G5:B bars=51840-52026 reason=SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED
   G5:C bars=52026-52125 reason=SHORT|NO_CANDIDATE|CANDIDATE_UNRESOLVED
   G6:W1 bars=52125-52614 reason=CANDIDATE_UNRESOLVED
-scope=validated-subset correspondence only; unresolved-leg identity is NOT proven
+scope=validated-subset match and attempt-chain continuity; unresolved selected-Root identity is NOT proven
