@@ -174,3 +174,13 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 - Focused diagnostic log SHA-256: 848028c136ffab0706de2c212f102ff4568a11b1a638f42651ccdaca19ae9f3f
 
 Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-run fuzz=0 و byte-identical round-trip بررسی شد. این patch صرفاً خروجی تشخیصی را توسعه می‌دهد؛ Release رسمی v0.2.139 / ABI 0x00020009 و رفتار Production تغییر نکرده‌اند. Full 24M، Parity، MT5 و CTest در این مرحله اجرا نشده‌اند.
+
+
+## G3:E Classification RCA — ۳۱ دسامبر ۲۰۲۶
+
+- Evidence summary: research_artifacts/G3_E_CLASSIFICATION_RCA_20261231.txt
+- Evidence SHA-256: 78394ce5375de34cc650893027045dc5a1c8a80fe12b8b887febb572305b1134
+- Focused replay log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
+- Inputs: canonical HF M15 CSV SHA-256 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff؛ Full Return/Pivot Ledger SHA-256 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95.
+- Source snapshot came from EWI_G6_W1_ALT_TRACE_KIT_20261230.zip. Debug domain build and focused runner/replay passed; this was not a Full 24M run and no CTest/Parity/MT5/Release gate was repeated.
+- Result: G3:E nested Triangle mode was enabled and attempted on three scales but had no raw candidate; ABC winner remains generic correction / POLICY_REVIEW because variant2 and ratio2=0.726885 is below Flat classification 0.90. No production behavior or Elliott rule changed.
