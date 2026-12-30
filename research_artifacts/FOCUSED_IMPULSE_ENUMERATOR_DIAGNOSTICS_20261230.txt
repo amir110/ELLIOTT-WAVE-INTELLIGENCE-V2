@@ -21,7 +21,7 @@ Per scale 0/1/2:
 - finishImpulseAttempts=0
 - finishAccepted=0
 
-Interpretation: the enumerator attempts three W3 candidates. Two fail the requirement to extend beyond W1. One passes W3, but its W4 overlaps W1 and is rejected because allowDiagonal=0. No legal W4 candidate survives, so the search never creates W5 or reaches FinishImpulse. This is the actual enumerator path for all three scales and supersedes the earlier five-consecutive-six-point-window shortcut; that shortcut did not model the enumerator's pruned candidate combinations.
+Interpretation (counter semantics checked against source): wave3Candidates increments only after the candidate passes v3 > v1. Therefore, at each scale, two W3 endpoints are rejected by the W3-not-beyond-W1 gate, while three additional W3 candidates pass that gate. Across those three admitted W3 candidates, the W4 loop records one W4-overlap rejection and admits zero W4 candidates; consequently W5Candidates=0 and FinishImpulse is never reached. The other admitted W3 candidates do not produce a later eligible W4 within the remaining swing sequence. This direct enumerator result, across all three scales, supersedes the earlier five-consecutive-six-point-window shortcut; that shortcut did not model the enumerator's pruned candidate combinations.
 
 2) G6:W1 / internal Wave3
 Range 52239–52397; swingCount=6; modeMask=1 (IMPULSE); patternMask=1 (IMPULSE); allowDiagonal=0.
