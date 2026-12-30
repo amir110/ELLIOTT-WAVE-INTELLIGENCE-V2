@@ -62,6 +62,12 @@ Git blob SHA: `f7e25913fdc338df821185a378e79779e8c763b4`
 
 ماسک r16 به‌تنهایی علت نهایی -5 را روشن نمی‌کند. این حالت می‌تواند از نتیجهٔ Candidate provisional/unresolved یا تبدیل statusهای خاص در لایهٔ Resolver/Policy ناشی شود. از این Return نمی‌توان نتیجه گرفت که هیچ Candidate وجود ندارد؛ شمارندهٔ `NO_CANDIDATE` در ردیف منتخب برای این سه مورد ثبت نشده است.
 
+### تطبیق C مشترک با Lookbackهای تاریخی
+
+G3:C در Return فعلی، 212 کندل M15 از `2026-01-28 23:30 UTC` تا `2026-02-02 06:30 UTC` را پوشش می‌دهد. این دقیقاً همان Segment مشترکی است که در RCA قبلی Count Lineage در پنجره‌های 3Y/4Y به‌صورت C از G1 و در 5Y به‌صورت C از G2 ثبت شده بود؛ در Full فعلی همان بازه به‌صورت G3:C ظاهر می‌شود.
+
+این تطبیق نشان می‌دهد unresolved بودن همین حرکت بازار در چند Context تکرار شده، اما شمارهٔ Group و Parent بالادستی ثابت نیست. یکسان‌بودن Label=C به‌تنهایی اثبات نمی‌کند که Parent identity یا Degree یکسان مانده است. این شاهد باید در trace بعدی به‌عنوان Segment مشترک استفاده شود، نه اینکه Groupهای مختلف بدون تطبیق Parent/Child ادغام شوند. مرجع تاریخی: [RCA زنجیرهٔ Count و آزمایش Pivot Time Index](COUNT_LINEAGE_RCA_PIVOT_INDEX_20261225_FA.md).
+
 ### G5 — ماسک مشترک Parent اصلاحی، نه سه خطای مستقل اثبات‌شده
 
 G5 سه‌جزئی A/B/C از مسیر `kind=2` عبور می‌کند. `ValidateCorrectionSubstructure` وضعیت کلی اصلاح را از آزمون A (مقایسهٔ فرضیه‌های motive-5/corrective-3) و درخواست‌های B و C می‌سازد. اگر ساختار اصلاحی در سطح Parent unresolved بماند، `CEWWaveOutputBuilder::AppendLeaf` برای `kind=2` ماسک Parent را به هر سه Wave A/B/C کپی می‌کند؛ برخلاف kind=1 و kind=3 که در صورت وجود نتیجهٔ per-leg، ماسک همان جزء را جایگزین می‌کنند.
@@ -82,7 +88,7 @@ G5 سه‌جزئی A/B/C از مسیر `kind=2` عبور می‌کند. `Validat
 - `SELECTED_ROOT_VERIFICATION requests=35,540,578`، `validationStarted=565,169`، `budgetStops=0`.
 - `CHILD_HIERARCHY requests=8,890,315`، `validationStarted=293,395`، `budgetStops=0`.
 - شمارنده‌های جدید 64-bit مثبت/غیرمنفی‌اند؛ مقادیر منفی ناشی از overflow در گزارش قبلی تکرار نشده است.
-- 3,972 Pivot تأییدشده، 3,972 کالیبراسیون علّی کامل و `lookaheadBars=0)، با calibrationDays=90 ثبت شده است.
+- 3,972 Pivot تأییدشده، 3,972 کالیبراسیون علّی کامل و `lookaheadBars=0 با calibrationDays=90 ثبت شده است.
 
 این نتیجه فقط کامل‌بودن Metadata کالیبراسیون را در همین Context ثابت می‌کند. تنها یک Snapshot اجرا شده و هیچ آزمون دوگسترشی Context با fingerprint ثابت در این Full وجود ندارد؛ پس پایداری Count نسبت به تغییر Lookback هنوز اثبات نشده است.
 
