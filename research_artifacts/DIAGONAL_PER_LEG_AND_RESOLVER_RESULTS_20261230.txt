@@ -1,0 +1,37 @@
+Research-only per-leg diagnostics and Foundation/CTest validation — 2026-12-30
+
+Build:
+- ew_v17014_domain: PASS
+- ew_v17014_foundation_tests: PASS
+
+Tests:
+- Direct Foundation executable: PASS (v1.70.14 domain foundation tests)
+- CTest: 6/6 PASS
+  - ew_legacy_real_market_tests
+  - ew_registry_abi_real_market_tests
+  - ew_alternate_count_model_tests
+  - ew_analysis_abi_tests
+  - ew_sub_resolver_chronology_tests
+  - ew_legacy_causal_calibration_tests
+
+Diagonal per-leg diagnostic:
+- Full six-point leading diagonal with all child requests accepted: all 5 components checked and validated.
+- Provisional diagonal with child leg 2 = NO_CANDIDATE: selected Variant=1 retained; per-leg reason recorded only for child leg 2; parent acceptance remains provisional.
+- AppendLeaf exports the independently stored diagonal child-leg reason to output Wave records.
+- No candidate selection, geometry, acceptance, score, Root ranking or ABI logic changed; only diagnostic arrays and tests were added.
+
+Focused trace:
+- trace14 SHA-256: a7164deec00c4c86253a20809907b502887ef19fc7a5d54da715136e9548a6ea
+- HF 24M CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+- No Full 24M rerun, no Product DLL/MT5/Parity gate rerun.
+
+Root-detail fixture correction:
+- The first rerun exposed three failing Foundation assertions that incorrectly required selectedRoot detail and refinement-attempt detail to differ in all cases, and expected hard-coded reason masks not emitted by the deterministic 240-bar fixture.
+- Actual fixture output showed both snapshots contained the same six-wave chain (5 completed impulse legs + one in-progress correction) with identical reason histogram: 4 NO_CANDIDATE, 1 BUDGET, 1 CONTAINING_PATTERN_IN_PROGRESS.
+- Test assertions were corrected to check both fields are populated, legacy basis remains refinement, actual reasons appear in both snapshots, and both histograms are independently populated. No Engine behavior change was made.
+- After correction: Foundation PASS; CTest 6/6 PASS.
+
+Resolver outcome semantics:
+- minParentBars=12. A subrequest with endBar-startBar<12 returns SHORT before mode attempts.
+- NO_CANDIDATE is emitted after all allowed mode/scale attempts return no match (modeNoMatches == modeAttempts; rawCandidateMatches=0). The focused cases listed in the accompanying report have policyRejected=0, kindRejected=0 and endpointRejected=0; no recognized candidate was found under the permitted mode/pattern masks.
+- These diagnostics do not justify threshold/rule changes by themselves. Preserve current Elliott rules and Root selection.
