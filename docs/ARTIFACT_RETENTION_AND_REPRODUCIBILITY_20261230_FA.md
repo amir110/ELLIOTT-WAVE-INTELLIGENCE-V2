@@ -84,3 +84,12 @@ Patch تشخیصی محدود در مخزن ثبت شد:
 گزارش و نتایج: \`docs/EWI_G3_G5_SELECTED_ROOT_DIAGNOSTICS_20261230_FA.md\` و \`research_artifacts/G3_G5_SELECTED_ROOT_DIAGNOSTICS_RESULTS_20261230.txt\`.
 
 این ذخیره‌سازی شکاف نگهداری کامل Kit را نمی‌بندد: Base Source ZIP، زنجیرهٔ کامل Patchها، Runner/Helperها و Kit اجرایی immutable همچنان باید به‌عنوان Artifact قابل‌بازیابی در GitHub Release نگهداری شوند.
+
+
+## ابزار تطبیق WAVEهای معتبر Root — ۳۰ دسامبر ۲۰۲۶
+
+اسکریپت و خروجی تطبیق ۱۳ موج معتبر درجهٔ صفر با ۱۳ مورد معتبر refinement detail نیز در main ذخیره شدند:
+- research_artifacts/verify_selected_root_validated_wave_reconciliation.py
+- research_artifacts/SELECTED_ROOT_VALIDATED_WAVE_RECONCILIATION_20261230.txt
+
+اسکریپت فقط بخش معتبر ۱۳تایی را تطبیق می‌دهد؛ هویت هفت unresolved در Root منتخب را اثبات نمی‌کند. SHA لاگ ورودی Full Return در گزارش تطبیق ثبت شده است.
