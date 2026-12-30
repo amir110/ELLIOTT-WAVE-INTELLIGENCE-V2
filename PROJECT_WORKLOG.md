@@ -1,3 +1,16 @@
+## 2026-12-30 — جمع‌بندی Parent / Anchor زنجیرهٔ Root منتخب
+
+- Anchor آغاز زنجیره از WAVE0 و Source chain-start بازسازی شد: bar27712، Pivot HIGH، price=3499.915، extremeTime=2025-04-22T06:15:00Z و confirmationTime=2025-04-22T13:30:00Z.
+- Parent chain منتخب: G1 Zigzag (3/3 validated)، G2 Impulse (5/5)، G3 Running Triangle (2/5؛ A/C/E unresolved)، G4 Running Flat (3/3)، G5 Correction (0/3)، G6 Impulse (W1 unresolved و W2 in-progress).
+- مجموع 20 completed / 13 validated / 7 unresolved دقیقاً با indexهای missing در WAVE برابر است. هندسهٔ 20 Segment از bar27712 تا52614 با 21 Pivot boundary پیوسته و بدون gap/overlap است؛ 21 Pivot از نظر Calibration و High/Low کندل HF تأیید شده‌اند.
+- علت‌های direct COLD_REPLAY در گزارش consolidated جمع شدند: G3:A child SHORT+NO_CANDIDATE، G3:C child SHORT، G3:E policy mismatch با ratio2=0.726885؛ G5:A Candidateهای Motive-5/Corrective-3 با زیرساختار ناقص، B با دو NO_CANDIDATE داخلی، C بدون Candidate؛ G6:W1 Candidate شش‌نقطه‌ای با چهار جزء NO_CANDIDATE و یک جزء معتبر، W2 جداگانه in-progress با reason1024.
+- Full قدیمی selected Root reasonMask مستقل نداشت؛ تمام detailهای COLD_REPLAY یا refinement attempt با منبع خود ثبت می‌شوند و به‌عنوان mask قطعی selected Root نمایش داده نمی‌شوند.
+- گزارش یکپارچه در `docs/EWI_ROOT_PARENT_ANCHOR_AUDIT_20261230_FA.md` ذخیره شد.
+- Parent/Anchor geometry بازسازی شده، اما Root/Count Lineage acceptance همچنان OPEN است چون 7/20 completed legs تأیید نشده‌اند. گیت دو-Context هنوز اجرا نشود؛ پیش‌شرط Root کاملاً معتبر فراهم نیست. Target/Projection نیز در Full قبلی صفر بوده و TradeAdvisor عمداً suppress شده بود.
+- هیچ تغییر Rule/Ranking/Root selection/ABI/Release یا Full 24M جدید انجام نشد.
+
+---
+
 ## 2026-12-30 — G6:W1 Focused Trace در Parent Impulse درحال‌تشکیل
 
 - Trace پژوهشی مستقل برای Impulse in-progress دو نقطه‌ای توسعه یافت؛ حالت والد در متد تشخیصی `state=0` است و فقط componentهای کامل‌شده را اعتبارسنجی می‌کند. این تغییر به Production/ABI منتقل نشده است.
