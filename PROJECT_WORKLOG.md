@@ -1,3 +1,17 @@
+## 2026-12-31 — تحویل Runner تک‌فایلی HistData XAUUSD و PASS آزمون Windows
+
+- بنا به درخواست کاربر، مسیر دوفرمانی قبلی (Scan-only سپس Upload) حذف شد و `tools/data/Upload-HistData-XAUUSD-Ticks.ps1` به یک Runner واحد تبدیل شد. کاربر فقط فایل را دانلود می‌کند و یک فرمان اجرا می‌کند؛ انتخاب پوشه با Folder Picker و تأیید انتقال با کلمهٔ واحد `YES` انجام می‌شود.
+- ساختار پذیرفته‌شده: `YEAR/TickData` و `YEAR/Tick Data`؛ الگوی ماهانه `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM` با پسوند یا بدون پسوند.
+- پیش از انتقال، Runner آرشیو ZIP را به‌صورت stream می‌خواند و منبع را تغییر/استخراج/بازفشرده نمی‌کند. کنترل‌ها شامل ماه‌های تکراری/مفقود، تطبیق سال، اندازه Asset، ساختار سطر Tick، timestamp با میلی‌ثانیهٔ HistData، Bid/Ask/Volume، قیمت و Spread، ترتیب و تکراری‌های timestamp، Gapهای زمانی، SHA-256 و تبدیل EST ثابت UTC-5 به UTC هستند.
+- سپس فقط با تأیید صریح کاربر به Release پیش‌نویس `histdata-xauusd-ticks-source-v1` متصل می‌شود؛ فایل‌های ماهانه مستقل منتقل و size/digest گزارش‌شده از GitHub تأیید می‌شوند. اجرای مجدد پس از قطع اتصال Assetهای قبلاً تأییدشده را Skip می‌کند. Release هیچ‌وقت خودکار Publish نمی‌شود.
+- فایل اجرایی با BOM برای سازگاری خواندن UTF-8 فارسی در Windows PowerShell 5.1 ذخیره شده است. مستند اجرا در `docs/EWI_HISTDATA_XAUUSD_TICK_UPLOAD_20261231_FA.md` به‌روزرسانی شد.
+- Workflow run `52935837276`: SUCCESS روی Windows Server 2025 / Windows PowerShell 5.1. Parser PASS؛ ZIP fixture PASS؛ دو Tick آزمایشی با timestamp میلی‌ثانیه‌ای بدون نقطه، Bid/Ask/Volume، SHA-256 و تبدیل EST ثابت به UTC درست خوانده شدند؛ QA fixture PASS.
+- Fixture صرفاً ساختگی و ایزوله بود و هیچ‌گاه آپلود نشد. **هیچ دیتای HistData واقعی هنوز از کامپیوتر کاربر منتقل نشده و هیچ Release/Assetی برای HistData ساخته نشده است.**
+- وضعیت پذیرش داده: QA fixture PASS فقط صحت Runner را نشان می‌دهد، نه کیفیت کل HistData. پس از اجرای محلی کاربر، Manifest واقعی باید مرور شود؛ سپس HF overlap comparison انجام شود. مجوز بازنشر عمومی HistData نیز هنوز تأیید نشده و Release باید Draft بماند.
+- فرمان واحد کاربر طبق سند: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\Upload-HistData-XAUUSD-Ticks.ps1"`. گام کاربر فقط دریافت همین یک فایل از مسیر raw و اجرای همین یک فرمان است. این یادداشت، دستورالعمل دوفرمانی ثبت‌شده در مدخل قبلی HistData را supersede می‌کند.
+
+---
+
 ## 2026-12-31 — PASS آزمون Windows PowerShell برای اسکریپت انتقال HistData
 
 - Workflow run: 52931763212؛ Job: 163876103393؛ نتیجهٔ GitHub Actions: SUCCESS.
