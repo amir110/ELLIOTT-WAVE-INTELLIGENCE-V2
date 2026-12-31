@@ -4886,3 +4886,15 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - اسناد و Sourceهای قابل‌بازبینی در main: docs/EWI_INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_20261231_FA.md؛ research_artifacts/INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_RESULTS_20261231.txt؛ research_artifacts/EWI_FOCUSED_ROOT_INDEPENDENT_SENSITIVITY_20261231.cpp؛ research_artifacts/EW_TOP_LEVEL_SWING_SENSITIVITY_20261231.cpp.
 - Build/کامپایل دو Runner و شش اجرای focused/reconstruction موفق شدند. Full Analysis/Full 24M، CTest، Parity، MT5، Release و ABI gate اجرا نشدند؛ هیچ Production code/config تغییر نکرد.
 - Root کلی همچنان 13/20 معتبر و 7 unresolved است. نتیجهٔ موقت: 1.5 پژوهش‌متغیر کارآمدتری برای ادامهٔ بررسی است؛ 1.0 بازده نزولی دارد. 2.5 baseline رسمی می‌ماند. گام بعدی برای هر تصمیم سراسری، سنجش تاریخچهٔ مستقل و رژیم‌های بازار دیگر است؛ دادهٔ فعلی 2024–2026 به‌تنهایی برای توصیهٔ Production کافی نیست.
+
+
+### آماده‌سازی دادهٔ مستقل تاریخی XAUUSD از ۲۰۱۳ تا ۲۰۲۴ — ۳۱ دسامبر ۲۰۲۶
+
+- برای آزمون بین‌رژیمی، یک منبع عمومی بلندمدت لازم است؛ Snapshot قبلی فقط بازهٔ 2024–2026 را پوشش می‌دهد.
+- منبع HF با نام Pcitycrypto/xauusd دادهٔ M1 از 2011-11-01 تا 2024-01-03، 4,207,608 ردیف و مجوز اعلام‌شدهٔ CC-BY-4.0 دارد؛ اما README timezone و feed اصلی را مشخص نمی‌کند. دریافت 230MB آن از محیط فعلی نیز به دلیل DNS/network access ناموفق بود. این فایل هنوز دریافت نشده و به‌عنوان دادهٔ پذیرفته‌شده استفاده نمی‌شود.
+- منبع جایگزین مستندتر برای timestamp، Dukascopy public historical API از طریق dukascopy-node انتخاب شد: M15 XAUUSD از 2003-05-05 در دسترس است؛ CLI زمان شروع inclusive، پایان exclusive و timestamps را Unix milliseconds/UTC تعریف می‌کند. ابزار واسطه طرف مستقل و غیر وابسته به Dukascopy است و disclaimer عدم تأیید رسمی را اعلام می‌کند.
+- کیت سال‌به‌سال برای 2013–2024 ساخته و در main نگهداری شد: research_artifacts/Acquire_Dukascopy_XAUUSD_M15_2013_2024.sh و research_artifacts/Validate_Dukascopy_XAUUSD_M15_2013_2024.py؛ راهنما: docs/EWI_HISTORICAL_DATA_ACQUISITION_2013_2024_FA.md.
+- آرشیو کیت محلی SHA-256=2a4c5b9dab80cc6772ffcd3bcaaf5ba963641aff4a85e9d27b41758d5fea8763؛ Bash SHA-256=46a40230cadc283b92dfef1cb7d437f028e5fd2099035da97df1910a9302f0e5؛ Python SHA-256=a48c9bd9925a9ed520a092a7fe689bbeae89152d1e66fd05085ff86db5933bea.
+- Bash syntax check (bash -n)=PASS و Python syntax check (py_compile)=PASS. دانلود داده، validator data-quality، overlap comparison و هر تحلیل تاریخی هنوز اجرا نشده‌اند؛ هیچ دادهٔ جدیدی وارد پذیرش نشده است.
+- کیت، BID M15 را در UTC از 2013-01-01 inclusive تا 2025-01-01 exclusive دریافت می‌کند. Flats با حجم صفر را مطابق پیش‌فرض CLI حذف می‌کند و هیچ candle مصنوعی نمی‌سازد؛ شکاف‌ها، تکرارها، OHLC geometry و timestamp alignment کنترل می‌شوند و برای هر فایل سالانه و خروجی canonical SHA-256 ثبت می‌شود.
+- مانع اجرایی فعلی: محیط توسعهٔ ChatGPT نمی‌تواند میزبان داده را Resolve کند. پس از دریافت و بازگرداندن فایل canonical و DATA_QUALITY_REPORT، ابتدا quality gate و سپس overlap comparison با بازهٔ 2024 از دادهٔ HF اجرا خواهد شد؛ فقط پس از کنترل feed difference، سال‌های قدیمی‌تر برای regime-split analysis به کار می‌روند.
