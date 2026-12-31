@@ -1,4 +1,4 @@
-﻿# One-file Windows PowerShell runner; validated against ZIP/Tick fixture.
+﻿# Single-script Windows PowerShell runner; scans and processes every monthly archive.
 [CmdletBinding()]
 param(
     [string]$RootPath,
