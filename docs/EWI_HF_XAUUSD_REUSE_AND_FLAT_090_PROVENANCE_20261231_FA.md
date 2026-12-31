@@ -69,3 +69,28 @@ powershell -ExecutionPolicy Bypass -File .\Get-HF-XAUUSD-M15.ps1 -OutputDirector
 ## ۶) مرز Feed و دورهٔ تاریخی
 
 HF feed عمومی جایگزین Broker history کاربر نیست و Parity بروکر محسوب نمی‌شود. منبع HF حاضر از 2021-05-24 شروع می‌شود؛ برای تحلیل قبل از آن باید منبع جداگانهٔ 2013–2020 را با کنترل کیفیت و overlap در سال مشترک تأیید کنیم. تلاش‌های قبلی Dukascopy در 2013-01-05 با خطای empty dataset متوقف شدند؛ آن مسیر قدیمی بدون منبع/endpoint جایگزین دوباره تکرار نمی‌شود.
+
+
+## ۷) نتیجهٔ بازسازی و انتشار در Release — PASS
+
+GitHub Actions Run 52925419263 با نتیجهٔ success پایان یافت:
+https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52925419263
+
+این اجرا ده ZIP موجود را از همان Release دانلود و با SHA-256 کنترل کرد، 174 partition Parquet را با مجموع 2,652,343,193 بایت استخراج کرد و تمام 286,823,542 Tick را تبدیل نمود. بازسازی خروجی دقیقاً:
+- M15 bars: 118,272
+- CSV SHA-256: 6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086
+- بدون synthetic bars، interpolation، gap fill یا resampling
+
+آرشیو پردازش‌شده در همان Release منتشر و digest آن با GitHub API بازخوانی و تأیید شد:
+- Asset: HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip
+- Size: 6,303,831 bytes
+- SHA-256: d9d9352a76113c86a9dd41b216d67c2d9f4558573e0297ca50fcd66d3ce52346
+- SHA sidecar: HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip.SHA256SUMS.txt
+- Sidecar SHA-256: b770eb564b45bc4efc7344a0397a1c4fbb91f691544bd70eb55f3a557c2038fb
+
+Download:
+https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/download/hf-xauusd-ticks-2021-2026-v1/HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip
+
+## ۸) وضعیت تست PowerShell
+
+ابزار Windows در tools/data/Get-HF-XAUUSD-M15.ps1 موجود است. Workflow جداگانهٔ Windows PowerShell 5.1 با Run ID=52925683252 در حال parse و اجرای خود فایل است. نتیجهٔ parser و download run پس از پایان همین اجرا ثبت می‌شود. ابزار در حالت پیش‌فرض فقط آرشیو پردازش‌شدهٔ 6.3MB را دریافت می‌کند؛ گزینهٔ -DownloadRawParquet برای ده shard خام حدود 2.65GB است.
