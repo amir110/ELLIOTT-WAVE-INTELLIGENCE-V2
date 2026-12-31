@@ -1,3 +1,15 @@
+## 2026-12-31 — PASS آزمون Windows PowerShell برای اسکریپت انتقال HistData
+
+- Workflow run: 52931763212؛ Job: 163876103393؛ نتیجهٔ GitHub Actions: SUCCESS.
+- اجرا روی Windows Server 2025 با Windows PowerShell 5.1 انجام شد.
+- Parser PowerShell: PASS.
+- Inventory fixture: PASS؛ اسکریپت مسیر 2009/TickData و نام HISTDATA_COM_ASCII_XAUUSD_T200903.zip را تشخیص داد، یک ردیف Manifest ساخت، اندازه و SHA-256 فایل fixture را ثبت کرد و بدون ایجاد Release از حالت Scan-only خارج شد.
+- Fixture صرفاً متن آزمایشی با نام فایل نمونه بود؛ دادهٔ بازار نبود و آپلود نشد. این PASS فقط Parser و Inventory/Manifest را تأیید می‌کند؛ اتصال gh، آپلود واقعی، ZIP CRC و Tick-level Data QA هنوز اجرا نشده‌اند.
+- Worklog و سند تاریخی با نتیجهٔ PASS به‌روز شدند. آخرین Commit ثبت نتیجهٔ سند تاریخی: 3e155f3de909dd9e27678c27741009e3391b8924.
+- گام بعد برای کاربر: روی Windows ابتدا فرمان Scan-only و سپس، پس از دیدن Manifest، فرمان دارای Upload. Release فقط Draft می‌ماند. پس از تأیید Hashهای Release، Data-QA مستقل روی محتویات ماهانه و مقایسه با HF اجرا شود.
+
+---
+
 ## 2026-12-31 — آماده‌سازی انتقال آرشیو ماهانهٔ HistData XAUUSD Tick
 
 - ساختار دادهٔ کاربر مشخص شد: پوشه‌های سالانه و زیرپوشهٔ TickData یا Tick Data؛ نام هر فایل ماهانه به‌شکل HISTDATA_COM_ASCII_XAUUSD_TYYYYMM است (نمونه: سال ۲۰۰۹، ماه ۰۳).
