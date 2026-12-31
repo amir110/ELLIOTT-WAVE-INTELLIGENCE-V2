@@ -180,7 +180,7 @@ function Get-OrCreateDraftRelease {
     $check=Invoke-Gh @('api',$endpoint) -AllowFailure
     if ($check.ExitCode -eq 0) { $release=$check.Text | ConvertFrom-Json }
     elseif ($check.Text -match 'HTTP 404|Not Found') {
-        $notes='DRAFT — NOT PUBLISHED. Original HistData XAUUSD monthly tick archives. Local archive readability, tick-row structure, price sanity checks and SHA-256 are recorded in the manifest. HF overlap comparison and redistribution-permission review are pending. Do not publish before both are accepted.'
+        $notes='DRAFT - NOT PUBLISHED. Original HistData XAUUSD monthly tick archives. Local archive readability, tick-row structure, price sanity checks and SHA-256 are recorded in the manifest. HF overlap comparison and redistribution-permission review are pending. Do not publish before both are accepted.'
         $null=Invoke-Gh @('release','create',$ReleaseTag,'--draft','--title','HistData XAUUSD Tick Archives (QA Pending)','--notes',$notes,'--repo',$Repository)
         $check=Invoke-Gh @('api',$endpoint); $release=$check.Text | ConvertFrom-Json
     } else { throw "Could not inspect the GitHub Release: $($check.Text)" }
