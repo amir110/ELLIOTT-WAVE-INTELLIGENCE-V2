@@ -26,7 +26,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 
 1. Opens a folder picker for the HistData parent folder.
 2. Finds every monthly file named `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM.zip` (or the same base name with another supported extension) under `YEAR/TickData` or `YEAR/Tick Data`. For example, it processes `2009/Tick Data/HISTDATA_COM_ASCII_XAUUSD_T200903.zip`, `...T200904.zip`, and each following month as separate files.
-3. Checks for duplicate months, missing months, year/name mismatches, and files that exceed the GitHub per-asset size limit.
+3. Derives the coverage range from the first and last monthly ZIP actually found. The earliest and latest calendar years may be partial: months before the first available file or after the last available file are not treated as missing. Gaps between the first and last available month inside either boundary year are reported; every fully enclosed calendar year is checked for all 12 months. Duplicate months, year/name mismatches, and files that exceed the GitHub per-asset size limit are also checked.
 4. Reads ZIP content without modifying or extracting the original archive.
 5. Checks timestamp, Bid, Ask, Volume, invalid rows, invalid prices, negative spreads, duplicate/out-of-order timestamps, and long gaps.
 6. Calculates SHA-256 for every source archive and creates a CSV manifest plus a QA summary under `Documents\EWI_HistData_Reports`.
@@ -35,7 +35,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 
 The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
 
-## Resume behavior
+## Monthly coverage rule\n\nThe script does not assume that the smallest or largest year contains all 12 months. For example, an initial year containing only March through December and a latest year containing only January through November are both valid boundaries. It checks month continuity within the observed span of each boundary year and requires January through December in calendar years fully between them. Missing months outside the discovered first/last file range are never reported. The summary field `MissingMonthsWithinYearCoverage` counts only missing months inside those checked spans.\n\n## Resume behavior
 
 If the connection is interrupted, run the same command again. Assets whose size and SHA-256 digest already match GitHub are skipped. A same-name asset with different content is not overwritten.
 
