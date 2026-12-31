@@ -20,7 +20,7 @@
   - uploader: 7f88a838f2d3c6eeaf638b7dd887653ba3658278
   - guide: c9786628d6d0992f3505232a115d4adf246f421c
   - workflow: f37839aa1c0cdf1f868fb3a62c63456fd3a69191
-- Workflow run 52931763212 در زمان نگارش در حال اجرا بود؛ نتیجهٔ PASS هنوز ثبت نشده و باید بعداً کنترل شود.
+- وضعیت لحظه‌ای هنگام تدوین: Workflow run 52931763212 در حال اجرا بود؛ نتیجهٔ قطعی آن در ورودی بعدی Worklog ثبت شده است (SUCCESS / Parser و Inventory fixture PASS).
 - **مرز وضعیت:** کاربر هنوز فایل‌ها را انتقال نداده است؛ هیچ Release مربوط به HistData ایجاد نشده، هیچ Tick-level Data QA یا HF overlap comparison اجرا نشده، و داده هنوز پذیرفته نشده است. مجوز بازنشر عمومی نیز تأیید نشده؛ Draft را نباید Publish کرد.
 - گام بعد: تأیید نتیجهٔ Workflow؛ سپس کاربر روی Windows ابتدا Scan-only را روی پوشهٔ والد سال‌ها اجرا کند و Manifest/گزارش را ببیند، بعد فرمان دارای Upload را اجرا کند. پس از تأیید موفقیت Release و digestها، کیت Data-QA کامل برای ساختار داخلی ZIPها آماده/اجرا شود. هیچ‌یک از اجرای Indicator/DLL/MT5 یا Root acceptance gate تحت تأثیر این کار نیست.
 
