@@ -1,4 +1,4 @@
-# Single-File HistData XAUUSD Tick Upload Tool
+# Single-Script HistData XAUUSD Monthly Tick Upload Tool
 
 ## Files and folders
 
@@ -6,7 +6,7 @@ The PowerShell script and your HistData files do **not** need to be in the same 
 
 - Save the script anywhere convenient. The example below assumes it is saved in your Windows Downloads folder.
 - Keep your HistData folder wherever it is currently stored. Do not move or rename your data.
-- When the script starts, it opens a folder picker. Select the parent folder that contains the year folders (for example, `2009`, `2010`, and so on). The script then finds `TickData` or `Tick Data` inside each year folder.
+- When the script starts, it opens a folder picker. Select the parent folder that contains the year folders (for example, `2009`, `2010`, and so on). Inside each year, the script finds the `TickData` or `Tick Data` folder and scans **all monthly archives** in it. You do not select an individual month or a single ZIP file.
 
 ## One command to run
 
@@ -25,12 +25,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 ## What the script does
 
 1. Opens a folder picker for the HistData parent folder.
-2. Finds monthly files named `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM` under `YEAR/TickData` or `YEAR/Tick Data`.
+2. Finds every monthly file named `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM.zip` (or the same base name with another supported extension) under `YEAR/TickData` or `YEAR/Tick Data`. For example, it processes `2009/Tick Data/HISTDATA_COM_ASCII_XAUUSD_T200903.zip`, `...T200904.zip`, and each following month as separate files.
 3. Checks for duplicate months, missing months, year/name mismatches, and files that exceed the GitHub per-asset size limit.
 4. Reads ZIP content without modifying or extracting the original archive.
 5. Checks timestamp, Bid, Ask, Volume, invalid rows, invalid prices, negative spreads, duplicate/out-of-order timestamps, and long gaps.
 6. Calculates SHA-256 for every source archive and creates a CSV manifest plus a QA summary under `Documents\EWI_HistData_Reports`.
-7. Requests one explicit confirmation: type `YES` to start uploading.
+7. Requests one explicit confirmation: type `YES` to start uploading. Each monthly ZIP is uploaded as its own Release asset; the archives are not merged.
 8. Creates or resumes the GitHub Release as a Draft, uploads the monthly files separately, and verifies each remote asset size and SHA-256 digest.
 
 The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
