@@ -50,7 +50,7 @@ jobs:
           ) | Set-Content -LiteralPath $payload -Encoding ASCII
           Compress-Archive -LiteralPath $payload -DestinationPath $zip -Force
           & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports -ScanOnly -NoPause
-          if ($LASTEXITCODE -ne 0) { throw 'Runner exited with a non-zero code.' }
+          if (-not $?) { throw 'Runner invocation did not complete successfully.' }
           $manifestPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv'
           $summaryPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt'
           if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Manifest not created.' }
