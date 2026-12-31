@@ -147,18 +147,62 @@ function Test-HistDataMonth([string]$Path) {
     if ($isZip) {
         $archive=[IO.Compression.ZipFile]::OpenRead($Path)
         $entries=@($archive.Entries | Where-Object { $_.Length -gt 0 -and $_.FullName -notmatch '(^|/)(__MACOSX|\.DS_Store)(/|$)' })
-        # HistData ZIPs can include a README/TXT companion beside the actual CSV.
-        # Prefer the canonical XAUUSD monthly member; otherwise prefer one CSV,
-        # then one non-document TXT. Never treat README/NOTICE/LICENSE as ticks.
+
+        # HistData ZIPs may contain a README/TXT companion beside the real CSV.
+        # Prefer the canonical monthly XAUUSD member. Otherwise prefer one CSV,
+        # then one non-document TXT. Do not count README/NOTICE/LICENSE as ticks.
         $canonical=@($entries | Where-Object {
-            $_.Name -match '(?i)^(DAT_ASCII_XAUUSD_T_?\d{6}|HISTDATA_COM_ASCII_XAUUSD_T\d{6})(\.(csv|txt))?
-        $dataEntry=$entry.FullName; $uncompressedBytes=[int64]$entry.Length; $archiveType='ZIP'
+            $_.Name -match '(?i)^(DAT_ASCII_XAUUSD_T_?\d{6}|HISTDATA_COM_ASCII_XAUUSD_T\d{6})(\.(csv|txt))?$'
+        })
+        if ($canonical.Count -eq 1) {
+            $data=$canonical
+        } elseif ($canonical.Count -gt 1) {
+            $archive.Dispose()
+            $names=($canonical | ForEach-Object { $_.FullName }) -join ', '
+            throw "Archive $([IO.Path]::GetFileName($Path)) has multiple canonical XAUUSD data members: $names"
+        } else {
+            $csv=@($entries | Where-Object { $_.Name -match '(?i)\.csv$' })
+            if ($csv.Count -eq 1) {
+                $data=$csv
+            } elseif ($csv.Count -gt 1) {
+                $archive.Dispose()
+                $names=($csv | ForEach-Object { $_.FullName }) -join ', '
+                throw "Archive $([IO.Path]::GetFileName($Path)) contains multiple CSV candidates and cannot be disambiguated: $names"
+            } else {
+                $text=@($entries | Where-Object {
+                    ($_.Name -match '(?i)\.txt$') -and
+                    ($_.Name -notmatch '(?i)^(readme|license|licence|notice|info|about|manifest)([-_. ]|$)')
+                })
+                if ($text.Count -eq 1) {
+                    $data=$text
+                } elseif ($text.Count -eq 0 -and $entries.Count -eq 1) {
+                    $data=$entries
+                } else {
+                    $archive.Dispose()
+                    $names=($entries | ForEach-Object { $_.FullName }) -join ', '
+                    throw "Archive $([IO.Path]::GetFileName($Path)) does not have one identifiable XAUUSD tick-data member. Entries: $names"
+                }
+            }
+        }
+        $entry=$data[0]
+        $stream=$entry.Open()
+        $archiveEntries=$archive.Entries.Count
+        $dataEntry=$entry.FullName
+        $uncompressedBytes=[int64]$entry.Length
+        $archiveType='ZIP'
     } else {
-        $stream=[IO.File]::OpenRead($Path); $archiveEntries=1
-        $dataEntry=[IO.Path]::GetFileName($Path); $uncompressedBytes=(Get-Item -LiteralPath $Path).Length; $archiveType='PLAIN_TEXT'
+        $stream=[IO.File]::OpenRead($Path)
+        $archiveEntries=1
+        $dataEntry=[IO.Path]::GetFileName($Path)
+        $uncompressedBytes=(Get-Item -LiteralPath $Path).Length
+        $archiveType='PLAIN_TEXT'
     }
-    try { $metrics=Read-TickStream -Stream $stream -SourceName $dataEntry }
-    finally { $stream.Dispose(); if ($null -ne $archive) { $archive.Dispose() } }
+    try {
+        $metrics=Read-TickStream -Stream $stream -SourceName $dataEntry
+    } finally {
+        $stream.Dispose()
+        if ($null -ne $archive) { $archive.Dispose() }
+    }
     $status='PASS'
     if ($metrics.MalformedRows -gt 0 -or $metrics.BadPriceRows -gt 0 -or $metrics.InvalidVolumeRows -gt 0 -or $metrics.NegativeSpreadRows -gt 0 -or $metrics.OutOfOrderTimestamps -gt 0) { $status='WARN' }
     [pscustomobject]@{ ArchiveType=$archiveType; ArchiveEntries=$archiveEntries; DataEntry=$dataEntry; UncompressedBytes=$uncompressedBytes; Metrics=$metrics; QAStatus=$status }
