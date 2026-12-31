@@ -62,3 +62,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downlo
 - مقایسهٔ بازه مشترک HistData و HF هنوز PENDING است و باید جداگانه اجرا شود؛ دو Feed پیش از فهم اختلافاتشان با هم ادغام نمی‌شوند.
 - مجوز بازنشر عمومی HistData هنوز تأیید نشده است.
 - Release فقط Draft می‌ماند. آن را Publish نکن؛ انتشار فقط پس از تکمیل مقایسه با HF و تأیید مستقل مجوز بازنشر قابل بررسی است.
+
+## نتیجهٔ آزمون خودکار Windows PowerShell 5.1
+
+- Workflow run: 52935837276 — SUCCESS.
+- اجرا روی Windows Server 2025 / Windows PowerShell 5.1.
+- Parser: PASS.
+- آرشیو ZIP آزمایشی: PASS؛ یک فایل ASCII داخل ZIP باز و خوانده شد.
+- Tick parser: PASS؛ دو رکورد با timestamp میلی‌ثانیه‌ای بدون نقطه، Bid، Ask و Volume عددی درست خوانده شدند.
+- QA: PASS؛ صفر ردیف خراب، صفر قیمت نامعتبر، صفر Volume نامعتبر، صفر Ask<BID، صفر timestamp تکراری یا خارج از ترتیب.
+- تبدیل EST ثابت به UTC: PASS؛ نمونهٔ 2009-03-02 00:00:01.000 به 2009-03-02 05:00:01.000Z تبدیل شد.
+- SHA-256 درج‌شده در Manifest با ZIP محلی fixture برابر بود.
+- Fixture کاملاً ساختگی و ایزوله بود؛ هیچ دادهٔ بازار واقعی یا Release آپلود نشد.
