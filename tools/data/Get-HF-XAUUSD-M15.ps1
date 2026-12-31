@@ -19,11 +19,11 @@ function Get-Sha256([string]$Path) {
 }
 
 function Get-ReleaseAsset([object]$Release, [string]$Name) {
-    $matches = @($Release.assets | Where-Object { $_.name -eq $Name })
-    if ($matches.Count -ne 1) {
-        throw "Expected one Release asset named '$Name'; found $($matches.Count)."
+    $assetMatches = @($Release.assets | Where-Object { $_.name -eq $Name })
+    if ($assetMatches.Count -ne 1) {
+        throw "Expected one Release asset named '$Name'; found $($assetMatches.Count)."
     }
-    return $matches[0]
+    return $assetMatches[0]
 }
 
 function Save-VerifiedAsset([object]$Asset, [string]$Destination, [string]$ExpectedSha256 = $null) {
