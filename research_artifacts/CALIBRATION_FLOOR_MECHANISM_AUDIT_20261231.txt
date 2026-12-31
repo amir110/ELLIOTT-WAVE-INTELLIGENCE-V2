@@ -1,0 +1,33 @@
+CALIBRATION FLOOR MECHANISM AUDIT — 2026-12-31
+Scope: source read-through only; no code changes and no tests/builds in this audit.
+
+SOURCE PATHS
+- src/ew_sub_resolver.cpp:105-128
+- src/ew_legacy_calibration.cpp:128-147
+- src/ew_legacy_calibration.cpp:274-349
+
+FINDINGS
+1) minSwingBars is not an actual minimum number of elapsed candles. In the causal LEGACY path it multiplies averageLogRange to form a price-movement/reversal threshold:
+   floorThreshold = minSwingBars * averageLogRange.
+   MetadataAt then takes max(sensitivity * rollingWindowRange, floorThreshold).
+   The swing builder confirms an internal swing when the move against the current extreme reaches that threshold; it does not enforce a minimum bar-count spacing.
+
+2) The child resolver also has an earlier range gate:
+   if (parentRange < 2 * floorThreshold) -> RANGE_UNRESOLVED.
+   Therefore lowering minSwingBars changes both the swing reversal amplitude and whether short-range child requests are allowed to attempt construction.
+
+3) LEGACY mode evaluates three sensitivity multipliers (1.0, 0.65, 0.4), but each effective scale threshold is max(subSens * multiplier * parentRange, floorThreshold). If the floor dominates all three, the scales are mathematically identical. The same swing vector across three scale indices in that case is expected behavior, not by itself an implementation defect.
+
+4) Per-bar causal calibration metadata is built from a rolling calibration profile; the focused runner pins the parent Pivot Ledger and endpoint geometry while varying minSwingBars for child construction. The variation is research-only and does not alter stored parent Pivot locations.
+
+FLOOR / RANGE GATE VALUES FOR THE EXPERIMENT
+Using averageLogRange=0.0016929710972:
+- minSwingBars 2.5: floor=0.0042324277430; 2x range gate=0.0084648554860.
+- minSwingBars 1.5: floor=0.0025394566458; 2x range gate=0.0050789132916.
+- minSwingBars 1.0: floor=0.0016929710972; 2x range gate=0.0033859421944.
+
+INTERPRETATION
+Lowering the parameter can (a) register smaller counter-swings, (b) move more child intervals past RANGE_UNRESOLVED, and (c) expand recursive candidate search. It therefore changes more than a simple bar-spacing setting. The observed alternate-count growth 272 -> 400 -> 569 is consistent with broader search, but does not establish improved count quality.
+
+RECOMMENDATION BOUNDARY
+Do not rename the parameter or change its Production value as part of this audit. Document the semantics accurately; later assess the parameter on independent Root examples and measure false positives, completeness, and count stability before any global calibration decision. No source, policy, threshold, ABI, or Release was changed.
