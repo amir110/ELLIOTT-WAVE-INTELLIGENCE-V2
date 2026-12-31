@@ -1,0 +1,37 @@
+EWI CALIBRATION-FLOOR COUNTERFACTUAL — RESULTS
+Date: 2026-12-31
+Scope: research-only focused COLD_REPLAY; no Production changes
+
+INPUTS
+CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+Full Return/Pivot Ledger SHA-256: 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6440605037b95
+Source kit SHA-256: ade1ba223eeecd04a68f149c4325d0629e2f2edf64461d82d5b5886afe4e39af
+Parent pivots, parent endpoints, data, Pivot Ledger, and all other settings were identical.
+
+VARIANTS
+minSwingBars=2.5 -> floor=0.0042324277430; trace SHA-256=1f3a699503ddeb2b25f1f3c37c16afa4a133f740994397db1c212968774f9fa8; alternate records=272
+minSwingBars=1.5 -> floor=0.0025394566458; trace SHA-256=f04efa3a58b5077e47aa6b162e590747752bec253660cab04fd9a7281ef1ed5f; alternate records=400
+minSwingBars=1.0 -> floor=0.0016929710972; trace SHA-256=e66ca2c4533632c0936a9640dc1f616c43d58fa6c7a9ddded1f04b93f2771c22; alternate records=569
+
+RESULTS
+- G3:A/C remain unresolved at all values.
+- G3:E remains the same generic correction, patternBit=0, POLICY_REVIEW at all values.
+- G5:A: both full-span alternatives (Leading Diagonal 5-leg and corrective-3 Zigzag) become fully child-validated at 1.5 and 1.0; neither is complete at 2.5. Both interpretations remain alternatives; no unique count selected.
+- G5:B: child2 validates at 1.5 and 1.0; child3 remains NO_CANDIDATE.
+- G5:C: a motive-five candidate appears at 1.5 and 1.0, but internal children remain incomplete.
+- G6:W1 remains incomplete at all values.
+- Root remains below 20/20 validated; no Root promotion.
+
+G3:E RATIO CHECK
+Pivot prices: 46871 HIGH 5118.815; 46980 LOW 4877.255; 47095 HIGH 5051.678; 47237 LOW 4840.095.
+With useLog=true: A=0.048340405349; B=0.035137903721; C=0.042786116688; B/A=0.726884755456; C/A=0.885100494698.
+Linear distance ratios: B/A=0.722069051167; C/A=0.875902467296.
+Both B/A metrics are below 0.90. The engine's stored ratios are correct for its log-price metric.
+
+TRIANGLE
+Triangle mode and pattern were active and attempted on all three scales for G3:E; no raw Triangle candidate was produced. The E-specific nested-triangle permission is consistent with EWI Waveopedia; other published guidelines also mention rare C/D nesting, a separate policy-scope question.
+
+BUILD / TEST STATUS
+Debug domain target build PASS; focused runner compile PASS; three focused runs completed.
+No CTest, Full 24M, Parity, MT5, Release, or ABI gate was run.
+No production parameter, Flat 0.90 rule, Elliott rule, pattern permission, ABI, or Release changed.
