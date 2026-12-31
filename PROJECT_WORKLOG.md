@@ -4991,3 +4991,12 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - Windows workflow URL: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52925683252
 - پس از این نتیجه، PowerShell script در tools/data/Get-HF-XAUUSD-M15.ps1 تنها فایل تحویل Windows است؛ حالت پیش‌فرض 6MB processed M15 را می‌گیرد و 2.65GB raw archive فقط با option صریح -DownloadRawParquet دریافت می‌شود.
 - Raw source data در همان Release نگهداری می‌شود؛ user نیازی به دانلود/آپلود جهت ادامهٔ تحلیل به ChatGPT ندارد. GitHub Actions can use the release asset directly in subsequent research workflows.
+
+
+### اصلاح صراحت ساختار ماهانهٔ HistData و گسترش آزمون چندفایلی — ۳۱ دسامبر ۲۰۲۶
+
+- ساختار واقعی ورودی تأیید شد: هر پوشهٔ سال شامل پوشهٔ `Tick Data` است و درون آن چندین ZIP مستقل ماهانه قرار دارد؛ برای ۲۰۰۹ نمونه‌ها از `HISTDATA_COM_ASCII_XAUUSD_T200903.zip` تا `T200912.zip` هستند.
+- بازبینی کد نشان داد پیمایش اسکریپت از قبل تمام فایل‌های زیرپوشهٔ سال را پیدا می‌کند و نام `Tick Data` را نیز با حذف فاصله شناسایی می‌کند؛ هر ZIP با YearMonth جداگانه وارد Manifest و به‌صورت asset مستقل Release آپلود می‌شود. ابهام از عنوان Single-File و محدود بودن fixture قبلی به یک ZIP ناشی می‌شد، نه از حلقهٔ کشف ماهانه.
+- عنوان و توضیحات Runner/Guide اصلاح شد تا روشن باشد «یک اسکریپت» برای «تمام آرشیوهای ماهانه» اجرا می‌شود و ZIPها ادغام نمی‌شوند.
+- آزمون Windows PowerShell 5.1 از یک ZIP به ده ZIP مصنوعی مستقل در مسیر واقعی `2009/Tick Data` (ماه‌های 200903 تا 200912) توسعه یافت. Gate جدید تعداد ۱۰ ردیف Manifest، ترتیب/شناسهٔ ماه‌ها، دو Tick معتبر در هر فایل، وضعیت QA، عدم فقدان ماه و گزارش OverallQA را کنترل می‌کند. دادهٔ fixture صرفاً synthetic و فقط برای آزمون است و هرگز آپلود نمی‌شود.
+- این آزمون فقط منطق کشف/QA آرشیوها را اثبات می‌کند؛ هیچ دادهٔ واقعی کاربر بررسی یا آپلود نشده و Release همچنان Draft-only می‌ماند تا مجوز بازتوزیع و مقایسهٔ overlap با HF تعیین تکلیف شوند.
