@@ -211,3 +211,15 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 - SHA-256: 71878b5db551a0b99879ce8fb170544e834162e2ae6527808f143b3c13e0e366
 - Source read-through confirmed that minSwingBars scales a log-range reversal floor and the child resolver's 2x parent-range gate; it is not a literal minimum number of bars. Three scale multipliers collapse to the same effective threshold when that floor dominates.
 - This is source audit only; no source changes, build, or tests were run. Production value and semantics remain unchanged.
+
+
+## Independent Root and Top-level sensitivity — ۳۱ دسامبر ۲۰۲۶
+
+- گزارش: docs/EWI_INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_20261231_FA.md
+- نتایج/Hashها: research_artifacts/INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_RESULTS_20261231.txt
+- Runner گروه‌های مستقل: research_artifacts/EWI_FOCUSED_ROOT_INDEPENDENT_SENSITIVITY_20261231.cpp
+- Runner بازسازی Top: research_artifacts/EW_TOP_LEVEL_SWING_SENSITIVITY_20261231.cpp
+- آرشیو محلی شش اجرا و دو Runner: EWI_INDEPENDENT_ROOT_SENSITIVITY_TRACE_20261231.zip؛ SHA-256=9441dd559074317be44aa7fd75f9de90a74a2f2d59515d9b6c025ed525f5dea3.
+- Source SHAها: independent runner=f5180d21c632df1ecb36380de623369d307fe0ba1d3d0bd997a88a765874b1e0؛ top runner=2b56897f0d6807aac945aa8ea45c4e5c7ff1af60851e335c29f60e3d1a311aac.
+- شش log SHAها در فایل Results ثبت شده‌اند. هر سه Parent مستقل و هر 11 child در هر سه کف valid ماندند. Top baseline 276/276 و 21 مرز Root در همهٔ مقدارها دقیقاً بازتولید شد.
+- این مرحله focused است؛ Full Analysis/Full 24M، CTest، Parity، MT5، Release و ABI gate اجرا نشدند. هیچ Production behavior یا تنظیمات Release تغییر نکردند.
