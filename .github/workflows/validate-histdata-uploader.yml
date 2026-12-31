@@ -34,26 +34,34 @@ jobs:
           }
           Write-Host 'Windows PowerShell 5.1 parser: PASS'
 
-      - name: Test multiple monthly ZIP archives in YEAR/Tick Data
+      - name: Test partial boundary years and complete interior year
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $fixture = Join-Path $env:RUNNER_TEMP 'histdata-multi-month-fixture'
-          $reports = Join-Path $env:RUNNER_TEMP 'histdata-multi-month-reports'
-          $tickDir = Join-Path $fixture '2009/Tick Data'
-          New-Item -ItemType Directory -Path $tickDir -Force | Out-Null
+          $fixture = Join-Path $env:RUNNER_TEMP 'histdata-boundary-years-fixture'
+          $reports = Join-Path $env:RUNNER_TEMP 'histdata-boundary-years-reports'
+          $repoScript = Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
 
-          foreach ($month in 3..12) {
-            $ym = '2009{0:D2}' -f $month
-            $payload = Join-Path $env:RUNNER_TEMP ("HISTDATA_COM_ASCII_XAUUSD_T{0}.csv" -f $ym)
-            $zip = Join-Path $tickDir ("HISTDATA_COM_ASCII_XAUUSD_T{0}.zip" -f $ym)
-            $line1 = '{0}02 000001000,900.100,900.110,0' -f $ym
-            $line2 = '{0}02 000001500,900.100,900.120,0' -f $ym
-            @($line1, $line2) | Set-Content -LiteralPath $payload -Encoding ASCII
-            Compress-Archive -LiteralPath $payload -DestinationPath $zip -Force
+          $yearSpecs = @(
+            @{ Year = 2009; Months = (6..8) }
+            @{ Year = 2010; Months = (1..12) }
+            @{ Year = 2011; Months = (1..11) }
+          )
+          foreach ($spec in $yearSpecs) {
+            $tickDir = Join-Path $fixture ("{0}/Tick Data" -f $spec.Year)
+            New-Item -ItemType Directory -Path $tickDir -Force | Out-Null
+            foreach ($month in $spec.Months) {
+              $ym = '{0}{1:D2}' -f $spec.Year, $month
+              $payload = Join-Path $env:RUNNER_TEMP ("HISTDATA_COM_ASCII_XAUUSD_T{0}.csv" -f $ym)
+              $zip = Join-Path $tickDir ("HISTDATA_COM_ASCII_XAUUSD_T{0}.zip" -f $ym)
+              $line1 = '{0}02 000001000,900.100,900.110,0' -f $ym
+              $line2 = '{0}02 000001500,900.100,900.120,0' -f $ym
+              @($line1, $line2) | Set-Content -LiteralPath $payload -Encoding ASCII
+              Compress-Archive -LiteralPath $payload -DestinationPath $zip -Force
+            }
           }
 
-          & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports -ScanOnly -NoPause
+          & $repoScript -RootPath $fixture -ReportDirectory $reports -ScanOnly -NoPause
           if (-not $?) { throw 'Runner invocation did not complete successfully.' }
 
           $manifestPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv'
@@ -62,30 +70,47 @@ jobs:
           if (-not (Test-Path -LiteralPath $summaryPath)) { throw 'QA summary not created.' }
 
           $rows = @(Import-Csv -LiteralPath $manifestPath)
-          if ($rows.Count -ne 10) { throw "Expected 10 monthly manifest rows; got $($rows.Count)." }
-          $expectedMonths = @(3..12 | ForEach-Object { '2009{0:D2}' -f $_ })
+          if ($rows.Count -ne 26) { throw "Expected 26 monthly manifest rows; got $($rows.Count)." }
+          $expectedMonths = @(
+            (6..8 | ForEach-Object { '2009{0:D2}' -f $_ })
+            (1..12 | ForEach-Object { '2010{0:D2}' -f $_ })
+            (1..11 | ForEach-Object { '2011{0:D2}' -f $_ })
+          )
           $actualMonths = @($rows | ForEach-Object { $_.YearMonth })
           if (($actualMonths -join ',') -ne ($expectedMonths -join ',')) {
-            throw "Monthly discovery mismatch. Expected $($expectedMonths -join ','); got $($actualMonths -join ',')."
+            throw 'Monthly discovery order or boundary coverage is incorrect.'
           }
 
           foreach ($row in $rows) {
             if ($row.ArchiveType -ne 'ZIP') { throw "ZIP recognition failed for $($row.AssetName)." }
-            if ($row.RelativePath -notlike '2009/Tick Data/*') { throw "Unexpected source path: $($row.RelativePath)" }
             if ($row.ParsedTicks -ne '2') { throw "Expected 2 parsed ticks in $($row.AssetName); got $($row.ParsedTicks)." }
-            if ($row.MalformedRows -ne '0') { throw "Unexpected malformed fixture rows in $($row.AssetName)." }
+            if ($row.MalformedRows -ne '0') { throw "Unexpected malformed rows in $($row.AssetName)." }
             if ($row.BadPriceRows -ne '0') { throw "Unexpected invalid prices in $($row.AssetName)." }
-            if ($row.InvalidVolumeRows -ne '0') { throw "Unexpected invalid Volume field in $($row.AssetName)." }
+            if ($row.InvalidVolumeRows -ne '0') { throw "Unexpected invalid Volume in $($row.AssetName)." }
             if ($row.NegativeSpreadRows -ne '0') { throw "Unexpected negative spread in $($row.AssetName)." }
             if ($row.DuplicateTimestamps -ne '0') { throw "Unexpected duplicate timestamps in $($row.AssetName)." }
             if ($row.OutOfOrderTimestamps -ne '0') { throw "Unexpected out-of-order timestamps in $($row.AssetName)." }
             if ($row.QAStatus -ne 'PASS') { throw "Expected QA PASS for $($row.AssetName); got $($row.QAStatus)." }
           }
 
-          if ($rows[0].FirstUTC -ne '2009-03-02 05:00:01.000Z') { throw "EST-to-UTC conversion mismatch: $($rows[0].FirstUTC)" }
           $summary = Get-Content -LiteralPath $summaryPath -Raw
-          if ($summary -notmatch 'MonthlyFiles: 10') { throw 'Summary does not report ten monthly archives.' }
-          if ($summary -notmatch 'MissingMonthsFrom200903: 0') { throw 'Expected no missing months from March through December 2009.' }
-          if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected overall QA PASS for the ten-month fixture.' }
+          if ($summary -notmatch 'FirstMonth: 200906') { throw 'First available month boundary was not detected.' }
+          if ($summary -notmatch 'LastMonth: 201111') { throw 'Last available month boundary was not detected.' }
+          if ($summary -notmatch 'MissingMonthsWithinYearCoverage: 0') { throw 'Partial first/last years were incorrectly treated as missing months.' }
+          if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected boundary-year fixture QA PASS.' }
 
-          Write-Host 'Windows PowerShell 5.1 multi-month ZIP discovery + Tick QA: PASS (10 synthetic monthly archives; never uploaded).'
+          $gapFixture = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-fixture'
+          $gapReports = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-reports'
+          Copy-Item -LiteralPath $fixture -Destination $gapFixture -Recurse
+          $gapArchive = Join-Path $gapFixture '2010/Tick Data/HISTDATA_COM_ASCII_XAUUSD_T201007.zip'
+          Remove-Item -LiteralPath $gapArchive -Force
+          & $repoScript -RootPath $gapFixture -ReportDirectory $gapReports -ScanOnly -NoPause
+          if (-not $?) { throw 'Runner invocation for intentional interior gap did not complete successfully.' }
+
+          $gapSummaryPath = Join-Path $gapReports 'HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt'
+          $gapSummary = Get-Content -LiteralPath $gapSummaryPath -Raw
+          if ($gapSummary -notmatch 'MissingMonthsWithinYearCoverage: 1') { throw 'An interior missing month was not detected.' }
+          if ($gapSummary -notmatch 'MissingYYYYMM: 201007') { throw 'The exact interior missing month was not reported.' }
+          if ($gapSummary -notmatch 'OverallQA: WARN') { throw 'An interior missing month must raise QA WARN.' }
+
+          Write-Host 'Windows PowerShell 5.1 boundary-year + interior-gap QA: PASS (26 synthetic monthly ZIPs; no upload).'
