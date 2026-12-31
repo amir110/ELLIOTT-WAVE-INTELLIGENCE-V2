@@ -192,3 +192,15 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 - Evidence SHA-256: 0994f80711fe703ca82f4142f01e7a01324750dd4103318c74bd828c17f26fae
 - Focused replay log SHA-256: ccd404cdb961ddcb2b6fac50c4635235e6398dbc72854f8b044a175a32c2ba87
 - Finding: causal floorThreshold dominates all three sensitivity multipliers for G3:A child leg2 and G5:B child legs2/3; their effective thresholds are identical and each scale emits two swings. This is diagnostic only; no floor/threshold change or Root promotion.
+
+
+## Calibration-floor counterfactual — ۳۱ دسامبر ۲۰۲۶
+
+خلاصه و ابزار اجرای مقایسهٔ پژوهشی کف کالیبراسیون در main ثبت شدند:
+- docs/EWI_CALIBRATION_FLOOR_COUNTERFACTUAL_SUMMARY_20261231_FA.md
+- research_artifacts/CALIBRATION_FLOOR_COUNTERFACTUAL_RESULTS_20261231.txt
+- research_artifacts/EWI_FOCUSED_ROOT_TRACE_COUNTERFACTUAL_20261231.cpp
+
+سه لاگ کامل در آرشیو مستقل CALIBRATION_FLOOR_COUNTERFACTUAL_TRACE_20261231.zip نگهداری شده‌اند؛ SHA-256=34a2239feb10c63acc11a256c93552756dadfda29b2c323103430a48ed0485e8. Runner source SHA-256=825fee44b236aa8b414301c57ccd38bbe0dbfe8a558d161988b05b1ff8c00269. لاگ‌ها: minSwingBars=2.5 SHA-256=1f3a699503ddeb2b25f1f3c37c16afa4a133f740994397db1c212968774f9fa8؛ مقدار 1.5 SHA-256=f04efa3a58b5077e47aa6b162e590747752bec253660cab04fd9a7281ef1ed5f؛ مقدار 1.0 SHA-256=e66ca2c4533632c0936a9640dc1f616c43d58fa6c7a9ddded1f04b93f2771c22.
+
+این‌ها Focused COLD_REPLAY پژوهشی هستند، نه Full 24M. ورودی‌ها canonical XAUUSD M15 و Full Pivot/Return Ledger pinned باقی ماندند. Build Debug هدف ew_v17014_domain، کامپایل Runner و هر سه Replay موفق شدند. CTest، Full 24M، Parity، MT5، Release و ABI gate تکرار نشدند. هیچ رفتار Production یا تنظیمات Release تغییر نکرد.
