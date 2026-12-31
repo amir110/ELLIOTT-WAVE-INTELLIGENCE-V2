@@ -5009,3 +5009,5 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - فیلد خلاصه از `MissingMonthsFrom200903` به `MissingMonthsWithinYearCoverage` تغییر کرد تا دامنهٔ کنترل را درست نشان دهد.
 - آزمون Windows PowerShell 5.1 توسعه یافت: fixture شامل سال آغاز ناقص (2009: ماه‌های 06–08)، سال میانی کامل (2010: ماه‌های 01–12) و سال پایانی ناقص (2011: ماه‌های 01–11) است. انتظار PASS بدون کسری کاذب؛ سپس ZIP ماه 201007 عمداً حذف می‌شود تا انتظار WARN و گزارش دقیق همان ماه کنترل شود.
 - این آزمون از دادهٔ مصنوعی صرفاً برای تست استفاده می‌کند؛ هنوز ZIPهای واقعی کاربر پردازش یا آپلود نشده‌اند. Release همچنان Draft-only است.
+
+- نتیجهٔ اجرای CI: GitHub Actions Run ID=52938455466، Windows PowerShell 5.1، status=completed / conclusion=success؛ Parser PASS و هر دو سناریوی boundary-year PASS. سناریوی سالم با 26 ZIP مصنوعی OverallQA=PASS بود؛ پس از حذف عمدی 201007، فقط همان ماه به‌عنوان missing گزارش و OverallQA=WARN شد. لینک اجرا: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52938455466.
