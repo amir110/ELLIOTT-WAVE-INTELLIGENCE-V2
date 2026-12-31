@@ -147,6 +147,8 @@ function Test-HistDataMonth([string]$Path) {
     $probe.Dispose()
     $isZip=($n -ge 4 -and $magic[0] -eq 0x50 -and $magic[1] -eq 0x4B)
     $archive=$null
+    $gapReportEntries=@()
+    $gapReportNames=''
 
     if ($isZip) {
         $archive=[IO.Compression.ZipFile]::OpenRead($Path)
@@ -154,42 +156,32 @@ function Test-HistDataMonth([string]$Path) {
             $_.Length -gt 0 -and $_.FullName -notmatch '(^|/)(__MACOSX|\.DS_Store)(/|$)'
         })
 
-        # HistData ZIPs may include a README/TXT companion beside the real CSV.
-        # Prefer a canonical monthly XAUUSD member, then one CSV, then one
-        # non-document TXT. README and other documentation are never tick data.
-        $canonical=@($entries | Where-Object {
-            $_.Name -match '(?i)^(DAT_ASCII_XAUUSD_T_?\d{6}|HISTDATA_COM_ASCII_XAUUSD_T\d{6})(\.(csv|txt))?$'
+        # HistData CSV members contain tick rows. TXT members are optional
+        # gap reports and must never be selected or parsed as tick data.
+        $gapReportEntries=@($entries | Where-Object { $_.Name -match '(?i)\.txt$' })
+        $gapReportNames=($gapReportEntries | ForEach-Object { $_.FullName }) -join ';'
+
+        $canonicalCsv=@($entries | Where-Object {
+            $_.Name -match '(?i)^(DAT_ASCII_XAUUSD_T_?\d{6}|HISTDATA_COM_ASCII_XAUUSD_T\d{6})\.csv$'
         })
         $csv=@($entries | Where-Object { $_.Name -match '(?i)\.csv$' })
-        $text=@($entries | Where-Object {
-            ($_.Name -match '(?i)\.txt$') -and
-            ($_.Name -notmatch '(?i)^(readme|license|licence|notice|info|about|manifest)([-_. ]|$)')
-        })
 
-        if ($canonical.Count -eq 1) {
-            $entry=$canonical[0]
-        } elseif ($canonical.Count -gt 1) {
+        if ($canonicalCsv.Count -eq 1) {
+            $entry=$canonicalCsv[0]
+        } elseif ($canonicalCsv.Count -gt 1) {
             $archive.Dispose()
-            $names=($canonical | ForEach-Object { $_.FullName }) -join ', '
-            throw "Archive $([IO.Path]::GetFileName($Path)) has multiple canonical XAUUSD data members: $names"
+            $names=($canonicalCsv | ForEach-Object { $_.FullName }) -join ', '
+            throw "Archive $([IO.Path]::GetFileName($Path)) has multiple canonical XAUUSD CSV tick-data members: $names"
         } elseif ($csv.Count -eq 1) {
             $entry=$csv[0]
         } elseif ($csv.Count -gt 1) {
             $archive.Dispose()
             $names=($csv | ForEach-Object { $_.FullName }) -join ', '
-            throw "Archive $([IO.Path]::GetFileName($Path)) contains multiple CSV candidates and cannot be disambiguated: $names"
-        } elseif ($text.Count -eq 1) {
-            $entry=$text[0]
-        } elseif ($text.Count -gt 1) {
-            $archive.Dispose()
-            $names=($text | ForEach-Object { $_.FullName }) -join ', '
-            throw "Archive $([IO.Path]::GetFileName($Path)) contains multiple TXT data candidates: $names"
-        } elseif ($entries.Count -eq 1) {
-            $entry=$entries[0]
+            throw "Archive $([IO.Path]::GetFileName($Path)) contains multiple CSV tick-data candidates and cannot be disambiguated: $names"
         } else {
             $archive.Dispose()
             $names=($entries | ForEach-Object { $_.FullName }) -join ', '
-            throw "Archive $([IO.Path]::GetFileName($Path)) does not have one identifiable XAUUSD tick-data member. Entries: $names"
+            throw "Archive $([IO.Path]::GetFileName($Path)) contains no CSV tick-data member. TXT gap reports are optional and are not tick data. Entries: $names"
         }
 
         $stream=$entry.Open()
@@ -221,6 +213,8 @@ function Test-HistDataMonth([string]$Path) {
         ArchiveEntries=$archiveEntries
         DataEntry=$dataEntry
         UncompressedBytes=$uncompressedBytes
+        GapReportEntries=$gapReportEntries.Count
+        GapReportNames=$gapReportNames
         Metrics=$metrics
         QAStatus=$status
     }
