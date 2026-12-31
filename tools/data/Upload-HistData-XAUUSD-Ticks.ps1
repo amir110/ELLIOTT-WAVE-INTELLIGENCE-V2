@@ -252,12 +252,26 @@ try {
 
     $present=@{}; foreach ($r in $rows) { $present[$r.YearMonth]=$true }
     $missing=New-Object System.Collections.Generic.List[string]
-    $cursor=[datetime]::ParseExact('20090301','yyyyMMdd',[Globalization.CultureInfo]::InvariantCulture)
-    $last=[datetime]::ParseExact($rows[$rows.Count-1].YearMonth+'01','yyyyMMdd',[Globalization.CultureInfo]::InvariantCulture)
-    while ($cursor -le $last) {
-        $key=$cursor.ToString('yyyyMM',[Globalization.CultureInfo]::InvariantCulture)
-        if (-not $present.ContainsKey($key)) { $missing.Add($key) }
-        $cursor=$cursor.AddMonths(1)
+    $firstYear=[int]$rows[0].YearMonth.Substring(0,4)
+    $lastYear=[int]$rows[$rows.Count-1].YearMonth.Substring(0,4)
+
+    # The first and last calendar years may be partial. Check only the observed
+    # month span inside each boundary year; require all 12 months only for years
+    # fully enclosed by the available data range.
+    for ($year=$firstYear; $year -le $lastYear; $year++) {
+        $yearRows=@($rows | Where-Object { [int]$_.YearMonth.Substring(0,4) -eq $year })
+        if ($yearRows.Count -eq 0) {
+            $startMonth=1; $endMonth=12
+        } elseif ($year -eq $firstYear -or $year -eq $lastYear) {
+            $startMonth=[int]$yearRows[0].YearMonth.Substring(4,2)
+            $endMonth=[int]$yearRows[$yearRows.Count-1].YearMonth.Substring(4,2)
+        } else {
+            $startMonth=1; $endMonth=12
+        }
+        for ($month=$startMonth; $month -le $endMonth; $month++) {
+            $key=('{0:D4}{1:D2}' -f $year,$month)
+            if (-not $present.ContainsKey($key)) { $missing.Add($key) }
+        }
     }
 
     Write-Host "Data folder: $root"
@@ -296,7 +310,7 @@ try {
         "Repository: $Repository"; "ReleaseTag: $ReleaseTag"; 'Status: DRAFT ONLY / NOT PUBLISHED'
         "OverallQA: $overallQA"; "FirstMonth: $($rows[0].YearMonth)"; "LastMonth: $($rows[$rows.Count-1].YearMonth)"
         "MonthlyFiles: $($rows.Count)"; "TotalArchiveBytes: $totalBytes"; "ParsedTicks: $totalTicks"
-        "FilesWithWarnings: $warnFiles"; "MissingMonthsFrom200903: $($missing.Count)"
+        "FilesWithWarnings: $warnFiles"; "MissingMonthsWithinYearCoverage: $($missing.Count)"
         "MalformedRows: $totalMalformed"; "BadPriceRows: $totalBadPrices"; "InvalidVolumeRows: $totalInvalidVolume"; "AskBelowBidRows: $totalNegativeSpread"
         "DuplicateTimestamps: $totalDuplicates"; "OutOfOrderTimestamps: $totalOutOfOrder"
         'Time conversion: HistData fixed EST (UTC-5), no DST; UTC = source time + 5 hours.'
@@ -310,7 +324,7 @@ try {
     Write-Host ''
     Write-Host "QA: $overallQA | Files: $($rows.Count) | Ticks: $totalTicks | Files with warnings: $warnFiles | Missing months: $($missing.Count)" -ForegroundColor Cyan
     Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
-    if ($missing.Count -gt 0) { Write-Warning ('Missing months since March 2009: '+($missing -join ', ')) }
+    if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
 
     if ($ScanOnly) {
         Write-Host 'ScanOnly: validation and reports are complete. No Release was created and nothing was uploaded.'
