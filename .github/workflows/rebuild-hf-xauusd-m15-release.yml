@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
       HF_RELEASE_TAG: hf-xauusd-ticks-2021-2026-v1
     steps:
       - name: Checkout pinned manifest and conversion tools
@@ -31,8 +31,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip'
-
+    
       - name: Install Parquet conversion dependencies
         run: |
           python -m pip install --upgrade pip
