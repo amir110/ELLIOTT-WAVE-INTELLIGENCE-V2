@@ -1,3 +1,14 @@
+## 2026-12-31 — English-only PowerShell interface and script/data location clarification
+
+- User clarified that the PowerShell console did not display Persian strings correctly and asked whether the script had to be in Downloads or beside the HistData folder.
+- All user-facing strings in `tools/data/Upload-HistData-XAUUSD-Ticks.ps1` are now English-only and ASCII-only; only a UTF-8 BOM remains at the file start for Windows PowerShell 5.1 compatibility.
+- The script can be saved in any folder. The data is not moved: the Folder Picker prompts for the parent HistData folder containing year folders. The example one-line command assumes the script itself is in Downloads; the user changes only the `-File` path when saving it elsewhere.
+- Execution guide `docs/EWI_HISTDATA_XAUUSD_TICK_UPLOAD_20261231_FA.md` was rewritten in English to remove ambiguity about script location and data location.
+- Windows validation run `52936924473`: SUCCESS on Windows PowerShell 5.1. Parser PASS and the ZIP/Tick QA fixture PASS after English-only translation.
+- The fixture is synthetic and was not uploaded. User's real HistData remains on their computer; no HistData Release was created. Tick QA on real archives and the HF overlap comparison are still pending; redistribution rights must be reviewed before public publication.
+
+---
+
 ## 2026-12-31 — تحویل Runner تک‌فایلی HistData XAUUSD و PASS آزمون Windows
 
 - بنا به درخواست کاربر، مسیر دوفرمانی قبلی (Scan-only سپس Upload) حذف شد و `tools/data/Upload-HistData-XAUUSD-Ticks.ps1` به یک Runner واحد تبدیل شد. کاربر فقط فایل را دانلود می‌کند و یک فرمان اجرا می‌کند؛ انتخاب پوشه با Folder Picker و تأیید انتقال با کلمهٔ واحد `YES` انجام می‌شود.
