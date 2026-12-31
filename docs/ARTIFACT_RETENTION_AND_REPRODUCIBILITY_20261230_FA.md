@@ -234,3 +234,14 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 - Bash SHA-256=46a40230cadc283b92dfef1cb7d437f028e5fd2099035da97df1910a9302f0e5
 - Python SHA-256=a48c9bd9925a9ed520a092a7fe689bbeae89152d1e66fd05085ff86db5933bea
 - Scripts were syntax-checked only. No historic data has yet been downloaded or quality-approved; the runtime could not resolve the Hugging Face host. The annual Dukascopy downloader is staged for execution in the user's WSL network environment if needed.
+
+
+## Derived HF XAUUSD M15 Release asset — ۳۱ دسامبر ۲۰۲۶
+
+- Existing raw archive release tag: hf-xauusd-ticks-2021-2026-v1; 10 original Parquet ZIP shards remain published.
+- Rebuild workflow: .github/workflows/rebuild-hf-xauusd-m15-release.yml; run 52925419263 PASS.
+- Derived M15 asset: HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip; size=6,303,831; SHA-256=d9d9352a76113c86a9dd41b216d67c2d9f4558573e0297ca50fcd66d3ce52346.
+- Sidecar SHA file: HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip.SHA256SUMS.txt; SHA-256=b770eb564b45bc4efc7344a0397a1c4fbb91f691544bd70eb55f3a557c2038fb.
+- M15 CSV inside asset: 118,272 bars; SHA-256=6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086; no interpolation/synthetic/gap filling/resampling.
+- Windows downloader: tools/data/Get-HF-XAUUSD-M15.ps1; Windows PowerShell 5.1 parser and end-to-end download/extract/hash check passed on Windows Server 2022 (workflow run 52925683252).
+- Release URL: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/hf-xauusd-ticks-2021-2026-v1.
