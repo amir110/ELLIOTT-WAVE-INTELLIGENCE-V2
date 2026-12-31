@@ -338,6 +338,7 @@ try {
     $manifestRows=New-Object System.Collections.Generic.List[object]
     $totalBytes=[int64]0; $totalTicks=[int64]0; $totalMalformed=[int64]0; $totalBadPrices=[int64]0; $totalInvalidVolume=[int64]0
     $totalNegativeSpread=[int64]0; $totalDuplicates=[int64]0; $totalOutOfOrder=[int64]0; $warnFiles=0
+    $totalGapReports=[int64]0; $archivesWithGapReports=0
     foreach ($r in $rows) {
         Write-Host "Checking $($r.YearMonth) ..." -NoNewline
         $qa=Test-HistDataMonth -Path $r.FullName; $m=$qa.Metrics; $sha=Get-Sha256 $r.FullName
@@ -346,9 +347,12 @@ try {
         $totalBytes+=$r.Bytes; $totalTicks+=$m.ParsedTicks; $totalMalformed+=$m.MalformedRows
         $totalBadPrices+=$m.BadPriceRows; $totalInvalidVolume+=$m.InvalidVolumeRows; $totalNegativeSpread+=$m.NegativeSpreadRows
         $totalDuplicates+=$m.DuplicateTimestamps; $totalOutOfOrder+=$m.OutOfOrderTimestamps
+        $totalGapReports+=$qa.GapReportEntries
+        if ($qa.GapReportEntries -gt 0) { $archivesWithGapReports++ }
         $manifestRows.Add([pscustomobject]@{
             YearMonth=$r.YearMonth; RelativePath=$r.RelativePath; AssetName=$r.AssetName; Bytes=$r.Bytes; SHA256=$sha
             ArchiveType=$qa.ArchiveType; ArchiveEntries=$qa.ArchiveEntries; DataEntry=$qa.DataEntry; UncompressedBytes=$qa.UncompressedBytes
+            GapReportEntries=$qa.GapReportEntries; GapReportNames=$qa.GapReportNames
             PhysicalLines=$m.PhysicalLines; HeaderLines=$m.HeaderLines; ParsedTicks=$m.ParsedTicks
             MalformedRows=$m.MalformedRows; BadPriceRows=$m.BadPriceRows; InvalidVolumeRows=$m.InvalidVolumeRows; NegativeSpreadRows=$m.NegativeSpreadRows
             DuplicateTimestamps=$m.DuplicateTimestamps; OutOfOrderTimestamps=$m.OutOfOrderTimestamps
@@ -367,6 +371,7 @@ try {
         "Repository: $Repository"; "ReleaseTag: $ReleaseTag"; 'Status: DRAFT ONLY / NOT PUBLISHED'
         "OverallQA: $overallQA"; "FirstMonth: $($rows[0].YearMonth)"; "LastMonth: $($rows[$rows.Count-1].YearMonth)"
         "MonthlyFiles: $($rows.Count)"; "TotalArchiveBytes: $totalBytes"; "ParsedTicks: $totalTicks"
+        "ArchivesWithGapReports: $archivesWithGapReports"; "TotalGapReportFiles: $totalGapReports"
         "FilesWithWarnings: $warnFiles"; "MissingMonthsWithinYearCoverage: $($missing.Count)"
         "MalformedRows: $totalMalformed"; "BadPriceRows: $totalBadPrices"; "InvalidVolumeRows: $totalInvalidVolume"; "AskBelowBidRows: $totalNegativeSpread"
         "DuplicateTimestamps: $totalDuplicates"; "OutOfOrderTimestamps: $totalOutOfOrder"
@@ -379,7 +384,7 @@ try {
     [IO.File]::WriteAllLines($summaryPath,$summaryLines,[Text.UTF8Encoding]::new($false))
 
     Write-Host ''
-    Write-Host "QA: $overallQA | Files: $($rows.Count) | Ticks: $totalTicks | Files with warnings: $warnFiles | Missing months: $($missing.Count)" -ForegroundColor Cyan
+    Write-Host "QA: $overallQA | Files: $($rows.Count) | Ticks: $totalTicks | Gap reports: $totalGapReports | Files with warnings: $warnFiles | Missing months: $($missing.Count)" -ForegroundColor Cyan
     Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
     if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
 
