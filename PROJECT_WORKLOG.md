@@ -4858,3 +4858,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - شواهد main: `docs/EWI_CALIBRATION_FLOOR_COUNTERFACTUAL_SUMMARY_20261231_FA.md`، `research_artifacts/CALIBRATION_FLOOR_COUNTERFACTUAL_RESULTS_20261231.txt` و Runner در `research_artifacts/EWI_FOCUSED_ROOT_TRACE_COUNTERFACTUAL_20261231.cpp`. آرشیو سه لاگ SHA-256=`34a2239feb10c63acc11a256c93552756dadfda29b2c323103430a48ed0485e8`. Source runner SHA-256=`825fee44b236aa8b414301c57ccd38bbe0dbfe8a558d161988b05b1ff8c00269`. لاگ‌های 2.5/1.5/1.0 به‌ترتیب SHA-256های `1f3a699503ddeb2b25f1f3c37c16afa4a133f740994397db1c212968774f9fa8`، `f04efa3a58b5077e47aa6b162e590747752bec253660cab04fd9a7281ef1ed5f` و `e66ca2c4533632c0936a9640dc1f616c43d58fa6c7a9ddded1f04b93f2771c22` هستند.
 - Root هیچ slotی به دلیل آزمایش ارتقا نداد؛ همچنان 20 completed / 13 validated / 7 unresolved و Count Lineage OPEN. CTest، Full 24M، Parity، MT5 و Release/ABI gate اجرا نشدند. هیچ Production config، Flat threshold، Elliott rule یا Pattern policy تغییر نکرد.
 - گام بعدی: به‌جای انتخاب مستقیم کف پایین‌تر، Source audit برای معیارهای پذیرش Swing و علت رشد 272→400→569 انجام شود؛ سپس یک مجموعهٔ مستقل از Rootهای تاییدشده/بازه‌های دیگر برای سنجش false-positive و stability استفاده شود. تا آن زمان 2.5 baseline مرجع باقی بماند و 1.5 فقط research variant باشد.
+
+
+### Source audit دربارهٔ معنای minSwingBars — ۳۱ دسامبر ۲۰۲۶
+
+- Source audit فقط‌خواندنی روی ew_sub_resolver.cpp و ew_legacy_calibration.cpp انجام شد؛ هیچ فایل Source تغییر نکرد و هیچ Build/Test جدیدی اجرا نشد.
+- در مسیر causal LEGACY، minSwingBars «حداقل تعداد کندل» نیست. با averageLogRange ضرب می‌شود و floorThreshold دامنهٔ حرکتی/برگشت Swing را می‌سازد. MetadataAt آستانهٔ مؤثر را max(sensitivity × rollingWindowRange, floorThreshold) محاسبه می‌کند؛ EWBuildCausalLegacySwings یک Swing را وقتی تأیید می‌کند که حرکت خلاف extreme به آن حد برسد و minimum bar-spacing اعمال نمی‌کند.
+- Resolver قبل از ساخت فرزند، parentRange < 2 × floorThreshold را با RANGE_UNRESOLVED رد می‌کند. بنابراین کاهش minSwingBars علاوه بر کوچک‌کردن reversal threshold، دامنهٔ Parent لازم برای ورود به جست‌وجوی child را هم پایین می‌آورد.
+- سه Scale در LEGACY از multipliers برابر 1.0، 0.65 و 0.4 استفاده می‌کنند؛ اگر floor بر هر سه مؤلفهٔ sensitivity غالب باشد، آستانه‌ها و Swing vectorها دقیقاً یکسان می‌شوند. یکسان بودن سه Scale در آن حالت expected behavior است، نه به‌تنهایی نقص الگوریتم.
+- با averageLogRange آزمایش: floorهای 2.5/1.5/1.0 به‌ترتیب 0.0042324277430، 0.0025394566458 و 0.0016929710972 هستند؛ range gate برابر دو برابر آن‌هاست: 0.0084648554860، 0.0050789132916 و 0.0033859421944.
+- Evidence: research_artifacts/CALIBRATION_FLOOR_MECHANISM_AUDIT_20261231.txt، SHA-256=71878b5db551a0b99879ce8fb170544e834162e2ae6527808f143b3c13e0e366.
+- تصمیم: نام یا مقدار Production تغییر نمی‌کند. پیش از تصمیم سراسری باید false-positive، completeness و stability روی Rootهای مستقل سنجیده شود. مقدار 1.5 فقط research variant می‌ماند.
