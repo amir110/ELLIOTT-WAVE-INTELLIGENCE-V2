@@ -5011,3 +5011,14 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - این آزمون از دادهٔ مصنوعی صرفاً برای تست استفاده می‌کند؛ هنوز ZIPهای واقعی کاربر پردازش یا آپلود نشده‌اند. Release همچنان Draft-only است.
 
 - نتیجهٔ اجرای CI: GitHub Actions Run ID=52938455466، Windows PowerShell 5.1، status=completed / conclusion=success؛ Parser PASS و هر دو سناریوی boundary-year PASS. سناریوی سالم با 26 ZIP مصنوعی OverallQA=PASS بود؛ پس از حذف عمدی 201007، فقط همان ماه به‌عنوان missing گزارش و OverallQA=WARN شد. لینک اجرا: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52938455466.
+
+
+### رفع خطای خواندن اعضای HistData ZIP و تشخیص فایل README — ۳۱ دسامبر ۲۰۲۶
+
+- اجرای واقعی کاربر روی `D:\HistoricalData` تعداد ۲۱۳ فایل را از بازهٔ 200903 تا 202611 به‌درستی کشف کرد، اما روی ZIP نخست متوقف شد: `must contain exactly one data file; found: 2`.
+- علت در کد مشخص شد: انتخابگر قدیمی هر عضو با پسوند CSV یا TXT را کاندید داده می‌دانست؛ بنابراین فایل توضیحات همراه آرشیو (مانند README.TXT) نیز به‌اشتباه عضو داده شمرده می‌شد. محتوای ZIP واقعی کاربر در این محیط مستقیماً باز نشده؛ README علت محتمل و سازگار با این خطاست.
+- انتخابگر اصلاح شد: ابتدا نام canonical فایل ماهانهٔ XAUUSD از الگوی `DAT_ASCII_XAUUSD_T_YYYYMM.csv` یا نام معادل HistData را انتخاب می‌کند؛ در نبود آن یک CSV یکتا را برمی‌گزیند؛ در نبود CSV یک TXT یکتای غیرمستند را می‌پذیرد. README/NOTICE/LICENSE/INFO و مشابه آن‌ها داده تلقی نمی‌شوند. اگر چند CSV دادهٔ محتمل باقی بماند، اسکریپت با فهرست نام‌ها متوقف می‌شود و حدس یا ادغام نمی‌کند.
+- در مرحلهٔ وصله‌کاری، یک tail تکراری و قدیمی از انتهای اسکریپت پاک شد؛ Parser diagnostic دقیق، خط 430 را به‌عنوان محل اولین توکن نامعتبر مشخص کرده بود. نسخهٔ تمیز اکنون 429 خط دارد و انتهای آن فقط منطق خروج اصلی اسکریپت است.
+- Workflow ویندوزی برای هر یک از ۲۶ آرشیو مصنوعی، دو عضو در ZIP می‌سازد: CSV canonical به نام `DAT_ASCII_XAUUSD_T_YYYYMM.csv` و `README.TXT`. Manifest کنترل می‌کند دو عضو در آرشیو وجود داشته باشد، CSV درست انتخاب شده باشد و دو Tick خوانده شود. تست سال آغاز/پایان ناقص و شکاف ماه میانی نیز حفظ شده است.
+- اجرای نهایی GitHub Actions Run ID=52939395502 با Windows PowerShell 5.1: Parser PASS؛ ZIP CSV+README member selection PASS؛ boundary-year + interior-gap QA PASS؛ کل Workflow success. لینک: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52939395502.
+- فایل واقعی کاربر هنوز دوباره اسکن نشده است. پس از جایگزینی اسکریپت با نسخهٔ main، اجرای مجدد از ابتدا لازم است؛ در اجرای قبلی هیچ Release یا asset آپلود نشد، چون خطا قبل از مرحلهٔ تأیید YES رخ داد.
