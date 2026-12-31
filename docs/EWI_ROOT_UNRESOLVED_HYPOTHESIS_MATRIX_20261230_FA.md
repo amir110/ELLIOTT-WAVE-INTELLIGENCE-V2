@@ -122,3 +122,14 @@ G5:B parent-level clarification: the retained full-span candidate is Zigzag (var
 - با averageLogRange آزمایش: floorهای 2.5/1.5/1.0 به‌ترتیب 0.0042324277430، 0.0025394566458 و 0.0016929710972 هستند؛ range gate برابر دو برابر آن‌هاست: 0.0084648554860، 0.0050789132916 و 0.0033859421944.
 - Evidence: research_artifacts/CALIBRATION_FLOOR_MECHANISM_AUDIT_20261231.txt، SHA-256=71878b5db551a0b99879ce8fb170544e834162e2ae6527808f143b3c13e0e366.
 - تصمیم: نام یا مقدار Production تغییر نمی‌کند. پیش از تصمیم سراسری باید false-positive، completeness و stability روی Rootهای مستقل سنجیده شود. مقدار 1.5 فقط research variant می‌ماند.
+
+
+### کنترل گروه‌های مستقل و Pivotهای Top برای کف کالیبراسیون — ۳۱ دسامبر ۲۰۲۶
+
+سه Parent کامل مستقل از unresolvedها (G1 Zigzag، G2 Impulse، G4 Running Flat) با کف‌های 2.5، 1.5 و 1.0 بررسی شدند. هر سه Parent و تمام 11 child مستقیم در هر سه مقدار معتبر ماندند. با این حال، fingerprint هندسه‌های Alternate بین مقدارها تغییر می‌کند؛ retention در 2.5→1.5 برای G1/G2/G4 برابر 87.7/72.1/67.0 درصد است. پس اعتبار Parent به معنی ثبات تمام Alternateها نیست.
+
+بازسازی مستقل Top Swing با توابع causal LEGACY، baseline را 276/276 دقیقاً بازتولید کرد و در دو مقدار پایین‌تر نیز همان 276 Pivot را با زمان تأیید یکسان تولید کرد. هر 21 مرز Root ثابت ماند. در 47,104 کندل آماده، floor کالیبراسیون حتی یک بار بر topSens×windowRange غالب نشد؛ بنابراین در Snapshot فعلی minSwingBars عملاً بر Top pivot stream اثر ندارد و تغییرات مشاهده‌شده مربوط به Child resolver است.
+
+در سه Parent مستقل، کاهش 2.5→1.5 هندسهٔ مستقل را 36.9% بالا برد؛ کاهش 1.5→1.0 فقط 5.7% هندسهٔ اضافه ولی 22.4% درخواست child بیشتر تولید کرد. این بازده نزولی، مقدار 1.5 را برای ادامهٔ پژوهش از 1.0 مناسب‌تر می‌کند، اما به‌دلیل تغییر fingerprintهای Alternate، هیچ کف جدیدی مجاز به Production promotion نیست. baseline رسمی 2.5 باقی می‌ماند.
+
+شواهد در docs/EWI_INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_20261231_FA.md و research_artifacts/INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_RESULTS_20261231.txt ثبت شده‌اند. شش لاگ/دو Runner در آرشیو محلی مستقل قرار دارند و دو Runner نیز در main versioned شده‌اند. Root unresolved کلی هنوز 7 مورد دارد و Count Lineage باز است.
