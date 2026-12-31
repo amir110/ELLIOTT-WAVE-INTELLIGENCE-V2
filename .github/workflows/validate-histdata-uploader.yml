@@ -1,4 +1,4 @@
-name: Validate HistData XAUUSD PowerShell uploader
+name: Validate single-file HistData XAUUSD runner
 
 on:
   push:
@@ -20,7 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Parse script with Windows PowerShell
+
+      - name: Parse single-file runner with Windows PowerShell 5.1
         shell: powershell
         run: |
           $path = Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
@@ -31,19 +32,42 @@ jobs:
             $errors | Format-List *
             throw 'PowerShell parser reported errors.'
           }
-          Write-Host 'PowerShell 5.1 parser: PASS'
-      - name: Test inventory scan with isolated filename fixture
+          Write-Host 'Windows PowerShell 5.1 parser: PASS'
+
+      - name: Test real ZIP parsing, Tick QA, manifest and timestamp conversion
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $fixture = Join-Path $env:RUNNER_TEMP 'histdata-fixture'
           $reports = Join-Path $env:RUNNER_TEMP 'histdata-reports'
-          New-Item -ItemType Directory -Path (Join-Path $fixture '2009/TickData') -Force | Out-Null
-          [IO.File]::WriteAllText((Join-Path $fixture '2009/TickData/HISTDATA_COM_ASCII_XAUUSD_T200903.zip'), 'fixture-only-not-market-data')
-          & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports
+          $tickDir = Join-Path $fixture '2009/TickData'
+          $payload = Join-Path $env:RUNNER_TEMP 'HISTDATA_COM_ASCII_XAUUSD_T200903.csv'
+          $zip = Join-Path $tickDir 'HISTDATA_COM_ASCII_XAUUSD_T200903.zip'
+          New-Item -ItemType Directory -Path $tickDir -Force | Out-Null
+          @(
+            '20090302 000001000,900.100,900.110,0'
+            '20090302 000001500,900.100,900.120,0'
+          ) | Set-Content -LiteralPath $payload -Encoding ASCII
+          Compress-Archive -LiteralPath $payload -DestinationPath $zip -Force
+          & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports -ScanOnly -NoPause
+          if ($LASTEXITCODE -ne 0) { throw 'Runner exited with a non-zero code.' }
           $manifestPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv'
-          if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Manifest fixture file was not created.' }
-          $manifest = @(Import-Csv -LiteralPath $manifestPath)
-          if ($manifest.Count -ne 1 -or $manifest[0].YearMonth -ne '200903') { throw 'Manifest fixture assertion failed.' }
-          if ($manifest[0].AssetName -ne 'HISTDATA_COM_ASCII_XAUUSD_T200903.zip') { throw 'Asset-name fixture assertion failed.' }
-          Write-Host 'Inventory fixture: PASS (fixture is not market data and is not uploaded).'
+          $summaryPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt'
+          if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Manifest not created.' }
+          if (-not (Test-Path -LiteralPath $summaryPath)) { throw 'QA summary not created.' }
+          $rows = @(Import-Csv -LiteralPath $manifestPath)
+          if ($rows.Count -ne 1) { throw "Expected one manifest row; got $($rows.Count)." }
+          $row = $rows[0]
+          if ($row.YearMonth -ne '200903') { throw 'YearMonth parsing failed.' }
+          if ($row.ArchiveType -ne 'ZIP') { throw 'ZIP recognition failed.' }
+          if ($row.ParsedTicks -ne '2') { throw "Expected 2 parsed ticks; got $($row.ParsedTicks)." }
+          if ($row.MalformedRows -ne '0') { throw 'Unexpected malformed fixture rows.' }
+          if ($row.BadPriceRows -ne '0') { throw 'Unexpected invalid prices.' }
+          if ($row.NegativeSpreadRows -ne '0') { throw 'Unexpected negative spread.' }
+          if ($row.DuplicateTimestamps -ne '0') { throw 'Unexpected duplicate timestamps.' }
+          if ($row.OutOfOrderTimestamps -ne '0') { throw 'Unexpected out-of-order timestamps.' }
+          if ($row.FirstUTC -ne '2009-03-02 05:00:01.000Z') { throw "EST-to-UTC conversion mismatch: $($row.FirstUTC)" }
+          $localHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($row.SHA256 -ne $localHash) { throw 'Manifest SHA-256 differs from the ZIP file.' }
+          if ($row.QAStatus -ne 'PASS') { throw "Expected QA PASS; got $($row.QAStatus)." }
+          Write-Host 'Windows PowerShell 5.1 ZIP + Tick QA fixture: PASS (synthetic test file only; never uploaded).'
