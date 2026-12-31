@@ -1,0 +1,55 @@
+EWI INDEPENDENT ROOT + TOP-LEVEL CALIBRATION SENSITIVITY RESULTS
+Date: 2026-12-31
+
+INPUTS
+CSV SHA-256: 2d15377d547c1d350fd7031dce8b0ffa912b6ccea616dc4270e976670b947bff
+Full Return/Pivot Ledger SHA-256: 6889d5c5899ff2e7ba1f80a1feab8a38b6a6dcd2daec5c2f3fd6446705037b95
+Source snapshot SHA-256: ade1ba223eeecd04a68f149c4325d0629e2f2edf64461d82d5b5886afe4e39af
+
+INDEPENDENT PARENT GROUPS
+G1 Zigzag bars 27712,28379,28691,29275: status=1, children=3/3 at all floors, variant=2.
+G2 Impulse bars 29275,31266,32168,39588,41745,43953: status=1, children=5/5 at all floors, variant=0.
+G4 Running Flat bars 47237,48038,49422,51101: status=1, children=3/3 at all floors, variant=2.
+All 11 immediate children validated for 2.5, 1.5, and 1.0.
+
+AGGREGATE COUNTS (SIDEWAYS_TRIANGLE_PROBE excluded)
+2.5: alternate_records=1204; unique_geometries=607; unique_structure_validated=594; child_requests=21722; swing_builds=1795; validation_candidate_records=4559; elapsed=1.54s
+1.5: alternate_records=1978; unique_geometries=831; unique_structure_validated=822; child_requests=35412; swing_builds=2479; validation_candidate_records=8032; elapsed=2.16s
+1.0: alternate_records=2388; unique_geometries=878; unique_structure_validated=872; child_requests=43336; swing_builds=2754; validation_candidate_records=10004; elapsed=3.18s
+
+UNIQUE GEOMETRY BY GROUP (records / unique / validated unique)
+G1: 2.5=384/187/180; 1.5=511/248/241; 1.0=523/221/218
+G2: 2.5=459/244/242; 1.5=919/370/370; 1.0=1100/403/403
+G4: 2.5=361/176/172; 1.5=548/213/211; 1.0=765/254/251
+
+GEOMETRY RETENTION
+G1 2.5->1.5=87.7%; 1.5->1.0=77.4%; 2.5->1.0=70.1%
+G2 2.5->1.5=72.1%; 1.5->1.0=89.2%; 2.5->1.0=64.8%
+G4 2.5->1.5=67.0%; 1.5->1.0=98.1%; 2.5->1.0=68.8%
+
+TOP-LEVEL PIVOT RECONSTRUCTION
+Baseline top profile ID=2902831312692864325 (topSens=0.10, minSwingBars=2.5, 90 days, useLog=true)
+At each floor 2.5/1.5/1.0: readyBars=47104; floorDominatesBars=0; min(topSens*windowRange/averageLogRange)=4.55351.
+Each run rebuilt exactly 276 confirmed Top pivots; sharedExact=276; removed=0; added=0; confirmationTimeDiff=0.
+All 21 Root boundaries were exactly present at all three floors.
+Independent baseline reproduction at 2.5 vs Full Return Top profile: 276/276 exact, including confirmation timestamps.
+
+RUNNER SOURCE HASHES
+Independent runner SHA-256: f5180d21c632df1ecb36380de623369d307fe0ba1d3d0bd997a88a765874b1e0
+Top-level runner SHA-256: 2b56897f0d6807aac945aa8ea45c4e5c7ff1af60851e335c29f60e3d1a311aac
+
+INDEPENDENT LOG SHA-256
+2.5: def1934e9ef2490b24c4dc4707dc8965b2233521dc915807be524bf7ffd23528
+1.5: 33cf61fc37b822ddb54896b558d41b403aac9affd138652d95df6d5783860ee6
+1.0: a6afb9aa4b4dcd6ae9b8a78dce614e4d1444bc5ce72d68ec42a9f885e3d13a27
+
+TOP LOG SHA-256
+2.5: 367ac0f576fc533493e1eb5205451a657508f7e214d053bf116f474f3c607927
+1.5: 26c82556c89ccd62aab17dc987ff8950bcf0b0d9053043c6ea81b351c42a628a
+1.0: 6c486ec74bfb481a37d08b598b3b146a3c501b1b4dcbafa1ae4814bea940a50
+
+ARCHIVE
+EWI_INDEPENDENT_ROOT_SENSITIVITY_TRACE_20261231.zip
+SHA-256: 9441dd559074317be44aa7fd75f9de90a74a2f2d59515d9b6c025ed525f5dea3
+
+No Full Analysis/Full 24M, CTest, Parity, MT5, Release, or ABI gate was run. No Production code/config changed. Root remains 13/20 validated, 7 unresolved.
