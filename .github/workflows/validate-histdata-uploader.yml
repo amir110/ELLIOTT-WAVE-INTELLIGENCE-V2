@@ -1,0 +1,49 @@
+name: Validate HistData XAUUSD PowerShell uploader
+
+on:
+  push:
+    paths:
+      - 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
+      - '.github/workflows/validate-histdata-uploader.yml'
+  pull_request:
+    paths:
+      - 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
+      - '.github/workflows/validate-histdata-uploader.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-51:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Parse script with Windows PowerShell
+        shell: powershell
+        run: |
+          $path = Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List *
+            throw 'PowerShell parser reported errors.'
+          }
+          Write-Host 'PowerShell 5.1 parser: PASS'
+      - name: Test inventory scan with isolated filename fixture
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fixture = Join-Path $env:RUNNER_TEMP 'histdata-fixture'
+          $reports = Join-Path $env:RUNNER_TEMP 'histdata-reports'
+          New-Item -ItemType Directory -Path (Join-Path $fixture '2009/TickData') -Force | Out-Null
+          [IO.File]::WriteAllText((Join-Path $fixture '2009/TickData/HISTDATA_COM_ASCII_XAUUSD_T200903.zip'), 'fixture-only-not-market-data')
+          & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports
+          $manifestPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv'
+          if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'Manifest fixture file was not created.' }
+          $manifest = @(Import-Csv -LiteralPath $manifestPath)
+          if ($manifest.Count -ne 1 -or $manifest[0].YearMonth -ne '200903') { throw 'Manifest fixture assertion failed.' }
+          if ($manifest[0].AssetName -ne 'HISTDATA_COM_ASCII_XAUUSD_T200903.zip') { throw 'Asset-name fixture assertion failed.' }
+          Write-Host 'Inventory fixture: PASS (fixture is not market data and is not uploaded).'
