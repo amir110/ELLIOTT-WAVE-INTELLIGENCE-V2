@@ -78,3 +78,37 @@ Winner با endpoint دقیق 47237 و pivots `46871,46980,47095,47237`، varian
 
 
 G5:B parent-level clarification: the retained full-span candidate is Zigzag (variant1, patternBit=8), pivots 51840,51919,52008,52026, ratio2=0.629861 and ratio3=0.725918. Its first child validates; the next two do not. No retained alternate record was emitted for this exact parent B request. This is not exhaustive proof of no other geometry, but repeating the same replay is not justified. The effective floor dominates all three scales in the two failing children; any floor counterfactual is a separate research decision, not an acceptance change.
+
+
+### نتیجهٔ آزمایش مستقل کف کالیبراسیون — ۳۱ دسامبر ۲۰۲۶
+
+با موافقت کاربر، سه Focused COLD_REPLAY پژوهشی با مقدارهای minSwingBars برابر 2.5، 1.5 و 1.0 انجام شد. CSV واقعی، Full Pivot/Return Ledger، Parent pivotها، endpointها و سایر تنظیمات ثابت ماندند؛ فقط کف در Runner پژوهشی تغییر کرد. این آزمایش صرفاً counterfactual است و هیچ‌یک از نتایج به Production یا Root acceptance منتقل نمی‌شود.
+
+| Slot | 2.5 | 1.5 | 1.0 | جمع‌بندی |
+|---|---|---|---|---|
+| G3:A / G3:C | حل‌نشده | حل‌نشده | حل‌نشده | تغییر وضعیت ندارد |
+| G3:E | generic correction / POLICY_REVIEW | همان | همان | مسئلهٔ classification باقی است |
+| G5:A | هر دو تفسیر ناقص | Leading Diagonal و corrective-3 هر دو با تمام childها معتبر | همان | خود A در این تنظیم پژوهشی کامل می‌شود، اما دو تفسیر رقیب باقی می‌مانند |
+| G5:B | فقط child1 معتبر | child1 و child2 معتبر؛ child3 NO_CANDIDATE | همان | unresolved |
+| G5:C | motive candidate کامل ندارد | motive-five candidate با childهای ناقص | همان | unresolved |
+| G6:W1 | childهای ناقص | تغییر جزئی، بدون ساختار کامل | همان | unresolved |
+
+در G5:A، هر دو ساختار تمام‌بازه‌ای با endpoint ثابت 51840 در کف‌های 1.5 و 1.0 تمام childها را معتبر کردند: Leading Diagonal با pivots 51101,51140,51226,51527,51565,51840 و corrective-3 Zigzag با pivots 51101,51527,51565,51840. هیچ‌یک بر دیگری برتری قطعی پیدا نکرد؛ هر دو به‌عنوان فرضیه باقی می‌مانند. Parent بزرگ‌تر G5 به علت B و C همچنان unresolved است.
+
+در G5:B، کاهش کف فقط child2 را به حالت معتبر رساند؛ child3 همچنان NO_CANDIDATE باقی ماند. در G5:C، Candidate پنج‌موجی ظاهر شد ولی زیرموج‌های داخلی کامل نشدند. در G6:W1 نیز تغییرات داخلی برای رسیدن به ساختار کامل کافی نبودند.
+
+در G3:E، Candidate منتخب و نسبت‌هایش در هر سه اجرا ثابت ماند: pivots 46871,46980,47095,47237، variant2، ratio2=0.726885، ratio3=0.885100، patternBit=0 و POLICY_REVIEW. هر سه child معتبرند. حالت Triangle و Pattern آن فعال و در هر سه Scale امتحان شد، اما هیچ raw Triangle candidate تولید نشد. پس مجوز Triangle در E علت رد Candidate حاضر نیست.
+
+محاسبهٔ مستقل قیمت Pivotها تأیید کرد که با useLog=true نسبت B/A=0.726884755456 و C/A=0.885100494698 است؛ این اعداد با موتور تطبیق دارند. محاسبه با فاصلهٔ خطی نیز B/A=0.722069051167 و C/A=0.875902467296 می‌دهد. هر دو معیار B/A را زیر 0.90 قرار می‌دهند؛ بنابراین Candidate فعلی با این نسبت‌ها Flat نیست. هیچ threshold یا طبقه‌بندی تغییر نکرد.
+
+تعداد FOCUSED_ALTERNATE_COUNT از 272 در کف 2.5 به 400 در 1.5 و 569 در 1.0 افزایش یافت. تعداد بیشتر Candidate به معنی کیفیت بهتر نیست. 1.5 فقط به‌عنوان مقدار میانی برای ادامهٔ پژوهش قابل استفاده است، نه انتخاب Production.
+
+شواهد:
+- گزارش کامل محلی: EWI_CALIBRATION_FLOOR_COUNTERFACTUAL_20261231_FA.md
+- خلاصهٔ پایدار در مخزن: docs/EWI_CALIBRATION_FLOOR_COUNTERFACTUAL_SUMMARY_20261231_FA.md
+- نتایج: research_artifacts/CALIBRATION_FLOOR_COUNTERFACTUAL_RESULTS_20261231.txt
+- Runner: research_artifacts/EWI_FOCUSED_ROOT_TRACE_COUNTERFACTUAL_20261231.cpp
+- آرشیو سه log: SHA-256=34a2239feb10c63acc11a256c93552756dadfda29b2c323103430a48ed0485e8
+- hash اجراها و ورودی‌ها در فایل Results و Worklog ثبت شده‌اند.
+
+نتیجهٔ پذیرش: Root همچنان زیر 20/20 موج معتبر و Count Lineage OPEN است؛ هیچ slotی به‌خاطر counterfactual ارتقا پیدا نمی‌کند. نه CTest، نه Full 24M، نه Parity، نه MT5 و نه Release/ABI gate تکرار نشده‌اند. هیچ Production config، قانون Flat 0.90، Elliott rule یا Pattern permission تغییر نکرد.
