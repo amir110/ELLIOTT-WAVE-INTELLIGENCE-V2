@@ -4912,3 +4912,19 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - ممیزی عدد 0.90: src/ew_count_evaluator.cpp:390-410 تابع ClassifyCorrection را با شرط c.ratio[2]<0.90 از classifier Flat به generic Correction برمی‌گرداند. Legacy MQL source_reference/EWEngine.mqh:1850-1872 از زیر 90% برای Zigzag-like و 90–100% برای ambiguity unresolved استفاده می‌کند. regression ew_v17014_foundation_tests.cpp:1125-1141 همین رفتار G3:E را تثبیت کرده؛ build report v1.70.14 lines 27-29 ربط آن به Legacy ambiguity را توضیح می‌دهد.
 - بنابراین 0.90 یک Legacy classifier threshold است، نه عدد استخراج‌شده از دیتای G3:E و نه قانون عددی مورد توافق همهٔ مکاتب Elliott. برخی مراجع آموزشی (مثلاً Pure Elliott Wave Rules) حداقل 90% را برای Flat می‌نویسند؛ EWI Waveopedia در صفحهٔ Flats عبارت کیفی B نزدیک شروع A را به‌کار می‌برد و Neely بازهٔ normal 81–100% را توصیف می‌کند. هیچ قانون یا threshold در این مرحله تغییر نکرده است.
 - توضیح کامل: docs/EWI_HF_XAUUSD_REUSE_AND_FLAT_090_PROVENANCE_20261231_FA.md.
+
+
+### بازسازی مجدد HF M15 از Release و انتشار آرشیو پردازش‌شده — ۳۱ دسامبر ۲۰۲۶
+
+- کاربر یادآوری کرد که دادهٔ HF قبلاً آماده شده و باید همان داده استفاده شود. بررسی Release تأیید کرد raw data قبلاً به‌صورت 10 ZIP shard با مجموع حدود 2.65GB در tag hf-xauusd-ticks-2021-2026-v1 موجود است؛ پس کاربر نیازی به دریافت و آپلود raw data ندارد.
+- منبع: CarlosSilva1/xauusd-ticks، revision d14fc64dc3b0452732e60662d94b500a6bb3d534، CC-BY-4.0؛ 286,823,542 Tick، 174 Parquet partition، Parquet bytes=2,652,343,193، UTC range 2021-05-24T00:00:00.256Z تا 2026-05-22T20:59:59.132Z.
+- Pipeline جدید در GitHub Actions با Run ID=52925419263 اجرا شد و PASS شد: هر 10 archive از Release دانلود/با SHA کنترل شدند، 174 Parquet استخراج شد، هر 286,823,542 Tick خوانده شد و converter مجدداً 118,272 کندل M15 تولید کرد.
+- بازتولید byte-identical با دادهٔ قبلی: CSV SHA-256=6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086. هیچ synthetic candle، interpolation، gap filling یا resampling استفاده نشد.
+- آرشیو پردازش‌شده در همان GitHub Release آپلود و با GitHub API دوباره کنترل شد: HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip، bytes=6,303,831، SHA-256=d9d9352a76113c86a9dd41b216d67c2d9f4558573e0297ca50fcd66d3ce52346. فایل sidecar HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip.SHA256SUMS.txt، SHA-256=b770eb564b45bc4efc7344a0397a1c4fbb91f691544bd70eb55f3a557c2038fb.
+- Download URL: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/download/hf-xauusd-ticks-2021-2026-v1/HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip
+- Run URL: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52925419263
+- ابزار Windows PowerShell در tools/data/Get-HF-XAUUSD-M15.ps1 ثبت شد. پیش‌فرض فقط آرشیو پردازش‌شدهٔ 6.3MB را می‌گیرد و hash CSV را کنترل می‌کند؛ گزینهٔ -DownloadRawParquet برای ده آرشیو خام 2.65GB است. این ابزار برای دانلود محلی Windows است؛ هیچ داده‌ای نباید از کاربر به ChatGPT آپلود شود.
+- Workflow دوم Run ID=52925683252 در حال بررسی parser و اجرای PowerShell 5.1 روی Windows runner است؛ در لحظهٔ این ثبت هنوز نتیجهٔ آن نهایی نشده است. محیط توسعهٔ Linux خود pwsh ندارد.
+- سند منشأ HF/0.90 در docs/EWI_HF_XAUUSD_REUSE_AND_FLAT_090_PROVENANCE_20261231_FA.md و اصلاح coverage 2013–2020 در docs/EWI_HISTORICAL_DATA_ACQUISITION_2013_2024_FA.md ثبت شد.
+- مرز تاریخی: HF حاضر از 2021-05-24 شروع می‌شود، پس 2013–2020 را پوشش نمی‌دهد. اجرای Dukascopy قبلی برای 2013 در 2013-01-05 با empty dataset شکست خورده و تا کشف منبع/endpoint دیگری تکرار نمی‌شود.
+- منشأ 0.90 نیز اصلاح شد: C++ ClassifyCorrection شرط ratio[2]<0.90 را برای variantهای 2/0 به‌صورت hard-code دارد و در آن حالت generic correction برمی‌گرداند؛ Legacy MQL بازهٔ 90–100% را در برخی شرایط unresolved می‌گذارد؛ foundation regression همین behavior را تثبیت می‌کند. 0.90 یک Legacy engine classifier threshold است، نه universal Elliott rule؛ هیچ آستانه/Policy تغییر نکرد.
