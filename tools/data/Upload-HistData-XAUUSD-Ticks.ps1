@@ -805,7 +805,7 @@ finally {
 }
 if ($exitCode -ne 0) { exit 1 }
 ) -and
-                    ($_.BaseName -notmatch '(?i)^(readme|license|licence|notice|info|about|manifest)([-_. ]|$)')
+                    ($_.Name -notmatch '(?i)^(readme|license|licence|notice|info|about|manifest)([-_. ]|$)')
                 })
                 if ($text.Count -eq 1) {
                     $data=$text
