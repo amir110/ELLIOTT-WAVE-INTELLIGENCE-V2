@@ -29,7 +29,10 @@ jobs:
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count -gt 0) {
-            $errors | Format-List *
+            foreach ($parseError in $errors) {
+              Write-Host ("PARSER_ERROR line={0} column={1} id={2}: {3}" -f $parseError.Extent.StartLineNumber, $parseError.Extent.StartColumnNumber, $parseError.ErrorId, $parseError.Message)
+              Write-Host ("TOKEN: {0}" -f $parseError.Extent.Text)
+            }
             throw 'PowerShell parser reported errors.'
           }
           Write-Host 'Windows PowerShell 5.1 parser: PASS'
