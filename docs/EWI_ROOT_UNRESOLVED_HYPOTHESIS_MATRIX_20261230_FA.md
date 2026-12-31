@@ -112,3 +112,13 @@ G5:B parent-level clarification: the retained full-span candidate is Zigzag (var
 - hash اجراها و ورودی‌ها در فایل Results و Worklog ثبت شده‌اند.
 
 نتیجهٔ پذیرش: Root همچنان زیر 20/20 موج معتبر و Count Lineage OPEN است؛ هیچ slotی به‌خاطر counterfactual ارتقا پیدا نمی‌کند. نه CTest، نه Full 24M، نه Parity، نه MT5 و نه Release/ABI gate تکرار نشده‌اند. هیچ Production config، قانون Flat 0.90، Elliott rule یا Pattern permission تغییر نکرد.
+
+### Source audit دربارهٔ معنای minSwingBars — ۳۱ دسامبر ۲۰۲۶
+
+- Source audit فقط‌خواندنی روی ew_sub_resolver.cpp و ew_legacy_calibration.cpp انجام شد؛ هیچ فایل Source تغییر نکرد و هیچ Build/Test جدیدی اجرا نشد.
+- در مسیر causal LEGACY، minSwingBars «حداقل تعداد کندل» نیست. با averageLogRange ضرب می‌شود و floorThreshold دامنهٔ حرکتی/برگشت Swing را می‌سازد. MetadataAt آستانهٔ مؤثر را max(sensitivity × rollingWindowRange, floorThreshold) محاسبه می‌کند؛ EWBuildCausalLegacySwings یک Swing را وقتی تأیید می‌کند که حرکت خلاف extreme به آن حد برسد و minimum bar-spacing اعمال نمی‌کند.
+- Resolver قبل از ساخت فرزند، parentRange < 2 × floorThreshold را با RANGE_UNRESOLVED رد می‌کند. بنابراین کاهش minSwingBars علاوه بر کوچک‌کردن reversal threshold، دامنهٔ Parent لازم برای ورود به جست‌وجوی child را هم پایین می‌آورد.
+- سه Scale در LEGACY از multipliers برابر 1.0، 0.65 و 0.4 استفاده می‌کنند؛ اگر floor بر هر سه مؤلفهٔ sensitivity غالب باشد، آستانه‌ها و Swing vectorها دقیقاً یکسان می‌شوند. یکسان بودن سه Scale در آن حالت expected behavior است، نه به‌تنهایی نقص الگوریتم.
+- با averageLogRange آزمایش: floorهای 2.5/1.5/1.0 به‌ترتیب 0.0042324277430، 0.0025394566458 و 0.0016929710972 هستند؛ range gate برابر دو برابر آن‌هاست: 0.0084648554860، 0.0050789132916 و 0.0033859421944.
+- Evidence: research_artifacts/CALIBRATION_FLOOR_MECHANISM_AUDIT_20261231.txt، SHA-256=71878b5db551a0b99879ce8fb170544e834162e2ae6527808f143b3c13e0e366.
+- تصمیم: نام یا مقدار Production تغییر نمی‌کند. پیش از تصمیم سراسری باید false-positive، completeness و stability روی Rootهای مستقل سنجیده شود. مقدار 1.5 فقط research variant می‌ماند.
