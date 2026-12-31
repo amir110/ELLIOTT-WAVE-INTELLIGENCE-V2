@@ -11,9 +11,9 @@
 - Bash downloader: research_artifacts/Acquire_Dukascopy_XAUUSD_M15_2013_2024.sh
 - Python validator/merger: research_artifacts/Validate_Dukascopy_XAUUSD_M15_2013_2024.py
 - آرشیو محلی: DUKASCOPY_XAUUSD_M15_2013_2024_KIT.zip
-- ZIP SHA-256: 56cfbbadd8a1f09d6dbb5a127f04d5f2d63aef44a27f64c0c17e20fca8e7eaf6
-- Bash SHA-256: f4798bc54fc653ab41ff98cce2734ee3cec31a61a213deb91727d2ae2b810639
-- Python SHA-256: cc88a75c54b08f6412d213296fe149c81638fd5dbb287196fdce251acae8aba7
+- ZIP SHA-256: 2a4c5b9dab80cc6772ffcd3bcaaf5ba963641aff4a85e9d27b41758d5fea8763
+- Bash SHA-256: 46a40230cadc283b92dfef1cb7d437f028e5fd2099035da97df1910a9302f0e5
+- Python SHA-256: a48c9bd9925a9ed520a092a7fe689bbeae89152d1e66fd05085ff86db5933bea
 
 ## مشخصات دریافت
 
