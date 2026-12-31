@@ -1,0 +1,171 @@
+name: Rebuild retained HF XAUUSD M15 release asset
+
+'on':
+  push:
+    paths:
+      - '.github/workflows/rebuild-hf-xauusd-m15-release.yml'
+      - 'research_artifacts/prepare_hf_xauusd_release_shards.py'
+      - 'research_artifacts/convert_hf_xauusd_ticks_to_m15.py'
+      - 'EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-hf-xauusd-m15-release
+  cancel-in-progress: false
+
+jobs:
+  derive-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      HF_RELEASE_TAG: hf-xauusd-ticks-2021-2026-v1
+    steps:
+      - name: Checkout pinned manifest and conversion tools
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Parquet conversion dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pyarrow
+
+      - name: Download, SHA-verify and extract existing Release shards
+        run: |
+          python research_artifacts/prepare_hf_xauusd_release_shards.py \
+            --manifest EWTargetCoverage/HF_XAUUSD_PUBLIC_DATA/HF_XAUUSD_RAW_SHARD_MANIFEST_20261223.json \
+            --output "$RUNNER_TEMP/hf-xauusd-release-source"
+
+      - name: Rebuild all observed-tick M15 bars and verify the known CSV hash
+        run: |
+          python research_artifacts/convert_hf_xauusd_ticks_to_m15.py \
+            --input "$RUNNER_TEMP/hf-xauusd-release-source/parquet" \
+            --output-dir "$RUNNER_TEMP/hf-xauusd-m15-output"
+
+      - name: Package M15 CSV, metadata, attribution and checksums
+        id: package
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "hf-xauusd-m15-output"
+          csv_file = out / "XAUUSD_M15_HF_TICK_UTC.csv"
+          meta_json = out / "XAUUSD_M15_HF_TICK_UTC.meta.json"
+          meta_txt = out / "XAUUSD_M15_HF_TICK_UTC.meta.txt"
+          summary = out / "hf_xauusd_tick_conversion_summary.json"
+          expected_csv = "6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086"
+
+          def digest(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          actual_csv = digest(csv_file)
+          if actual_csv != expected_csv:
+              raise SystemExit(f"M15 CSV SHA mismatch: {actual_csv}")
+          meta = json.loads(meta_json.read_text(encoding="utf-8"))
+          if meta["rows"] != 118272 or meta["csv_sha256"] != expected_csv:
+              raise SystemExit("M15 metadata acceptance mismatch")
+
+          attribution = out / "ATTRIBUTION_LICENSE.txt"
+          attribution.write_text(
+              "Source: CarlosSilva1/xauusd-ticks\n"
+              "Pinned revision: d14fc64dc3b0452732e60662d94b500a6bb3d534\n"
+              "License declared by dataset card: CC-BY-4.0\n"
+              "Derived data: UTC M15 Bid/Ask OHLC, grouped from observed ticks only.\n"
+              "No synthetic bars, interpolation, resampling, or gap filling.\n"
+              "Spread is the observed Ask-Bid difference on the final tick of each M15 bar.\n"
+              "This public aggregated feed is not the user's MT5 broker history.\n",
+              encoding="utf-8"
+          )
+
+          archive = Path(os.environ["RUNNER_TEMP"]) / "HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip"
+          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+              for item in (csv_file, meta_json, meta_txt, summary, attribution):
+                  z.write(item, item.name)
+
+          archive_sha = digest(archive)
+          checksums = Path(str(archive) + ".SHA256SUMS.txt")
+          checksums.write_text(
+              f"{archive_sha}  {archive.name}\n"
+              f"{actual_csv}  {csv_file.name}\n",
+              encoding="utf-8"
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"archive={archive}\n")
+              f.write(f"archive_sha={archive_sha}\n")
+              f.write(f"csv_sha={actual_csv}\n")
+              f.write(f"checksums={checksums}\n")
+          print(f"PACKAGE_PASS archive_sha256={archive_sha} csv_sha256={actual_csv}")
+          PY
+
+      - name: Upload processed M15 archive to the existing HF Release
+        env:
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          ARCHIVE_SHA: ${{ steps.package.outputs.archive_sha }}
+          CHECKSUMS: ${{ steps.package.outputs.checksums }}
+        run: |
+          set -euo pipefail
+          TAG="$HF_RELEASE_TAG"
+          ASSET_NAME="HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          python - "$ASSET_NAME" "$ARCHIVE_SHA" <<'PY'
+          import json, sys
+          name, expected = sys.argv[1:]
+          release = json.load(open("release.json", encoding="utf-8"))
+          matches = [x for x in release.get("assets", []) if x["name"] == name]
+          if len(matches) > 1:
+              raise SystemExit(f"Multiple existing assets named {name}")
+          if matches:
+              digest = (matches[0].get("digest") or "").removeprefix("sha256:")
+              if digest != expected:
+                  raise SystemExit(f"Existing asset {name} has a different digest; refusing overwrite")
+              print("ASSET_ALREADY_PRESENT_AND_IDENTICAL")
+          PY
+          existing="$(python -c 'import json; x=json.load(open("release.json")); print(sum(a["name"]=="HF_XAUUSD_M15_BID_ASK_2021-2026_v1.zip" for a in x.get("assets",[])))')"
+          if [[ "$existing" == "0" ]]; then
+            gh release upload "$TAG" "$ARCHIVE" "$CHECKSUMS"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release-after.json
+          python - "$ASSET_NAME" "$ARCHIVE_SHA" <<'PY'
+          import json, sys
+          name, expected = sys.argv[1:]
+          release = json.load(open("release-after.json", encoding="utf-8"))
+          matches = [x for x in release.get("assets", []) if x["name"] == name]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one uploaded {name}")
+          actual = (matches[0].get("digest") or "").removeprefix("sha256:")
+          if actual != expected:
+              raise SystemExit(f"Uploaded asset digest mismatch: {actual} != {expected}")
+          print(f"RELEASE_ASSET_PASS {name} sha256={actual}")
+          PY
+
+      - name: Write workflow summary
+        if: always()
+        env:
+          CSV_SHA: ${{ steps.package.outputs.csv_sha }}
+          ARCHIVE_SHA: ${{ steps.package.outputs.archive_sha }}
+        run: |
+          {
+            echo "## HF XAUUSD M15 Release preparation"
+            echo
+            echo "- Source: CarlosSilva1/xauusd-ticks"
+            echo "- Revision: d14fc64dc3b0452732e60662d94b500a6bb3d534"
+            echo "- Coverage: 2021-05-24 to 2026-05-22 UTC"
+            echo "- Expected ticks: 286,823,542"
+            echo "- Expected M15 bars: 118,272"
+            echo "- M15 CSV SHA-256: ${CSV_SHA:-not produced}"
+            echo "- Release archive SHA-256: ${ARCHIVE_SHA:-not produced}"
+            echo "- Existing Release tag: $HF_RELEASE_TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
