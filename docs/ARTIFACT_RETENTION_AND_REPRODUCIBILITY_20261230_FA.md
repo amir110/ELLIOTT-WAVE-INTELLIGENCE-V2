@@ -223,3 +223,14 @@ Patch روی baseline Source snapshot موجود در G6 W1 Trace Kit با dry-r
 - Source SHAها: independent runner=f5180d21c632df1ecb36380de623369d307fe0ba1d3d0bd997a88a765874b1e0؛ top runner=2b56897f0d6807aac945aa8ea45c4e5c7ff1af60851e335c29f60e3d1a311aac.
 - شش log SHAها در فایل Results ثبت شده‌اند. هر سه Parent مستقل و هر 11 child در هر سه کف valid ماندند. Top baseline 276/276 و 21 مرز Root در همهٔ مقدارها دقیقاً بازتولید شد.
 - این مرحله focused است؛ Full Analysis/Full 24M، CTest، Parity، MT5، Release و ABI gate اجرا نشدند. هیچ Production behavior یا تنظیمات Release تغییر نکردند.
+
+
+## Historical XAUUSD M15 data acquisition kit — ۳۱ دسامبر ۲۰۲۶
+
+- Guide: docs/EWI_HISTORICAL_DATA_ACQUISITION_2013_2024_FA.md
+- Resumable annual downloader: research_artifacts/Acquire_Dukascopy_XAUUSD_M15_2013_2024.sh
+- Strict CSV validator/merger: research_artifacts/Validate_Dukascopy_XAUUSD_M15_2013_2024.py
+- Local ZIP: DUKASCOPY_XAUUSD_M15_2013_2024_KIT.zip; SHA-256=2a4c5b9dab80cc6772ffcd3bcaaf5ba963641aff4a85e9d27b41758d5fea8763
+- Bash SHA-256=46a40230cadc283b92dfef1cb7d437f028e5fd2099035da97df1910a9302f0e5
+- Python SHA-256=a48c9bd9925a9ed520a092a7fe689bbeae89152d1e66fd05085ff86db5933bea
+- Scripts were syntax-checked only. No historic data has yet been downloaded or quality-approved; the runtime could not resolve the Hugging Face host. The annual Dukascopy downloader is staged for execution in the user's WSL network environment if needed.
