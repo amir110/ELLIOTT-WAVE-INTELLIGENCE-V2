@@ -34,7 +34,7 @@ jobs:
           }
           Write-Host 'Windows PowerShell 5.1 parser: PASS'
 
-      - name: Test partial boundary years and complete interior year
+      - name: Test ZIP with CSV plus README and partial boundary years
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -86,38 +86,7 @@ jobs:
           foreach ($row in $rows) {
             if ($row.ArchiveType -ne 'ZIP') { throw "ZIP recognition failed for $($row.AssetName)." }
             if ($row.ArchiveEntries -ne '2') { throw "Expected data CSV plus README in $($row.AssetName)." }
-            if ($row.DataEntry -notmatch '(?i)\.csv { throw "Expected 2 parsed ticks in $($row.AssetName); got $($row.ParsedTicks)." }
-            if ($row.MalformedRows -ne '0') { throw "Unexpected malformed rows in $($row.AssetName)." }
-            if ($row.BadPriceRows -ne '0') { throw "Unexpected invalid prices in $($row.AssetName)." }
-            if ($row.InvalidVolumeRows -ne '0') { throw "Unexpected invalid Volume in $($row.AssetName)." }
-            if ($row.NegativeSpreadRows -ne '0') { throw "Unexpected negative spread in $($row.AssetName)." }
-            if ($row.DuplicateTimestamps -ne '0') { throw "Unexpected duplicate timestamps in $($row.AssetName)." }
-            if ($row.OutOfOrderTimestamps -ne '0') { throw "Unexpected out-of-order timestamps in $($row.AssetName)." }
-            if ($row.QAStatus -ne 'PASS') { throw "Expected QA PASS for $($row.AssetName); got $($row.QAStatus)." }
-          }
-
-          $summary = Get-Content -LiteralPath $summaryPath -Raw
-          if ($summary -notmatch 'FirstMonth: 200906') { throw 'First available month boundary was not detected.' }
-          if ($summary -notmatch 'LastMonth: 201111') { throw 'Last available month boundary was not detected.' }
-          if ($summary -notmatch 'MissingMonthsWithinYearCoverage: 0') { throw 'Partial first/last years were incorrectly treated as missing months.' }
-          if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected boundary-year fixture QA PASS.' }
-
-          $gapFixture = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-fixture'
-          $gapReports = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-reports'
-          Copy-Item -LiteralPath $fixture -Destination $gapFixture -Recurse
-          $gapArchive = Join-Path $gapFixture '2010/Tick Data/HISTDATA_COM_ASCII_XAUUSD_T201007.zip'
-          Remove-Item -LiteralPath $gapArchive -Force
-          & $repoScript -RootPath $gapFixture -ReportDirectory $gapReports -ScanOnly -NoPause
-          if (-not $?) { throw 'Runner invocation for intentional interior gap did not complete successfully.' }
-
-          $gapSummaryPath = Join-Path $gapReports 'HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt'
-          $gapSummary = Get-Content -LiteralPath $gapSummaryPath -Raw
-          if ($gapSummary -notmatch 'MissingMonthsWithinYearCoverage: 1') { throw 'An interior missing month was not detected.' }
-          if ($gapSummary -notmatch 'MissingYYYYMM: 201007') { throw 'The exact interior missing month was not reported.' }
-          if ($gapSummary -notmatch 'OverallQA: WARN') { throw 'An interior missing month must raise QA WARN.' }
-
-          Write-Host 'Windows PowerShell 5.1 boundary-year + interior-gap QA: PASS (26 synthetic monthly ZIPs; no upload).'
-) { throw "The ZIP data member was not selected as CSV: $($row.DataEntry)." }
+            if ($row.DataEntry -notmatch '(?i)\.csv$') { throw "The ZIP data member was not selected as CSV: $($row.DataEntry)." }
             if ($row.ParsedTicks -ne '2') { throw "Expected 2 parsed ticks in $($row.AssetName); got $($row.ParsedTicks)." }
             if ($row.MalformedRows -ne '0') { throw "Unexpected malformed rows in $($row.AssetName)." }
             if ($row.BadPriceRows -ne '0') { throw "Unexpected invalid prices in $($row.AssetName)." }
@@ -148,4 +117,4 @@ jobs:
           if ($gapSummary -notmatch 'MissingYYYYMM: 201007') { throw 'The exact interior missing month was not reported.' }
           if ($gapSummary -notmatch 'OverallQA: WARN') { throw 'An interior missing month must raise QA WARN.' }
 
-          Write-Host 'Windows PowerShell 5.1 boundary-year + interior-gap QA: PASS (26 synthetic monthly ZIPs; no upload).'
+          Write-Host 'Windows PowerShell 5.1 ZIP CSV + README and boundary-year QA: PASS (26 synthetic monthly ZIPs; no upload).'
