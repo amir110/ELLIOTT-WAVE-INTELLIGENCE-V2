@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RootPath,
     [string]$Repository = 'amir110/ELLIOTT-WAVE-INTELLIGENCE-V2',
@@ -153,7 +153,7 @@ function Get-RemoteAssets([int64]$ReleaseId) {
     $map=@{}
     foreach ($line in ($result.Text -split '\r\n|\n|\r')) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
-        $c=$line.Split([char]9,4)
+        $c=[regex]::Split($line,[string][char]9,4)
         if ($c.Count -ne 4) { throw "اطلاعات Asset از GitHub قابل‌خواندن نبود: $line" }
         $map[$c[0]]=[pscustomobject]@{ Name=$c[0]; Size=[int64]$c[1]; Digest=$c[2]; State=$c[3] }
     }
