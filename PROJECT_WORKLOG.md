@@ -4928,3 +4928,13 @@ LogScale target-tolerance re-review: the reference-leg length is also in transfo
 - سند منشأ HF/0.90 در docs/EWI_HF_XAUUSD_REUSE_AND_FLAT_090_PROVENANCE_20261231_FA.md و اصلاح coverage 2013–2020 در docs/EWI_HISTORICAL_DATA_ACQUISITION_2013_2024_FA.md ثبت شد.
 - مرز تاریخی: HF حاضر از 2021-05-24 شروع می‌شود، پس 2013–2020 را پوشش نمی‌دهد. اجرای Dukascopy قبلی برای 2013 در 2013-01-05 با empty dataset شکست خورده و تا کشف منبع/endpoint دیگری تکرار نمی‌شود.
 - منشأ 0.90 نیز اصلاح شد: C++ ClassifyCorrection شرط ratio[2]<0.90 را برای variantهای 2/0 به‌صورت hard-code دارد و در آن حالت generic correction برمی‌گرداند؛ Legacy MQL بازهٔ 90–100% را در برخی شرایط unresolved می‌گذارد؛ foundation regression همین behavior را تثبیت می‌کند. 0.90 یک Legacy engine classifier threshold است، نه universal Elliott rule؛ هیچ آستانه/Policy تغییر نکرد.
+
+
+### تکمیل اعتبارسنجی Windows PowerShell downloader — ۳۱ دسامبر ۲۰۲۶
+
+- Windows workflow Run ID=52925683252 با status=success / conclusion=success تکمیل شد: Windows Server 2022، Windows PowerShell 5.1.
+- PowerShell parser: POWERSHELL_51_PARSE_PASS.
+- اجرای tools/data/Get-HF-XAUUSD-M15.ps1 روی Windows واقعی: Release API read موفق؛ دانلود processed archive با حجم حدود 6MB موفق؛ SHA آرشیو با GitHub API metadata برابر d9d9352a76113c86a9dd41b216d67c2d9f4558573e0297ca50fcd66d3ce52346؛ استخراج CSV موفق؛ bars=118272؛ first/last bar UTC=2021-05-24T00:00:00Z / 2026-05-22T20:45:00Z؛ CSV SHA-256=6b33f21ac2ed8636eb4064c0eeb33dbc6e154c80ed1bcbdd061ba956f608c086.
+- Windows workflow URL: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/52925683252
+- پس از این نتیجه، PowerShell script در tools/data/Get-HF-XAUUSD-M15.ps1 تنها فایل تحویل Windows است؛ حالت پیش‌فرض 6MB processed M15 را می‌گیرد و 2.65GB raw archive فقط با option صریح -DownloadRawParquet دریافت می‌شود.
+- Raw source data در همان Release نگهداری می‌شود؛ user نیازی به دانلود/آپلود جهت ادامهٔ تحلیل به ChatGPT ندارد. GitHub Actions can use the release asset directly in subsequent research workflows.
