@@ -1,4 +1,5 @@
-﻿[CmdletBinding()]
+﻿# One-file Windows PowerShell runner; validated against ZIP/Tick fixture.
+[CmdletBinding()]
 param(
     [string]$RootPath,
     [string]$Repository = 'amir110/ELLIOTT-WAVE-INTELLIGENCE-V2',
