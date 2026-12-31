@@ -133,3 +133,12 @@ G5:B parent-level clarification: the retained full-span candidate is Zigzag (var
 در سه Parent مستقل، کاهش 2.5→1.5 هندسهٔ مستقل را 36.9% بالا برد؛ کاهش 1.5→1.0 فقط 5.7% هندسهٔ اضافه ولی 22.4% درخواست child بیشتر تولید کرد. این بازده نزولی، مقدار 1.5 را برای ادامهٔ پژوهش از 1.0 مناسب‌تر می‌کند، اما به‌دلیل تغییر fingerprintهای Alternate، هیچ کف جدیدی مجاز به Production promotion نیست. baseline رسمی 2.5 باقی می‌ماند.
 
 شواهد در docs/EWI_INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_20261231_FA.md و research_artifacts/INDEPENDENT_AND_TOPLEVEL_SENSITIVITY_RESULTS_20261231.txt ثبت شده‌اند. شش لاگ/دو Runner در آرشیو محلی مستقل قرار دارند و دو Runner نیز در main versioned شده‌اند. Root unresolved کلی هنوز 7 مورد دارد و Count Lineage باز است.
+
+
+### کنترل‌های مستقل کف کالیبراسیون و مسیر تاریخی بعدی — ۳۱ دسامبر ۲۰۲۶
+
+سه گروه کامل مستقل از slotهای unresolved (G1 Zigzag، G2 Impulse، G4 Running Flat) با کف‌های 2.5/1.5/1.0 بررسی شدند. هر سه Parent و تمام 11 child مستقیم در هر سه مقدار معتبر ماندند. بااین‌حال fingerprint Alternateهای داخلی تغییر می‌کند و مقدار 1.0 در برابر 1.5 فقط 5.7% هندسهٔ مستقل جدید با 22.4% child request بیشتر ایجاد کرده است. بنابراین 1.5 فقط research variant می‌ماند و 2.5 baseline رسمی است.
+
+دنبالهٔ Top Pivot مستقل از نو بازسازی شد: 276/276 Pivot baseline در هر سه مقدار دقیقاً حفظ شدند و هر 21 مرز Root ثابت ماندند. در تمام 47,104 کندل آماده، floor بر topSens×windowRange غلبه نکرد؛ تغییر مشاهده‌شده مربوط به Child resolver است. این نتیجه فقط برای Snapshot فعلی معتبر است.
+
+برای سنجش بین‌رژیمی، کیت دریافت XAUUSD M15 BID از API عمومی Dukascopy برای 2013–2024 آماده و در Worklog ثبت شد. تا زمان دریافت، کنترل کیفیت، و مقایسهٔ overlap سال 2024 با feed قبلی، هیچ تعمیمی دربارهٔ رفتار بلندمدت یا تغییر Production مجاز نیست. Root کلی همچنان 7 unresolved و Count Lineage OPEN است.
