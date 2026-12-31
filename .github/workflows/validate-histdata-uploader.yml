@@ -21,7 +21,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Parse single-script runner with Windows PowerShell 5.1
+      - name: Parse runner with Windows PowerShell 5.1
         shell: powershell
         run: |
           $path = Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1'
@@ -37,7 +37,7 @@ jobs:
           }
           Write-Host 'Windows PowerShell 5.1 parser: PASS'
 
-      - name: Test ZIP with CSV plus README and partial boundary years
+      - name: Test CSV tick data with optional same-stem TXT gap reports
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -60,6 +60,7 @@ jobs:
               $line1 = '{0}02 000001000,900.100,900.110,0' -f $ym
               $line2 = '{0}02 000001500,900.100,900.120,0' -f $ym
               @($line1, $line2) | Set-Content -LiteralPath $payload -Encoding ASCII
+
               $zipFiles = @($payload)
               if (($month % 2) -eq 0) {
                 $gapReport = Join-Path $env:RUNNER_TEMP ("DAT_ASCII_XAUUSD_T_{0}.txt" -f $ym)
@@ -80,6 +81,7 @@ jobs:
 
           $rows = @(Import-Csv -LiteralPath $manifestPath)
           if ($rows.Count -ne 26) { throw "Expected 26 monthly manifest rows; got $($rows.Count)." }
+
           $expectedMonths = @(
             (6..8 | ForEach-Object { '2009{0:D2}' -f $_ })
             (1..12 | ForEach-Object { '2010{0:D2}' -f $_ })
@@ -92,45 +94,16 @@ jobs:
 
           foreach ($row in $rows) {
             if ($row.ArchiveType -ne 'ZIP') { throw "ZIP recognition failed for $($row.AssetName)." }
+
             $monthNumber = [int]$row.YearMonth.Substring(4,2)
             $expectedGapReportCount = if (($monthNumber % 2) -eq 0) { '1' } else { '0' }
             $expectedArchiveEntries = if (($monthNumber % 2) -eq 0) { '2' } else { '1' }
+
             if ($row.ArchiveEntries -ne $expectedArchiveEntries) { throw "Unexpected ZIP member count in $($row.AssetName)." }
-            if ($row.DataEntry -notmatch '(?i)\.csv { throw "Expected 2 parsed ticks in $($row.AssetName); got $($row.ParsedTicks)." }
-            if ($row.MalformedRows -ne '0') { throw "Unexpected malformed rows in $($row.AssetName)." }
-            if ($row.BadPriceRows -ne '0') { throw "Unexpected invalid prices in $($row.AssetName)." }
-            if ($row.InvalidVolumeRows -ne '0') { throw "Unexpected invalid Volume in $($row.AssetName)." }
-            if ($row.NegativeSpreadRows -ne '0') { throw "Unexpected negative spread in $($row.AssetName)." }
-            if ($row.DuplicateTimestamps -ne '0') { throw "Unexpected duplicate timestamps in $($row.AssetName)." }
-            if ($row.OutOfOrderTimestamps -ne '0') { throw "Unexpected out-of-order timestamps in $($row.AssetName)." }
-            if ($row.QAStatus -ne 'PASS') { throw "Expected QA PASS for $($row.AssetName); got $($row.QAStatus)." }
-          }
-
-          $summary = Get-Content -LiteralPath $summaryPath -Raw
-          if ($summary -notmatch 'FirstMonth: 200906') { throw 'First available month boundary was not detected.' }
-          if ($summary -notmatch 'LastMonth: 201111') { throw 'Last available month boundary was not detected.' }
-          if ($summary -notmatch 'MissingMonthsWithinYearCoverage: 0') { throw 'Partial first/last years were incorrectly treated as missing months.' }
-          if ($summary -notmatch 'TotalGapReportFiles: 13') { throw 'Optional gap-report count was incorrect.' }
-          if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected boundary-year fixture QA PASS.' }
-
-          $gapFixture = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-fixture'
-          $gapReports = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-reports'
-          Copy-Item -LiteralPath $fixture -Destination $gapFixture -Recurse
-          $gapArchive = Join-Path $gapFixture '2010/Tick Data/HISTDATA_COM_ASCII_XAUUSD_T201007.zip'
-          Remove-Item -LiteralPath $gapArchive -Force
-          & $repoScript -RootPath $gapFixture -ReportDirectory $gapReports -ScanOnly -NoPause
-          if (-not $?) { throw 'Runner invocation for intentional interior gap did not complete successfully.' }
-
-          $gapSummaryPath = Join-Path $gapReports 'HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt'
-          $gapSummary = Get-Content -LiteralPath $gapSummaryPath -Raw
-          if ($gapSummary -notmatch 'MissingMonthsWithinYearCoverage: 1') { throw 'An interior missing month was not detected.' }
-          if ($gapSummary -notmatch 'MissingYYYYMM: 201007') { throw 'The exact interior missing month was not reported.' }
-          if ($gapSummary -notmatch 'OverallQA: WARN') { throw 'An interior missing month must raise QA WARN.' }
-
-          Write-Host 'Windows PowerShell 5.1 CSV with optional same-stem TXT gap reports and boundary-year QA: PASS (26 synthetic monthly ZIPs; no upload).'
-) { throw "The ZIP tick-data member was not selected as CSV: $($row.DataEntry)." }
+            if ($row.DataEntry -notmatch '(?i)\.csv$') { throw "CSV tick-data member was not selected in $($row.AssetName): $($row.DataEntry)." }
             if ($row.GapReportEntries -ne $expectedGapReportCount) { throw "Optional TXT gap-report detection failed in $($row.AssetName)." }
             if (($expectedGapReportCount -eq '1') -and ($row.GapReportNames -notmatch '(?i)\.txt')) { throw "TXT gap-report name was not retained in $($row.AssetName)." }
+
             if ($row.ParsedTicks -ne '2') { throw "Expected 2 parsed ticks in $($row.AssetName); got $($row.ParsedTicks)." }
             if ($row.MalformedRows -ne '0') { throw "Unexpected malformed rows in $($row.AssetName)." }
             if ($row.BadPriceRows -ne '0') { throw "Unexpected invalid prices in $($row.AssetName)." }
@@ -145,6 +118,8 @@ jobs:
           if ($summary -notmatch 'FirstMonth: 200906') { throw 'First available month boundary was not detected.' }
           if ($summary -notmatch 'LastMonth: 201111') { throw 'Last available month boundary was not detected.' }
           if ($summary -notmatch 'MissingMonthsWithinYearCoverage: 0') { throw 'Partial first/last years were incorrectly treated as missing months.' }
+          if ($summary -notmatch 'TotalGapReportFiles: 13') { throw 'Optional gap-report count was incorrect.' }
+          if ($summary -notmatch 'ArchivesWithGapReports: 13') { throw 'Archive count with optional gap reports was incorrect.' }
           if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected boundary-year fixture QA PASS.' }
 
           $gapFixture = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-fixture'
@@ -161,4 +136,4 @@ jobs:
           if ($gapSummary -notmatch 'MissingYYYYMM: 201007') { throw 'The exact interior missing month was not reported.' }
           if ($gapSummary -notmatch 'OverallQA: WARN') { throw 'An interior missing month must raise QA WARN.' }
 
-          Write-Host 'Windows PowerShell 5.1 ZIP CSV + README and boundary-year QA: PASS (26 synthetic monthly ZIPs; no upload).'
+          Write-Host 'Windows PowerShell 5.1 CSV-only tick parsing with optional TXT gap reports: PASS (26 synthetic ZIPs; no upload).'
