@@ -4,7 +4,7 @@
 
 فقط یک فایل لازم است:
 
-\`tools/data/Upload-HistData-XAUUSD-Ticks.ps1\`
+`tools/data/Upload-HistData-XAUUSD-Ticks.ps1`
 
 [دریافت مستقیم فایل PowerShell](https://raw.githubusercontent.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/main/tools/data/Upload-HistData-XAUUSD-Ticks.ps1)
 
@@ -14,18 +14,18 @@
 
 فایل را در پوشه Downloads ذخیره کن و فقط همین یک دستور را در PowerShell اجرا کن:
 
-\`\`\`powershell
+```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Upload-HistData-XAUUSD-Ticks.ps1"
-\`\`\`
+```
 
 پس از اجرا:
-1. پنجره انتخاب پوشه باز می‌شود. پوشه‌ای را انتخاب کن که پوشه‌های سال مثل \`2009\`، \`2010\` و ... مستقیماً داخل آن قرار دارند. لازم نیست پوشه سال یا TickData را انتخاب کنی؛ اگر اشتباهی یک پوشه سال را انتخاب کنی، برنامه یک سطح بالاتر را تشخیص می‌دهد.
-2. برنامه پوشه‌های \`TickData\` و \`Tick Data\` را پیدا می‌کند و فایل‌های \`HISTDATA_COM_ASCII_XAUUSD_TYYYYMM\` را شناسایی می‌کند.
+1. پنجره انتخاب پوشه باز می‌شود. پوشه‌ای را انتخاب کن که پوشه‌های سال مثل `2009`، `2010` و ... مستقیماً داخل آن قرار دارند. لازم نیست پوشه سال یا TickData را انتخاب کنی؛ اگر اشتباهی یک پوشه سال را انتخاب کنی، برنامه یک سطح بالاتر را تشخیص می‌دهد.
+2. برنامه پوشه‌های `TickData` و `Tick Data` را پیدا می‌کند و فایل‌های `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM` را شناسایی می‌کند.
 3. آرشیوها را بدون استخراج یا تغییر فایل اصلی می‌خواند و QA محلی را انجام می‌دهد.
-4. گزارش و Manifest در \`Documents\EWI_HistData_Reports\` ساخته می‌شوند.
-5. برای آغاز انتقال، برنامه دقیقاً یک تأیید نهایی با کلمه \`YES\` می‌خواهد. با هر پاسخ دیگر، آپلود انجام نمی‌شود.
+4. گزارش و Manifest در `Documents\EWI_HistData_Reports` ساخته می‌شوند.
+5. برای آغاز انتقال، برنامه دقیقاً یک تأیید نهایی با کلمه `YES` می‌خواهد. با هر پاسخ دیگر، آپلود انجام نمی‌شود.
 
-اگر GitHub CLI روی ویندوز موجود نباشد و \`winget\` در دسترس باشد، برنامه نصب آن را با تأیید کاربر انجام می‌دهد. ورود GitHub از پنجره رسمی مرورگر انجام می‌شود و حساب باید اجازه نوشتن در مخزن را داشته باشد. هیچ رمز عبور یا Token داخل اسکریپت یا چت ذخیره نمی‌شود.
+اگر GitHub CLI روی ویندوز موجود نباشد و `winget` در دسترس باشد، برنامه نصب آن را با تأیید کاربر انجام می‌دهد. ورود GitHub از پنجره رسمی مرورگر انجام می‌شود و حساب باید اجازه نوشتن در مخزن را داشته باشد. هیچ رمز عبور یا Token داخل اسکریپت یا چت ذخیره نمی‌شود.
 
 ## کنترل‌هایی که برنامه انجام می‌دهد
 
@@ -50,10 +50,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downlo
 
 در این مسیر ذخیره می‌شوند:
 
-\`Documents\EWI_HistData_Reports\`
+`Documents\EWI_HistData_Reports`
 
-- \`HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv\`
-- \`HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt\`
+- `HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv`
+- `HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt`
 
 ## مرز پذیرش و انتشار
 
