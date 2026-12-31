@@ -55,7 +55,7 @@ jobs:
             New-Item -ItemType Directory -Path $tickDir -Force | Out-Null
             foreach ($month in $spec.Months) {
               $ym = '{0}{1:D2}' -f $spec.Year, $month
-              $payload = Join-Path $env:RUNNER_TEMP ("HISTDATA_COM_ASCII_XAUUSD_T{0}.csv" -f $ym)
+              $payload = Join-Path $env:RUNNER_TEMP ("DAT_ASCII_XAUUSD_T_{0}.csv" -f $ym)
               $zip = Join-Path $tickDir ("HISTDATA_COM_ASCII_XAUUSD_T{0}.zip" -f $ym)
               $line1 = '{0}02 000001000,900.100,900.110,0' -f $ym
               $line2 = '{0}02 000001500,900.100,900.120,0' -f $ym
