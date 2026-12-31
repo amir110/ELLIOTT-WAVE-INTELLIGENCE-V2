@@ -93,4 +93,4 @@ https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/download/hf-xau
 
 ## ۸) وضعیت تست PowerShell
 
-ابزار Windows در tools/data/Get-HF-XAUUSD-M15.ps1 موجود است. Workflow جداگانهٔ Windows PowerShell 5.1 با Run ID=52925683252 در حال parse و اجرای خود فایل است. نتیجهٔ parser و download run پس از پایان همین اجرا ثبت می‌شود. ابزار در حالت پیش‌فرض فقط آرشیو پردازش‌شدهٔ 6.3MB را دریافت می‌کند؛ گزینهٔ -DownloadRawParquet برای ده shard خام حدود 2.65GB است.
+ابزار Windows در tools/data/Get-HF-XAUUSD-M15.ps1 موجود است. Workflow جداگانهٔ Windows PowerShell 5.1 با Run ID=52925683252 نیز success شد. Parser ویندوز PASS، دانلود آرشیو 6MB PASS، تأیید SHA آرشیو PASS، استخراج CSV PASS، 118,272 کندل PASS و تطبیق SHA CSV با Hash ثابت PASS شد. ابزار در حالت پیش‌فرض فقط آرشیو پردازش‌شدهٔ 6.3MB را دریافت می‌کند؛ گزینهٔ -DownloadRawParquet برای ده shard خام حدود 2.65GB است.
