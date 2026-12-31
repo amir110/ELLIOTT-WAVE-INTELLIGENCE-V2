@@ -49,6 +49,19 @@ jobs:
             '20090302 000001500,900.100,900.120,0'
           ) | Set-Content -LiteralPath $payload -Encoding ASCII
           Compress-Archive -LiteralPath $payload -DestinationPath $zip -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $probeArchive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $probeEntry = $probeArchive.Entries | Select-Object -First 1
+            $probeReader = New-Object System.IO.StreamReader($probeEntry.Open(), [Text.Encoding]::ASCII)
+            try { $probeLine = $probeReader.ReadLine() } finally { $probeReader.Dispose() }
+            $probeDate = [datetime]::MinValue
+            $probeFormats = @('yyyyMMdd HHmmssfff','yyyyMMdd HHmmssff','yyyyMMdd HHmmss','yyyyMMddHHmmssfff')
+            $probeParsed = [datetime]::TryParseExact($probeLine.Split(',')[0].Trim(), $probeFormats, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$probeDate)
+            Write-Host "DEBUG ZIP entry: $($probeEntry.FullName)"
+            Write-Host "DEBUG ZIP first line: [$probeLine]"
+            Write-Host "DEBUG timestamp text length: $($probeLine.Split(',')[0].Length); parsed=$probeParsed; date=$probeDate"
+          } finally { $probeArchive.Dispose() }
           & (Join-Path $env:GITHUB_WORKSPACE 'tools/data/Upload-HistData-XAUUSD-Ticks.ps1') -RootPath $fixture -ReportDirectory $reports -ScanOnly -NoPause
           if ($LASTEXITCODE -ne 0) { throw 'Runner exited with a non-zero code.' }
           $manifestPath = Join-Path $reports 'HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv'
