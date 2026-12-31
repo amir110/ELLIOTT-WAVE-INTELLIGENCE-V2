@@ -1,76 +1,46 @@
-# فایل اجرایی تک‌فایلی برای انتقال و بررسی HistData XAUUSD Tick
+# Single-File HistData XAUUSD Tick Upload Tool
 
-## فایل موردنیاز کاربر
+## Files and folders
 
-فقط یک فایل لازم است:
+The PowerShell script and your HistData files do **not** need to be in the same folder.
 
-`tools/data/Upload-HistData-XAUUSD-Ticks.ps1`
+- Save the script anywhere convenient. The example below assumes it is saved in your Windows Downloads folder.
+- Keep your HistData folder wherever it is currently stored. Do not move or rename your data.
+- When the script starts, it opens a folder picker. Select the parent folder that contains the year folders (for example, `2009`, `2010`, and so on). The script then finds `TickData` or `Tick Data` inside each year folder.
 
-[دریافت مستقیم فایل PowerShell](https://raw.githubusercontent.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/main/tools/data/Upload-HistData-XAUUSD-Ticks.ps1)
+## One command to run
 
-این فایل با Windows PowerShell 5.1 سازگار است و با UTF-8 BOM ذخیره می‌شود تا متن فارسی در PowerShell قدیمی خراب نشود.
-
-## تنها دستور اجرا
-
-فایل را در پوشه Downloads ذخیره کن و فقط همین یک دستور را در PowerShell اجرا کن:
+When the script is in Downloads, run:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Upload-HistData-XAUUSD-Ticks.ps1"
 ```
 
-پس از اجرا:
-1. پنجره انتخاب پوشه باز می‌شود. پوشه‌ای را انتخاب کن که پوشه‌های سال مثل `2009`، `2010` و ... مستقیماً داخل آن قرار دارند. لازم نیست پوشه سال یا TickData را انتخاب کنی؛ اگر اشتباهی یک پوشه سال را انتخاب کنی، برنامه یک سطح بالاتر را تشخیص می‌دهد.
-2. برنامه پوشه‌های `TickData` و `Tick Data` را پیدا می‌کند و فایل‌های `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM` را شناسایی می‌کند.
-3. آرشیوها را بدون استخراج یا تغییر فایل اصلی می‌خواند و QA محلی را انجام می‌دهد.
-4. گزارش و Manifest در `Documents\EWI_HistData_Reports` ساخته می‌شوند.
-5. برای آغاز انتقال، برنامه دقیقاً یک تأیید نهایی با کلمه `YES` می‌خواهد. با هر پاسخ دیگر، آپلود انجام نمی‌شود.
+If you saved the script somewhere else, replace the path after `-File` with the actual script location. For example:
 
-اگر GitHub CLI روی ویندوز موجود نباشد و `winget` در دسترس باشد، برنامه نصب آن را با تأیید کاربر انجام می‌دهد. ورود GitHub از پنجره رسمی مرورگر انجام می‌شود و حساب باید اجازه نوشتن در مخزن را داشته باشد. هیچ رمز عبور یا Token داخل اسکریپت یا چت ذخیره نمی‌شود.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistData-XAUUSD-Ticks.ps1"
+```
 
-## کنترل‌هایی که برنامه انجام می‌دهد
+## What the script does
 
-- پیدا کردن فایل‌های ماهانه و تطبیق سال/ماه نام فایل با پوشه سال.
-- تشخیص ماه‌های تکراری و گزارش ماه‌های مفقود از مارس ۲۰۰۹ تا آخرین ماه موجود.
-- کنترل محدودیت اندازه هر GitHub Release asset (کمتر از ۲ GiB) و تعداد Assetها.
-- خواندن ZIP و فایل داده درون آن به‌صورت جریانی؛ فایل خام از حالت فشرده خارج یا بازنویسی نمی‌شود.
-- شناسایی سطرهای Tick و کنترل ساختار DateTime، Bid، Ask و وجود ستون Volume.
-- شمارش ردیف‌های خراب، قیمت‌های نامعتبر، Ask کمتر از Bid، Timestampهای تکراری و خارج از ترتیب.
-- گزارش شکاف‌های زمانی بیشتر از ۵ دقیقه، یک ساعت و ۲۴ ساعت.
-- محاسبه SHA-256 برای هر آرشیو.
-- تبدیل Timestamp طبق قرارداد HistData یعنی EST ثابت (UTC-5) و بدون DST؛ برای ستون UTC پنج ساعت به زمان منبع اضافه می‌شود.
-- ساخت Manifest و گزارش کلی QA.
-- ساخت/ادامه Release فقط با حالت Draft و آپلود فایل‌های ماهانه به‌صورت Assetهای جداگانه.
-- مقایسه اندازه و SHA-256 محلی با digest گزارش‌شده از GitHub برای هر Asset.
+1. Opens a folder picker for the HistData parent folder.
+2. Finds monthly files named `HISTDATA_COM_ASCII_XAUUSD_TYYYYMM` under `YEAR/TickData` or `YEAR/Tick Data`.
+3. Checks for duplicate months, missing months, year/name mismatches, and files that exceed the GitHub per-asset size limit.
+4. Reads ZIP content without modifying or extracting the original archive.
+5. Checks timestamp, Bid, Ask, Volume, invalid rows, invalid prices, negative spreads, duplicate/out-of-order timestamps, and long gaps.
+6. Calculates SHA-256 for every source archive and creates a CSV manifest plus a QA summary under `Documents\EWI_HistData_Reports`.
+7. Requests one explicit confirmation: type `YES` to start uploading.
+8. Creates or resumes the GitHub Release as a Draft, uploads the monthly files separately, and verifies each remote asset size and SHA-256 digest.
 
-## ادامه خودکار پس از قطع اتصال
+The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
 
-در صورت قطع اینترنت یا بسته‌شدن PowerShell، همان فایل را دوباره با همان یک دستور اجرا کن. برنامه دوباره فایل‌ها را بررسی می‌کند و Assetهایی را که اندازه و SHA-256 آن‌ها قبلاً در GitHub تأیید شده، دوباره آپلود نمی‌کند. فایل هم‌نام با محتوای متفاوت به‌صورت خودکار جایگزین نمی‌شود و باعث توقف امن عملیات خواهد شد.
+## Resume behavior
 
-## گزارش‌های محلی
+If the connection is interrupted, run the same command again. Assets whose size and SHA-256 digest already match GitHub are skipped. A same-name asset with different content is not overwritten.
 
-در این مسیر ذخیره می‌شوند:
+## Data review and publication status
 
-`Documents\EWI_HistData_Reports`
+The Release remains Draft. Local archive and Tick-row QA is an initial structural check, not final market-data acceptance. The overlapping period with the HF dataset must still be compared separately. Redistribution permission for the HistData source must also be verified before any public publication.
 
-- `HISTDATA_XAUUSD_TICK_MANIFEST_v1.csv`
-- `HISTDATA_XAUUSD_TICK_QA_SUMMARY_v1.txt`
-
-## مرز پذیرش و انتشار
-
-- فایل‌های منبع هیچ تغییری نمی‌کنند؛ Timestampهای تکراری حذف و Gapها پر نمی‌شوند.
-- این QA یک بررسی ساختار و سلامت اولیه در سطح آرشیو/سطر Tick است؛ پذیرش نهایی آماری/بازاری محسوب نمی‌شود.
-- مقایسهٔ بازه مشترک HistData و HF هنوز PENDING است و باید جداگانه اجرا شود؛ دو Feed پیش از فهم اختلافاتشان با هم ادغام نمی‌شوند.
-- مجوز بازنشر عمومی HistData هنوز تأیید نشده است.
-- Release فقط Draft می‌ماند. آن را Publish نکن؛ انتشار فقط پس از تکمیل مقایسه با HF و تأیید مستقل مجوز بازنشر قابل بررسی است.
-
-## نتیجهٔ آزمون خودکار Windows PowerShell 5.1
-
-- Workflow run: 52935837276 — SUCCESS.
-- اجرا روی Windows Server 2025 / Windows PowerShell 5.1.
-- Parser: PASS.
-- آرشیو ZIP آزمایشی: PASS؛ یک فایل ASCII داخل ZIP باز و خوانده شد.
-- Tick parser: PASS؛ دو رکورد با timestamp میلی‌ثانیه‌ای بدون نقطه، Bid، Ask و Volume عددی درست خوانده شدند.
-- QA: PASS؛ صفر ردیف خراب، صفر قیمت نامعتبر، صفر Volume نامعتبر، صفر Ask<BID، صفر timestamp تکراری یا خارج از ترتیب.
-- تبدیل EST ثابت به UTC: PASS؛ نمونهٔ 2009-03-02 00:00:01.000 به 2009-03-02 05:00:01.000Z تبدیل شد.
-- SHA-256 درج‌شده در Manifest با ZIP محلی fixture برابر بود.
-- Fixture کاملاً ساختگی و ایزوله بود؛ هیچ دادهٔ بازار واقعی یا Release آپلود نشد.
+The script never publishes the Release automatically.
