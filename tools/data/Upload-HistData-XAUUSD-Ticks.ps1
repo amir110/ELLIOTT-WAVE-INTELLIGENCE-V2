@@ -500,7 +500,12 @@ function Upload-OneAsset([string]$Path,[int64]$ReleaseId) {
         }
         Write-Host "Uploading $name (attempt $attempt of $RetryCount)"
         $upload=Invoke-Gh @('release','upload',$ReleaseTag,$Path,'--repo',$Repository) -AllowFailure
-        if ($upload.ExitCode -ne 0) { Write-Warning $upload.Text; Start-Sleep -Seconds ([Math]::Min(20,4*$attempt)); continue }
+        if ($upload.ExitCode -ne 0) {
+            Write-Warning $upload.Text
+            # Allow more recovery time after transient uploads.github.com inactivity timeouts.
+            Start-Sleep -Seconds ([Math]::Min(60,8*$attempt))
+            continue
+        }
         for ($poll=0;$poll -lt 15;$poll++) {
             Start-Sleep -Seconds 2
             $assets=Get-RemoteAssets $ReleaseId
