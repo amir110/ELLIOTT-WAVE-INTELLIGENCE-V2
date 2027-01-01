@@ -89,10 +89,17 @@ jobs:
           if ($global:MockGhArguments -notcontains '--paginate' -or $global:MockGhArguments -notcontains '.[] | @json') { throw 'Draft list query must paginate and serialize each release as JSON.' }
 
           $selectedDraft = Select-DraftReleaseCandidate -Candidates $listedDrafts
-          if ($selectedDraft.id -ne $emptyNewer.id) { throw 'The newest empty Draft was not selected.' }
+          if ($selectedDraft.id -ne $emptyOlder.id) { throw 'The oldest empty Draft was not selected to match gh release upload tag resolution.' }
+
           $withAssets = [pscustomobject]@{ id=7; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:40:00Z'; assets=@([pscustomobject]@{name='already-uploaded.zip'}) }
           $selectedWithAssets = Select-DraftReleaseCandidate -Candidates @($emptyNewer,$withAssets)
-          if ($selectedWithAssets.id -ne $withAssets.id) { throw 'A Draft containing assets was not preferred for safe resume.' }
+          if ($selectedWithAssets.id -ne $withAssets.id) { throw 'The oldest/tag-resolved Draft containing assets was not selected.' }
+
+          $emptyOlderThanPopulated = [pscustomobject]@{ id=6; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:30:00Z'; assets=@() }
+          $newerPopulatedBlocked = $false
+          try { $null = Select-DraftReleaseCandidate -Candidates @($emptyOlderThanPopulated,$withAssets) }
+          catch { $newerPopulatedBlocked = $true }
+          if (-not $newerPopulatedBlocked) { throw 'A populated non-canonical Draft must block tag-based upload to a different older Draft.' }
 
           $ambiguousBlocked = $false
           $secondWithAssets = [pscustomobject]@{ id=8; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:41:00Z'; assets=@([pscustomobject]@{name='another.zip'}) }
@@ -105,7 +112,7 @@ jobs:
           try { $null = Select-DraftReleaseCandidate -Candidates @($published) }
           catch { $publishedBlocked = $true }
           if (-not $publishedBlocked) { throw 'A published Release must block any upload attempt.' }
-          Write-Host 'Draft-aware listing and candidate-selection unit checks: PASS'
+          Write-Host 'Draft-aware listing and canonical tag-target selection unit checks: PASS'
           Write-Host 'Modal confirmation, resume mode and safe post-upload shutdown static checks: PASS'
 
       - name: Test CSV tick data with optional same-stem TXT gap reports
