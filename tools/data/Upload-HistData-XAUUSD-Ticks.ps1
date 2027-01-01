@@ -374,16 +374,41 @@ function Test-HistDataMonth([string]$Path) {
 }
 function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
 function Get-RemoteAssets([int64]$ReleaseId) {
-    $jq='.[] | [.name, (.size|tostring), (.digest // ""), (.state // "")] | @tsv'
+    $jq='.[] | [(.id|tostring), .name, (.size|tostring), (.digest // ""), (.state // "")] | @tsv'
     $result=Invoke-Gh @('api',"repos/$Repository/releases/$ReleaseId/assets?per_page=100",'--paginate','--jq',$jq)
     $map=@{}
     foreach ($line in ($result.Text -split '\r\n|\n|\r')) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
-        $c=[regex]::Split($line,[string][char]9,4)
-        if ($c.Count -ne 4) { throw "Could not parse GitHub asset metadata: $line" }
-        $map[$c[0]]=[pscustomobject]@{ Name=$c[0]; Size=[int64]$c[1]; Digest=$c[2]; State=$c[3] }
+        $c=[regex]::Split($line,[string][char]9,5)
+        if ($c.Count -ne 5) { throw "Could not parse GitHub asset metadata: $line" }
+        $map[$c[1]]=[pscustomobject]@{ AssetId=[int64]$c[0]; Name=$c[1]; Size=[int64]$c[2]; Digest=$c[3]; State=$c[4] }
     }
     $map
+}
+function Remove-IncompleteRemoteAsset([string]$Name,[int64]$ReleaseId) {
+    for ($cleanupAttempt=1;$cleanupAttempt -le 3;$cleanupAttempt++) {
+        $assets=Get-RemoteAssets $ReleaseId
+        if (-not $assets.ContainsKey($Name)) {
+            Write-Host "Incomplete asset is already absent; continuing: $Name"
+            return
+        }
+        $asset=$assets[$Name]
+        if ($asset.State -ne 'starter') { return }
+
+        # Delete by the REST asset ID. The gh release delete-asset command first
+        # re-lists assets by tag and can fail with "asset not found" when a
+        # timed-out starter asset disappears between the API checks.
+        $delete=Invoke-Gh @('api','--method','DELETE',"repos/$Repository/releases/assets/$($asset.AssetId)") -AllowFailure
+        if ($delete.ExitCode -ne 0) {
+            Write-Warning "Incomplete asset cleanup did not complete on attempt $cleanupAttempt of 3: $($delete.Text)"
+        }
+        Start-Sleep -Seconds 2
+    }
+
+    $remaining=Get-RemoteAssets $ReleaseId
+    if ($remaining.ContainsKey($Name) -and $remaining[$Name].State -eq 'starter') {
+        throw "GitHub still reports incomplete asset $Name after 3 cleanup attempts. No replacement upload was started."
+    }
 }
 function Get-ReleasesByTagIncludingDraft {
     # GitHub's "get release by tag" endpoint returns published releases only.
@@ -468,8 +493,8 @@ function Upload-OneAsset([string]$Path,[int64]$ReleaseId) {
             $a=$assets[$name]
             if ($a.State -eq 'uploaded' -and $a.Size -eq $bytes -and $a.Digest -eq "sha256:$sha") { Write-Host "Previously verified; skipping: $name" -ForegroundColor DarkGreen; return }
             if ($a.State -eq 'starter') {
-                $null=Invoke-Gh @('release','delete-asset',$ReleaseTag,$name,'--yes','--repo',$Repository)
-                Start-Sleep -Seconds 2; continue
+                Remove-IncompleteRemoteAsset -Name $name -ReleaseId $ReleaseId
+                continue
             }
             throw "An asset named $name already exists with a different size or SHA-256. It will not be overwritten."
         }
