@@ -7,6 +7,7 @@ param(
     [string]$ReportDirectory = (Join-Path $env:USERPROFILE 'Documents\EWI_HistData_Reports'),
     [ValidateRange(1,10)][int]$RetryCount = 3,
     [switch]$ScanOnly,
+    [switch]$ResumeFromReports,
     [switch]$NoPause
 )
 $ErrorActionPreference = 'Stop'
@@ -42,6 +43,74 @@ function Resolve-DataRoot([string]$Path) {
     if ($years.Count -eq 0) { throw 'The selected folder must directly contain year folders such as 2009 and 2010.' }
     $resolved
 }
+function Confirm-TypedText {
+    param([string]$Title, [string]$Prompt, [string]$ExpectedText)
+
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = $Title
+    $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+    $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
+    $form.MaximizeBox = $false
+    $form.MinimizeBox = $false
+    $form.ShowInTaskbar = $true
+    $form.TopMost = $true
+    $form.ClientSize = New-Object System.Drawing.Size(500,160)
+    $form.Tag = $false
+
+    $label = New-Object System.Windows.Forms.Label
+    $label.Text = $Prompt
+    $label.Location = New-Object System.Drawing.Point(16,14)
+    $label.Size = New-Object System.Drawing.Size(468,48)
+
+    $textBox = New-Object System.Windows.Forms.TextBox
+    $textBox.Location = New-Object System.Drawing.Point(16,66)
+    $textBox.Size = New-Object System.Drawing.Size(468,23)
+    $textBox.TabIndex = 0
+
+    $continueButton = New-Object System.Windows.Forms.Button
+    $continueButton.Text = 'Continue'
+    $continueButton.Location = New-Object System.Drawing.Point(306,112)
+    $continueButton.Size = New-Object System.Drawing.Size(86,28)
+    $continueButton.TabIndex = 1
+
+    $cancelButton = New-Object System.Windows.Forms.Button
+    $cancelButton.Text = 'Cancel'
+    $cancelButton.Location = New-Object System.Drawing.Point(398,112)
+    $cancelButton.Size = New-Object System.Drawing.Size(86,28)
+    $cancelButton.TabIndex = 2
+
+    $form.Controls.AddRange([System.Windows.Forms.Control[]]@($label,$textBox,$continueButton,$cancelButton))
+    $form.AcceptButton = $continueButton
+    $form.CancelButton = $cancelButton
+
+    $continueButton.Add_Click({
+        if ($textBox.Text -ceq $ExpectedText) {
+            $form.Tag = $true
+            $form.Close()
+        } else {
+            [System.Windows.Forms.MessageBox]::Show(
+                "Enter $ExpectedText exactly to continue, or select Cancel.",
+                $Title,
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Warning
+            ) | Out-Null
+            $textBox.SelectAll()
+            $textBox.Focus()
+        }
+    })
+    $cancelButton.Add_Click({ $form.Tag = $false; $form.Close() })
+    $form.Add_Shown({ $form.Activate(); $textBox.Focus() })
+
+    try {
+        $null = $form.ShowDialog()
+        return [bool]$form.Tag
+    } finally {
+        $form.Dispose()
+    }
+}
 function Ensure-GitHubAccess {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
         $winget = Get-Command winget -ErrorAction SilentlyContinue
@@ -49,7 +118,7 @@ function Ensure-GitHubAccess {
             Start-Process 'https://cli.github.com/'
             throw 'Install GitHub CLI from the opened page, then run this script again.'
         }
-        if ((Read-Host 'Type INSTALL to install GitHub CLI automatically with winget') -cne 'INSTALL') { throw 'GitHub CLI installation was not approved.' }
+        if (-not (Confirm-TypedText -Title 'Install GitHub CLI' -Prompt 'Type INSTALL exactly to install GitHub CLI automatically with winget.' -ExpectedText 'INSTALL')) { throw 'GitHub CLI installation was not approved.' }
         & winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
         if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI installation failed.' }
         foreach ($dir in @((Join-Path $env:ProgramFiles 'GitHub CLI'),(Join-Path $env:LOCALAPPDATA 'Programs\GitHub CLI'))) {
@@ -333,58 +402,117 @@ try {
 
     Write-Host "Data folder: $root"
     Write-Host "Monthly files: $($rows.Count) | range: $($rows[0].YearMonth) to $($rows[$rows.Count-1].YearMonth)"
-    Write-Host 'Reading monthly archives and validating tick rows. This may take some time.' -ForegroundColor Yellow
-
+    $manifestPath=Join-Path $report $ManifestName
+    $summaryPath=Join-Path $report $SummaryName
     $manifestRows=New-Object System.Collections.Generic.List[object]
     $totalBytes=[int64]0; $totalTicks=[int64]0; $totalMalformed=[int64]0; $totalBadPrices=[int64]0; $totalInvalidVolume=[int64]0
     $totalNegativeSpread=[int64]0; $totalDuplicates=[int64]0; $totalOutOfOrder=[int64]0; $warnFiles=0
     $totalGapReports=[int64]0; $archivesWithGapReports=0
-    foreach ($r in $rows) {
-        Write-Host "Checking $($r.YearMonth) ..." -NoNewline
-        $qa=Test-HistDataMonth -Path $r.FullName; $m=$qa.Metrics; $sha=Get-Sha256 $r.FullName
-        $status=$qa.QAStatus
-        if ($status -ne 'PASS') { $warnFiles++ }
-        $totalBytes+=$r.Bytes; $totalTicks+=$m.ParsedTicks; $totalMalformed+=$m.MalformedRows
-        $totalBadPrices+=$m.BadPriceRows; $totalInvalidVolume+=$m.InvalidVolumeRows; $totalNegativeSpread+=$m.NegativeSpreadRows
-        $totalDuplicates+=$m.DuplicateTimestamps; $totalOutOfOrder+=$m.OutOfOrderTimestamps
-        $totalGapReports+=$qa.GapReportEntries
-        if ($qa.GapReportEntries -gt 0) { $archivesWithGapReports++ }
-        $manifestRows.Add([pscustomobject]@{
-            YearMonth=$r.YearMonth; RelativePath=$r.RelativePath; AssetName=$r.AssetName; Bytes=$r.Bytes; SHA256=$sha
-            ArchiveType=$qa.ArchiveType; ArchiveEntries=$qa.ArchiveEntries; DataEntry=$qa.DataEntry; UncompressedBytes=$qa.UncompressedBytes
-            GapReportEntries=$qa.GapReportEntries; GapReportNames=$qa.GapReportNames
-            PhysicalLines=$m.PhysicalLines; HeaderLines=$m.HeaderLines; ParsedTicks=$m.ParsedTicks
-            MalformedRows=$m.MalformedRows; BadPriceRows=$m.BadPriceRows; InvalidVolumeRows=$m.InvalidVolumeRows; NegativeSpreadRows=$m.NegativeSpreadRows
-            DuplicateTimestamps=$m.DuplicateTimestamps; OutOfOrderTimestamps=$m.OutOfOrderTimestamps
-            GapsOver5Minutes=$m.GapsOver5Minutes; GapsOver1Hour=$m.GapsOver1Hour; GapsOver24Hours=$m.GapsOver24Hours
-            MaxGapSeconds=[math]::Round($m.MaxGapSeconds,3); FirstLocal_EST=$m.FirstLocal; LastLocal_EST=$m.LastLocal
-            FirstUTC=$m.FirstUTC; LastUTC=$m.LastUTC; QAStatus=$status
-        })
-        Write-Host " $status | ticks=$($m.ParsedTicks) | sha256=$sha"
-    }
 
-    $overallQA=if ($warnFiles -gt 0 -or $missing.Count -gt 0) {'WARN'} else {'PASS'}
-    $manifestPath=Join-Path $report $ManifestName; $summaryPath=Join-Path $report $SummaryName
-    $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
-    $summaryLines=@(
-        'HistData XAUUSD Tick inventory and local QA'
-        "Repository: $Repository"; "ReleaseTag: $ReleaseTag"; 'Status: DRAFT ONLY / NOT PUBLISHED'
-        "OverallQA: $overallQA"; "FirstMonth: $($rows[0].YearMonth)"; "LastMonth: $($rows[$rows.Count-1].YearMonth)"
-        "MonthlyFiles: $($rows.Count)"; "TotalArchiveBytes: $totalBytes"; "ParsedTicks: $totalTicks"
-        "ArchivesWithGapReports: $archivesWithGapReports"; "TotalGapReportFiles: $totalGapReports"
-        "FilesWithWarnings: $warnFiles"; "MissingMonthsWithinYearCoverage: $($missing.Count)"
-        "MalformedRows: $totalMalformed"; "BadPriceRows: $totalBadPrices"; "InvalidVolumeRows: $totalInvalidVolume"; "AskBelowBidRows: $totalNegativeSpread"
-        "DuplicateTimestamps: $totalDuplicates"; "OutOfOrderTimestamps: $totalOutOfOrder"
-        'Time conversion: HistData fixed EST (UTC-5), no DST; UTC = source time + 5 hours.'
-        'Duplicates are counted, not removed; gaps are reported, not filled; tick volume is not consolidated FX market volume.'
-        'HF overlap comparison: PENDING.'; 'Redistribution permission: NOT VERIFIED. Do not publish.'
-        'Original source files are not modified, renamed, extracted in place, recompressed or merged.'
-    )
-    if ($missing.Count -gt 0) { $summaryLines+=('MissingYYYYMM: '+($missing -join ',')) }
-    [IO.File]::WriteAllLines($summaryPath,$summaryLines,[Text.UTF8Encoding]::new($false))
+    if ($ResumeFromReports) {
+        if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Existing manifest not found: $manifestPath" }
+        if (-not (Test-Path -LiteralPath $summaryPath -PathType Leaf)) { throw "Existing QA summary not found: $summaryPath" }
+        Write-Host 'Reusing the previous scan reports. Tick rows will not be parsed again.' -ForegroundColor Yellow
+        Write-Host 'Verifying the current monthly archive inventory and SHA-256 values against the saved manifest.'
+        $savedRows=@(Import-Csv -LiteralPath $manifestPath)
+        if ($savedRows.Count -ne $rows.Count) { throw "The saved manifest contains $($savedRows.Count) months, but the selected data folder contains $($rows.Count)." }
+        $savedByMonth=@{}
+        foreach ($saved in $savedRows) {
+            if ($savedByMonth.ContainsKey($saved.YearMonth)) { throw "The saved manifest contains duplicate month $($saved.YearMonth)." }
+            $savedByMonth[$saved.YearMonth]=$saved
+        }
+        foreach ($r in $rows) {
+            if (-not $savedByMonth.ContainsKey($r.YearMonth)) { throw "The saved manifest does not contain month $($r.YearMonth)." }
+            $saved=$savedByMonth[$r.YearMonth]
+            if ($saved.AssetName -cne $r.AssetName -or $saved.RelativePath -cne $r.RelativePath -or [int64]$saved.Bytes -ne $r.Bytes) {
+                throw "The local inventory no longer matches the saved manifest for $($r.YearMonth)."
+            }
+            if ($saved.SHA256 -notmatch '^[0-9a-fA-F]{64}$') { throw "The saved manifest has an invalid SHA-256 value for $($r.YearMonth)." }
+            Write-Host "Verifying $($r.YearMonth) ..." -NoNewline
+            $actualSha=Get-Sha256 $r.FullName
+            if ($actualSha -cne $saved.SHA256.ToLowerInvariant()) { throw "SHA-256 changed since the previous scan for $($r.AssetName). Run a fresh scan before uploading." }
+            $manifestRows.Add($saved)
+            $totalBytes+=$r.Bytes
+            $totalTicks += [int64]$saved.ParsedTicks
+            $totalMalformed += [int64]$saved.MalformedRows
+            $totalBadPrices += [int64]$saved.BadPriceRows
+            $totalInvalidVolume += [int64]$saved.InvalidVolumeRows
+            $totalNegativeSpread += [int64]$saved.NegativeSpreadRows
+            $totalDuplicates += [int64]$saved.DuplicateTimestamps
+            $totalOutOfOrder += [int64]$saved.OutOfOrderTimestamps
+            $totalGapReports += [int64]$saved.GapReportEntries
+            if ($saved.GapReportEntries -gt 0) { $archivesWithGapReports++ }
+            if ($saved.QAStatus -ne 'PASS') { $warnFiles++ }
+            Write-Host ' SHA-256 verified'
+        }
+        $summaryText=[IO.File]::ReadAllText($summaryPath)
+        $overallMatch=[regex]::Match($summaryText,'(?m)^OverallQA:\s*(PASS|WARN)\s*$')
+        $filesMatch=[regex]::Match($summaryText,'(?m)^MonthlyFiles:\s*(\d+)\s*$')
+        $bytesMatch=[regex]::Match($summaryText,'(?m)^TotalArchiveBytes:\s*(\d+)\s*$')
+        $ticksMatch=[regex]::Match($summaryText,'(?m)^ParsedTicks:\s*(\d+)\s*$')
+        $gapMatch=[regex]::Match($summaryText,'(?m)^TotalGapReportFiles:\s*(\d+)\s*$')
+        $warnMatch=[regex]::Match($summaryText,'(?m)^FilesWithWarnings:\s*(\d+)\s*$')
+        $missingMatch=[regex]::Match($summaryText,'(?m)^MissingMonthsWithinYearCoverage:\s*(\d+)\s*$')
+        $firstMatch=[regex]::Match($summaryText,'(?m)^FirstMonth:\s*(\d{6})\s*$')
+        $lastMatch=[regex]::Match($summaryText,'(?m)^LastMonth:\s*(\d{6})\s*$')
+        if (-not ($overallMatch.Success -and $filesMatch.Success -and $bytesMatch.Success -and $ticksMatch.Success -and $gapMatch.Success -and $warnMatch.Success -and $missingMatch.Success -and $firstMatch.Success -and $lastMatch.Success)) {
+            throw 'The saved QA summary is incomplete or has an unsupported format. Run a fresh scan before uploading.'
+        }
+        if ([int64]$filesMatch.Groups[1].Value -ne $rows.Count -or [int64]$bytesMatch.Groups[1].Value -ne $totalBytes -or [int64]$ticksMatch.Groups[1].Value -ne $totalTicks -or [int]$gapMatch.Groups[1].Value -ne $totalGapReports -or [int]$warnMatch.Groups[1].Value -ne $warnFiles -or [int]$missingMatch.Groups[1].Value -ne $missing.Count -or $firstMatch.Groups[1].Value -cne $rows[0].YearMonth -or $lastMatch.Groups[1].Value -cne $rows[$rows.Count-1].YearMonth) {
+            throw 'The saved QA summary does not match the manifest and current monthly inventory. Run a fresh scan before uploading.'
+        }
+        $overallQA=$overallMatch.Groups[1].Value
+        Write-Host 'Saved manifest, summary, inventory and all local archive hashes agree.' -ForegroundColor Green
+    } else {
+        Write-Host 'Reading monthly archives and validating tick rows. This may take some time.' -ForegroundColor Yellow
+        foreach ($r in $rows) {
+            Write-Host "Checking $($r.YearMonth) ..." -NoNewline
+            $qa=Test-HistDataMonth -Path $r.FullName; $m=$qa.Metrics; $sha=Get-Sha256 $r.FullName
+            $status=$qa.QAStatus
+            if ($status -ne 'PASS') { $warnFiles++ }
+            $totalBytes+=$r.Bytes; $totalTicks+=$m.ParsedTicks; $totalMalformed+=$m.MalformedRows
+            $totalBadPrices+=$m.BadPriceRows; $totalInvalidVolume+=$m.InvalidVolumeRows; $totalNegativeSpread+=$m.NegativeSpreadRows
+            $totalDuplicates+=$m.DuplicateTimestamps; $totalOutOfOrder+=$m.OutOfOrderTimestamps
+            $totalGapReports+=$qa.GapReportEntries
+            if ($qa.GapReportEntries -gt 0) { $archivesWithGapReports++ }
+            $manifestRows.Add([pscustomobject]@{
+                YearMonth=$r.YearMonth; RelativePath=$r.RelativePath; AssetName=$r.AssetName; Bytes=$r.Bytes; SHA256=$sha
+                ArchiveType=$qa.ArchiveType; ArchiveEntries=$qa.ArchiveEntries; DataEntry=$qa.DataEntry; UncompressedBytes=$qa.UncompressedBytes
+                GapReportEntries=$qa.GapReportEntries; GapReportNames=$qa.GapReportNames
+                PhysicalLines=$m.PhysicalLines; HeaderLines=$m.HeaderLines; ParsedTicks=$m.ParsedTicks
+                MalformedRows=$m.MalformedRows; BadPriceRows=$m.BadPriceRows; InvalidVolumeRows=$m.InvalidVolumeRows; NegativeSpreadRows=$m.NegativeSpreadRows
+                DuplicateTimestamps=$m.DuplicateTimestamps; OutOfOrderTimestamps=$m.OutOfOrderTimestamps
+                GapsOver5Minutes=$m.GapsOver5Minutes; GapsOver1Hour=$m.GapsOver1Hour; GapsOver24Hours=$m.GapsOver24Hours
+                MaxGapSeconds=[math]::Round($m.MaxGapSeconds,3); FirstLocal_EST=$m.FirstLocal; LastLocal_EST=$m.LastLocal
+                FirstUTC=$m.FirstUTC; LastUTC=$m.LastUTC; QAStatus=$status
+            })
+            Write-Host " $status | ticks=$($m.ParsedTicks) | sha256=$sha"
+        }
+
+        $overallQA=if ($warnFiles -gt 0 -or $missing.Count -gt 0) {'WARN'} else {'PASS'}
+        $manifestRows | Export-Csv -LiteralPath $manifestPath -NoTypeInformation -Encoding UTF8
+        $summaryLines=@(
+            'HistData XAUUSD Tick inventory and local QA'
+            "Repository: $Repository"; "ReleaseTag: $ReleaseTag"; 'Status: DRAFT ONLY / NOT PUBLISHED'
+            "OverallQA: $overallQA"; "FirstMonth: $($rows[0].YearMonth)"; "LastMonth: $($rows[$rows.Count-1].YearMonth)"
+            "MonthlyFiles: $($rows.Count)"; "TotalArchiveBytes: $totalBytes"; "ParsedTicks: $totalTicks"
+            "ArchivesWithGapReports: $archivesWithGapReports"; "TotalGapReportFiles: $totalGapReports"
+            "FilesWithWarnings: $warnFiles"; "MissingMonthsWithinYearCoverage: $($missing.Count)"
+            "MalformedRows: $totalMalformed"; "BadPriceRows: $totalBadPrices"; "InvalidVolumeRows: $totalInvalidVolume"; "AskBelowBidRows: $totalNegativeSpread"
+            "DuplicateTimestamps: $totalDuplicates"; "OutOfOrderTimestamps: $totalOutOfOrder"
+            'Time conversion: HistData fixed EST (UTC-5), no DST; UTC = source time + 5 hours.'
+            'Duplicates are counted, not removed; gaps are reported, not filled; tick volume is not consolidated FX market volume.'
+            'HF overlap comparison: PENDING.'; 'Redistribution permission: NOT VERIFIED. Do not publish.'
+            'Original source files are not modified, renamed, extracted in place, recompressed or merged.'
+        )
+        if ($missing.Count -gt 0) { $summaryLines+=('MissingYYYYMM: '+($missing -join ',')) }
+        [IO.File]::WriteAllLines($summaryPath,$summaryLines,[Text.UTF8Encoding]::new($false))
+    }
 
     Write-Host ''
     Write-Host "QA: $overallQA | Files: $($rows.Count) | Ticks: $totalTicks | Gap reports: $totalGapReports | Files with warnings: $warnFiles | Missing months: $($missing.Count)" -ForegroundColor Cyan
+    Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
+    if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
     Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
     if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
 
@@ -392,8 +520,10 @@ try {
         Write-Host 'ScanOnly: validation and reports are complete. No Release was created and nothing was uploaded.'
     } else {
         Write-Host 'The Release will be created as a Draft only. It will not be published.'
-        if ((Read-Host 'Type YES exactly to continue with the upload') -cne 'YES') {
-            Write-Host 'Upload cancelled. Local reports have been kept.'
+        $confirmPrompt = "QA status: $overallQA. Warning files: $warnFiles. Missing months: $($missing.Count). Type YES exactly in the confirmation window to continue."
+        Write-Host 'A Windows confirmation window will open. Type YES exactly in that window to continue.'
+        if (-not (Confirm-TypedText -Title 'Confirm HistData upload' -Prompt $confirmPrompt -ExpectedText 'YES')) {
+            Write-Host 'Upload cancelled. Local reports have been kept. No Release was created.'
         } else {
             Ensure-GitHubAccess
             $release=Get-OrCreateDraftRelease
