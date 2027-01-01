@@ -35,10 +35,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 
 ### Reusing a completed scan
 
-If a scan has already finished and the manifest and QA summary exist under `Documents\\EWI_HistData_Reports`, do not parse the 603-million-plus Tick rows again. Run the same script with `-ResumeFromReports`:
+If a scan has already finished and the manifest and QA summary exist under `Documents\EWI_HistData_Reports`, do not parse the 603-million-plus Tick rows again. Run the same script with `-ResumeFromReports`:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports
 ```
 
 Select the same parent HistData folder. The script checks the monthly inventory and recomputes each archive SHA-256 against the saved manifest, validates the saved summary, and then opens the typed confirmation dialog. It does not re-read or re-parse Tick rows. If any file or report differs from the completed scan, the script stops and asks for a fresh scan.
@@ -47,7 +47,9 @@ An overall `QA: WARN` does not itself trigger cancellation. The dialog displays 
 
 The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
 
-## Monthly coverage rule\n\nThe script does not assume that the smallest or largest year contains all 12 months. For example, an initial year containing only March through December and a latest year containing only January through November are both valid boundaries. It checks month continuity within the observed span of each boundary year and requires January through December in calendar years fully between them. Missing months outside the discovered first/last file range are never reported. The summary field `MissingMonthsWithinYearCoverage` counts only missing months inside those checked spans.
+## Monthly coverage rule
+
+The script does not assume that the smallest or largest year contains all 12 months. For example, an initial year containing only March through December and a latest year containing only January through November are both valid boundaries. It checks month continuity within the observed span of each boundary year and requires January through December in calendar years fully between them. Missing months outside the discovered first/last file range are never reported. The summary field `MissingMonthsWithinYearCoverage` counts only missing months inside those checked spans.
 
 ## TXT gap reports
 
