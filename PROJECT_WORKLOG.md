@@ -8,7 +8,7 @@
 - Windows workflow آزمون‌های تازه دارد: انتخاب قدیمی‌ترین Draft خالی؛ انتخاب قدیمی‌ترین Draft دارای Asset؛ توقف در حالت Draft قدیمی خالی و Draft جدیدتر populated؛ و حفظ توقف در چند Draft دارای Asset/Published Release. هیچ fixture یا Release واقعی در CI آپلود نمی‌شود.
 - فرمان بعدی پس از تأیید CI: همان `-ResumeFromReports -ShutdownOnNoResponse`؛ Runner قدیمی‌ترین Draft را انتخاب می‌کند، Asset ماه 200903 را با size/SHA محلی مقایسه می‌کند و فقط در صورت تطبیق دقیق Skip می‌کند. در صورت عدم تطبیق، بدون overwrite متوقف می‌شود. هیچ‌یک از ۶۰۳ میلیون Tick دوباره Parse نخواهد شد.
 - لینک دقیق Release قدیمی با asset: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/untagged-eb02f9c209297a3ef3b5؛ Release جدید خالی: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/untagged-6386140d6bbe69fdb623.
-- نتیجهٔ CI این اصلاح پس از اتمام Workflow افزوده خواهد شد. مدخل قبلی که انتخاب جدیدترین Draft را ثبت کرده بود، با این قاعدهٔ اصلاحی supersede می‌شود.
+- نتیجهٔ CI نهایی این اصلاح: GitHub Actions Run ID=`53123100933`، conclusion=`success` روی Windows PowerShell 5.1. Parser PASS؛ انتخاب قدیمی‌ترین Draft خالی، انتخاب قدیمی‌ترین Draft دارای Asset، توقف امن وقتی Draft جدیدتر Asset دارد اما Draft قدیمی‌تر مقصد tag-based است، رد چند Draft پرشده/Published و Full Scan/Resume fixtureها PASS. لینک: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/53123100933. CI هیچ Asset واقعی را تغییر نداد و فرمان Shutdown اجرا نکرد. مدخل قبلی که انتخاب جدیدترین Draft را ثبت کرده بود، با این قاعدهٔ اصلاحی supersede می‌شود.
 
 ---
 
