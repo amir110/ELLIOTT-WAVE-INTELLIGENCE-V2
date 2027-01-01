@@ -56,17 +56,39 @@ jobs:
           $shutdownGateIndex = $runnerText.LastIndexOf("if (`$ShutdownOnNoResponse)")
           if ($verifiedIndex -lt 0 -or $shutdownGateIndex -le $verifiedIndex) { throw 'Shutdown gate must execute only after final asset verification.' }
           # Exercise the Draft-list parser and duplicate-Draft selection without any network calls.
+          $lookupStart = $runnerText.IndexOf('function Get-ReleasesByTagIncludingDraft {')
           $selectStart = $runnerText.IndexOf('function Select-DraftReleaseCandidate {')
           $selectEnd = $runnerText.IndexOf('function Get-OrCreateDraftRelease {', $selectStart)
-          if ($selectStart -lt 0 -or $selectEnd -le $selectStart) { throw 'Could not isolate Draft selection function for unit test.' }
-          . ([scriptblock]::Create($runnerText.Substring($selectStart, $selectEnd - $selectStart)))
+          if ($lookupStart -lt 0 -or $selectStart -le $lookupStart -or $selectEnd -le $selectStart) { throw 'Could not isolate Draft lookup/selection functions for unit tests.' }
 
-          $releaseTagFixture = 'histdata-xauusd-ticks-source-v1'
+          $ReleaseTag = 'histdata-xauusd-ticks-source-v1'
+          $Repository = 'fixture/repository'
+          $global:ReleaseListingFixture = ''
+          $global:MockGhArguments = @()
+          function Invoke-Gh {
+            param([string[]]$Arguments, [switch]$AllowFailure)
+            $global:MockGhArguments = $Arguments
+            [pscustomobject]@{ ExitCode=0; Text=$global:ReleaseListingFixture }
+          }
+
+          $releaseTagFixture = $ReleaseTag
           $emptyOlder = [pscustomobject]@{ id=506327305; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:45:59Z'; assets=@() }
           $emptyNewer = [pscustomobject]@{ id=506332246; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:52:25Z'; assets=@() }
-          $selectedDraft = Select-DraftReleaseCandidate -Candidates @($emptyOlder,$emptyNewer)
-          if ($selectedDraft.id -ne $emptyNewer.id) { throw 'The newest empty Draft was not selected.' }
+          $global:ReleaseListingFixture = (@(
+            (ConvertTo-Json -InputObject $emptyOlder -Compress)
+            (ConvertTo-Json -InputObject $emptyNewer -Compress)
+          ) -join [Environment]::NewLine)
 
+          . ([scriptblock]::Create($runnerText.Substring($lookupStart, $selectStart - $lookupStart)))
+          . ([scriptblock]::Create($runnerText.Substring($selectStart, $selectEnd - $selectStart)))
+
+          $listedDrafts = @(Get-ReleasesByTagIncludingDraft)
+          if ($listedDrafts.Count -ne 2) { throw "Draft list parser expected 2 releases, got $($listedDrafts.Count)." }
+          if ($listedDrafts[0].tag_name -ne $ReleaseTag -or $listedDrafts[1].tag_name -ne $ReleaseTag) { throw 'Draft list parser returned the wrong tag.' }
+          if ($global:MockGhArguments -notcontains '--paginate' -or $global:MockGhArguments -notcontains '.[] | @json') { throw 'Draft list query must paginate and serialize each release as JSON.' }
+
+          $selectedDraft = Select-DraftReleaseCandidate -Candidates $listedDrafts
+          if ($selectedDraft.id -ne $emptyNewer.id) { throw 'The newest empty Draft was not selected.' }
           $withAssets = [pscustomobject]@{ id=7; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:40:00Z'; assets=@([pscustomobject]@{name='already-uploaded.zip'}) }
           $selectedWithAssets = Select-DraftReleaseCandidate -Candidates @($emptyNewer,$withAssets)
           if ($selectedWithAssets.id -ne $withAssets.id) { throw 'A Draft containing assets was not preferred for safe resume.' }
