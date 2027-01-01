@@ -36,6 +36,12 @@ jobs:
             throw 'PowerShell parser reported errors.'
           }
           Write-Host 'Windows PowerShell 5.1 parser: PASS'
+          $runnerText = Get-Content -LiteralPath $path -Raw
+          if ($runnerText -notmatch 'function Confirm-TypedText') { throw 'Blocking typed confirmation dialog is missing.' }
+          if ($runnerText -notmatch "Confirm-TypedText -Title 'Confirm HistData upload'.*-ExpectedText 'YES'") { throw 'Upload confirmation is not wired to the typed dialog.' }
+          if ($runnerText -match "Read-Host 'Type YES exactly to continue with the upload'") { throw 'Legacy console-only upload confirmation is still present.' }
+          if ($runnerText -notmatch '\[switch\]\$ResumeFromReports') { throw 'ResumeFromReports switch is missing.' }
+          Write-Host 'Modal upload confirmation and resume switch static checks: PASS'
 
       - name: Test CSV tick data with optional same-stem TXT gap reports
         shell: powershell
@@ -121,6 +127,13 @@ jobs:
           if ($summary -notmatch 'TotalGapReportFiles: 13') { throw 'Optional gap-report count was incorrect.' }
           if ($summary -notmatch 'ArchivesWithGapReports: 13') { throw 'Archive count with optional gap reports was incorrect.' }
           if ($summary -notmatch 'OverallQA: PASS') { throw 'Expected boundary-year fixture QA PASS.' }
+
+          & $repoScript -RootPath $fixture -ReportDirectory $reports -ResumeFromReports -ScanOnly -NoPause
+          if (-not $?) { throw 'Runner invocation in ResumeFromReports mode did not complete successfully.' }
+          $resumedRows = @(Import-Csv -LiteralPath $manifestPath)
+          if ($resumedRows.Count -ne 26) { throw 'ResumeFromReports did not preserve all 26 manifest rows.' }
+          $resumedSummary = Get-Content -LiteralPath $summaryPath -Raw
+          if ($resumedSummary -notmatch 'OverallQA: PASS') { throw 'ResumeFromReports did not preserve the QA summary.' }
 
           $gapFixture = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-fixture'
           $gapReports = Join-Path $env:RUNNER_TEMP 'histdata-interior-gap-reports'
