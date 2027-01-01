@@ -411,14 +411,21 @@ function Select-DraftReleaseCandidate {
     $drafts=@($Candidates | Where-Object { $_.draft })
     if ($drafts.Count -eq 0) { return $null }
 
+    # Empirical behavior of "gh release upload <tag>": when duplicate Drafts
+    # share a tag, the CLI resolves the oldest Draft. Always verify against that
+    # same canonical target, otherwise upload and remote verification diverge.
+    $orderedDrafts=@($drafts | Sort-Object { [datetime]$_.created_at })
+    $tagResolvedDraft=$orderedDrafts[0]
     $draftsWithAssets=@($drafts | Where-Object { @($_.assets).Count -gt 0 })
+
     if ($draftsWithAssets.Count -gt 1) {
         throw "Multiple Draft Releases with tag $ReleaseTag already contain assets. Manual selection is required; no upload was started."
     }
-    if ($draftsWithAssets.Count -eq 1) { return $draftsWithAssets[0] }
+    if ($draftsWithAssets.Count -eq 1 -and [int64]$draftsWithAssets[0].id -ne [int64]$tagResolvedDraft.id) {
+        throw "GitHub CLI resolves tag $ReleaseTag to the oldest Draft (ID $($tagResolvedDraft.id)), but another Draft (ID $($draftsWithAssets[0].id)) already contains assets. Manual cleanup is required; no upload was started."
+    }
 
-    # If prior attempts left duplicate empty Drafts, choose the newest one.
-    $drafts | Sort-Object { [datetime]$_.created_at } -Descending | Select-Object -First 1
+    $tagResolvedDraft
 }
 function Get-OrCreateDraftRelease {
     $candidates=@(Get-ReleasesByTagIncludingDraft)
@@ -442,9 +449,9 @@ function Get-OrCreateDraftRelease {
         }
     } elseif (@($candidates | Where-Object { $_.draft }).Count -gt 1) {
         if (@($release.assets).Count -gt 0) {
-            Write-Warning "Multiple Draft Releases use tag $ReleaseTag. Reusing the populated Draft (ID $($release.id)); no existing Release was deleted."
+            Write-Warning "Multiple Draft Releases use tag $ReleaseTag. Reusing the oldest/tag-resolved Draft containing assets (ID $($release.id)); no existing Release was deleted."
         } else {
-            Write-Warning "Multiple empty Draft Releases use tag $ReleaseTag. Reusing the newest empty Draft (ID $($release.id)); no existing Release was deleted."
+            Write-Warning "Multiple empty Draft Releases use tag $ReleaseTag. Reusing the oldest/tag-resolved Draft (ID $($release.id)); no existing Release was deleted."
         }
     }
 
