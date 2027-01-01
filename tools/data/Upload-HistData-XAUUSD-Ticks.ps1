@@ -513,7 +513,6 @@ try {
     Write-Host "QA: $overallQA | Files: $($rows.Count) | Ticks: $totalTicks | Gap reports: $totalGapReports | Files with warnings: $warnFiles | Missing months: $($missing.Count)" -ForegroundColor Cyan
     Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
     if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
-    Write-Host "Manifest: $manifestPath"; Write-Host "Summary: $summaryPath"
     if ($missing.Count -gt 0) { Write-Warning ('Missing months inside covered year spans: '+($missing -join ', ')) }
 
     if ($ScanOnly) {
