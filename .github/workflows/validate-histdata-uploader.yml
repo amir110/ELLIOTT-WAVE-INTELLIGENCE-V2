@@ -41,7 +41,16 @@ jobs:
           if ($runnerText -notmatch "Confirm-TypedText -Title 'Confirm HistData upload'.*-ExpectedText 'YES'") { throw 'Upload confirmation is not wired to the typed dialog.' }
           if ($runnerText -match "Read-Host 'Type YES exactly to continue with the upload'") { throw 'Legacy console-only upload confirmation is still present.' }
           if ($runnerText -notmatch '\[switch\]\$ResumeFromReports') { throw 'ResumeFromReports switch is missing.' }
-          Write-Host 'Modal upload confirmation and resume switch static checks: PASS'
+          if ($runnerText -notmatch '\[switch\]\$ShutdownOnNoResponse') { throw 'ShutdownOnNoResponse switch is missing.' }
+          if ($runnerText -notmatch 'function Show-PostUploadShutdownPrompt') { throw 'Post-upload shutdown dialog is missing.' }
+          if ($runnerText -notmatch 'Show-PostUploadShutdownPrompt -TimeoutSeconds 120') { throw 'Shutdown decision window is not configured for 120 seconds.' }
+          if ($runnerText -notmatch "Join-Path \$env:SystemRoot 'System32\\shutdown\.exe'") { throw 'Windows shutdown executable is not resolved explicitly.' }
+          if ($runnerText -notmatch "& \$shutdownExe '/s' '/t' '0'") { throw 'Shutdown request is not wired to the timeout/explicit action.' }
+          if ($runnerText -match "(?m)^\s*& \$shutdownExe .*'/f'") { throw 'Forced application closure is prohibited.' }
+          $verifiedIndex = $runnerText.IndexOf("All assets match the sizes and SHA-256 digests reported by GitHub.")
+          $shutdownGateIndex = $runnerText.LastIndexOf("if ($ShutdownOnNoResponse)")
+          if ($verifiedIndex -lt 0 -or $shutdownGateIndex -le $verifiedIndex) { throw 'Shutdown gate must execute only after final asset verification.' }
+          Write-Host 'Modal confirmation, resume mode and safe post-upload shutdown static checks: PASS'
 
       - name: Test CSV tick data with optional same-stem TXT gap reports
         shell: powershell
