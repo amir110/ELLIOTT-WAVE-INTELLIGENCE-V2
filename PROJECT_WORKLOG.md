@@ -1,3 +1,17 @@
+## 2027-01-01 — رفع خطای مقصد اشتباه Asset در وجود Draftهای هم‌Tag
+
+- کاربر Resume را اجرا کرد؛ Manifest/Summary، تعداد ۲۱۳ آرشیو و SHAهای محلی قبلی همگی با inventory کنونی یکسان بودند. QA همچنان WARN با ۱۶ فایل هشدار و صفر ماه مفقود است.
+- ممیزی مستقیم GitHub ثابت کرد فایل اول **واقعاً آپلود شده** اما به Draft اشتباه از دید verifier رفته است: `gh release upload <tag>` در حضور دو Draft هم‌Tag، asset را در Draft قدیمی‌تر با ID=`506327305` ثبت کرده؛ درحالی‌که Runner Draft جدیدتر ID=`506332246` را انتخاب و فقط assets همان Release ID را Poll/verify می‌کرد. به همین دلیل ۳۰ ثانیه verification timeout شد؛ retry بعدی به‌درستی نام تکراری را رد کرد. این اثبات می‌کند ۱ فایل منتقل شده و ۲۱۴ فایل دیگر هنوز منتقل نشده‌اند.
+- GitHub Asset state برای Draft قدیمی: asset ID=`983029429`، name=`HISTDATA_COM_ASCII_XAUUSD_T200903.zip`، size=`1,526,638` بایت، state=`uploaded`، digest=`sha256:a1cf52f83622969c4c5ff385d8ba2cfd0b02c5ebc3ed563529d985f7ce68eac9`. Draft جدید ID=`506332246` هنوز صفر asset دارد. این digest فعلاً فقط مقدار remote است؛ برابری آن با Manifest محلی باید هنگام Resume بعدی توسط Runner کنترل شود.
+- نتیجهٔ تجربی از این اجرا: در تکرار Tag بین Draftها، `gh release upload <tag>` به Draft قدیمی‌تر می‌رود. بنابراین انتخاب «جدیدترین Draft خالی» اشتباه بود، حتی اگر paginated Release list به‌درستی تمام Draftها را نشان دهد.
+- Selector اصلاح شد: Draftها بر اساس `created_at` صعودی مرتب می‌شوند و قدیمی‌ترین به‌عنوان canonical/tag-resolved مقصد انتخاب می‌شود. اگر تنها Draft دارای Asset همان قدیمی‌ترین باشد، همان برای Resume انتخاب می‌شود. اگر یک Draft جدیدتر Asset داشته باشد ولی مقصد tag-resolved قدیمی‌تر باشد، یا چند Draft Asset داشته باشند، Runner پیش از Upload متوقف می‌شود تا هیچ اختلاف مقصدی تکرار نشود.
+- Windows workflow آزمون‌های تازه دارد: انتخاب قدیمی‌ترین Draft خالی؛ انتخاب قدیمی‌ترین Draft دارای Asset؛ توقف در حالت Draft قدیمی خالی و Draft جدیدتر populated؛ و حفظ توقف در چند Draft دارای Asset/Published Release. هیچ fixture یا Release واقعی در CI آپلود نمی‌شود.
+- فرمان بعدی پس از تأیید CI: همان `-ResumeFromReports -ShutdownOnNoResponse`؛ Runner قدیمی‌ترین Draft را انتخاب می‌کند، Asset ماه 200903 را با size/SHA محلی مقایسه می‌کند و فقط در صورت تطبیق دقیق Skip می‌کند. در صورت عدم تطبیق، بدون overwrite متوقف می‌شود. هیچ‌یک از ۶۰۳ میلیون Tick دوباره Parse نخواهد شد.
+- لینک دقیق Release قدیمی با asset: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/untagged-eb02f9c209297a3ef3b5؛ Release جدید خالی: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/releases/tag/untagged-6386140d6bbe69fdb623.
+- نتیجهٔ CI این اصلاح پس از اتمام Workflow افزوده خواهد شد. مدخل قبلی که انتخاب جدیدترین Draft را ثبت کرده بود، با این قاعدهٔ اصلاحی supersede می‌شود.
+
+---
+
 ## 2027-01-01 — اصلاح دریافت Draft Release پس از خطای 404 و بازیابی دو Draft خالی
 
 - اجرای محلی کاربر با `-ResumeFromReports` به مرحلهٔ تأیید رسید؛ Manifest/Summary و inventory با هر ۲۱۳ آرشیو و تمام SHA-256ها مطابقت داشتند. QA همچنان WARN با ۱۶ فایل warning و صفر ماه مفقود بود. خطای بعدی از GitHub Release API بود، پیش از شروع `Upload-OneAsset`؛ در نتیجه هیچ فایل HistData آپلود نشد.
