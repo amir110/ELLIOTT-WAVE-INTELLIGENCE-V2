@@ -45,6 +45,7 @@ jobs:
           if ($runnerText -notmatch 'function Get-ReleasesByTagIncludingDraft') { throw 'Draft-aware release lookup function is missing.' }
           if ($runnerText -notmatch "releases\?per_page=100") { throw 'Release listing endpoint is missing.' }
           if ($runnerText -notmatch "'--paginate'") { throw 'Release listing pagination is missing.' }
+          if ($runnerText -notmatch 'for \(\$poll=0; \$poll -lt 15; \$poll\+\+\)') { throw 'Draft listing visibility retry loop is missing.' }
           if ($runnerText -match 'releases/tags/\$ReleaseTag') { throw 'Published-only Get-by-tag lookup must not be used for Draft releases.' }
           if ($runnerText -notmatch 'function Select-DraftReleaseCandidate') { throw 'Draft release selector is missing.' }
           if ($runnerText -notmatch 'function Show-PostUploadShutdownPrompt') { throw 'Post-upload shutdown dialog is missing.' }
