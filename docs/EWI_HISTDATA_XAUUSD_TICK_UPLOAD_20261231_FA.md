@@ -33,6 +33,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 7. Opens a Windows confirmation dialog after the scan. Type `YES` in that dialog to authorize upload. The dialog is modal and waits for the explicit response; closing it or selecting Cancel keeps the reports and creates no Release.
 8. Creates or resumes the GitHub Release as a Draft, uploads the monthly files separately, and verifies each remote asset size and SHA-256 digest.
 
+The script looks up Drafts through the paginated Release list (not the published-only “Get a release by tag” endpoint). This matters because GitHub only returns published releases from the latter endpoint. When empty duplicate Drafts already exist for the configured tag, the newest one is reused; a Draft already containing assets is preferred, and multiple populated Drafts stop for manual review.
+
 ### Reusing a completed scan
 
 If a scan has already finished and the manifest and QA summary exist under `Documents\EWI_HistData_Reports`, do not parse the 603-million-plus Tick rows again. Run the same script with `-ResumeFromReports`:
