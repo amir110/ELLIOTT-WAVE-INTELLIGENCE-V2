@@ -6,7 +6,7 @@
 - فرمان Shutdown از `shutdown.exe /s /t 0` استفاده می‌کند و `/f` ندارد؛ پس برنامه‌ها به اجبار بسته نمی‌شوند و برنامه‌های دارای دادهٔ ذخیره‌نشده می‌توانند طبق سازوکار عادی ویندوز مانع خاموش‌شدن شوند. پس از درخواست Shutdown، مکث انتهایی کنسول نیز رد می‌شود تا اجرای خاموش‌سازی متوقف نشود.
 - ترکیب این گزینه با `-ScanOnly` رد می‌شود. راهنمای GitHub فرمان کامل `-ResumeFromReports -ShutdownOnNoResponse` و رفتار آن را توضیح می‌دهد.
 - Workflow ویندوزی فقط قرارداد کد و ترتیب را کنترل می‌کند؛ عمداً فرمان واقعی Shutdown را در CI اجرا نمی‌کند. باید بررسی شود پارامتر، تابع Countdown با ۱۲۰ ثانیه، فراخوانی فقط پس از تأیید نهایی همهٔ Assetها، و نبودن گزینهٔ force-close معتبر باشند.
-- نتیجهٔ CI و شناسهٔ Commit پس از اتمام Workflow در این مدخل افزوده می‌شود.
+- نتیجهٔ CI: GitHub Actions Run ID=`53114004313` با Windows PowerShell 5.1 و conclusion=`success` تکمیل شد. Parser PASS؛ static safety checks شامل ۱۲۰ ثانیه، ترتیب بعد از final SHA verification و منع `/f` PASS؛ آزمون موجود CSV/TXT و Full Scan/Resume نیز PASS. لینک: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/53114004313. CI فرمان shutdown را عمداً اجرا نکرد و تعامل واقعی دو دقیقه‌ای فرم روی دسکتاپ کاربر همچنان فقط هنگام اجرای محلی قابل مشاهده است.
 
 ---
 
