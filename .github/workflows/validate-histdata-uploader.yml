@@ -42,6 +42,11 @@ jobs:
           if ($runnerText -match "Read-Host 'Type YES exactly to continue with the upload'") { throw 'Legacy console-only upload confirmation is still present.' }
           if ($runnerText -notmatch '\[switch\]\$ResumeFromReports') { throw 'ResumeFromReports switch is missing.' }
           if ($runnerText -notmatch '\[switch\]\$ShutdownOnNoResponse') { throw 'ShutdownOnNoResponse switch is missing.' }
+          if ($runnerText -notmatch 'function Get-ReleasesByTagIncludingDraft') { throw 'Draft-aware release lookup function is missing.' }
+          if ($runnerText -notmatch "releases\?per_page=100") { throw 'Release listing endpoint is missing.' }
+          if ($runnerText -notmatch "'--paginate'") { throw 'Release listing pagination is missing.' }
+          if ($runnerText -match 'releases/tags/\$ReleaseTag') { throw 'Published-only Get-by-tag lookup must not be used for Draft releases.' }
+          if ($runnerText -notmatch 'function Select-DraftReleaseCandidate') { throw 'Draft release selector is missing.' }
           if ($runnerText -notmatch 'function Show-PostUploadShutdownPrompt') { throw 'Post-upload shutdown dialog is missing.' }
           if ($runnerText -notmatch 'Show-PostUploadShutdownPrompt -TimeoutSeconds 120') { throw 'Shutdown decision window is not configured for 120 seconds.' }
           if ($runnerText.IndexOf("Join-Path `$env:SystemRoot 'System32\shutdown.exe'") -lt 0) { throw 'Windows shutdown executable is not resolved explicitly.' }
@@ -50,6 +55,34 @@ jobs:
           $verifiedIndex = $runnerText.IndexOf("All assets match the sizes and SHA-256 digests reported by GitHub.")
           $shutdownGateIndex = $runnerText.LastIndexOf("if (`$ShutdownOnNoResponse)")
           if ($verifiedIndex -lt 0 -or $shutdownGateIndex -le $verifiedIndex) { throw 'Shutdown gate must execute only after final asset verification.' }
+          # Exercise the Draft-list parser and duplicate-Draft selection without any network calls.
+          $selectStart = $runnerText.IndexOf('function Select-DraftReleaseCandidate {')
+          $selectEnd = $runnerText.IndexOf('function Get-OrCreateDraftRelease {', $selectStart)
+          if ($selectStart -lt 0 -or $selectEnd -le $selectStart) { throw 'Could not isolate Draft selection function for unit test.' }
+          . ([scriptblock]::Create($runnerText.Substring($selectStart, $selectEnd - $selectStart)))
+
+          $releaseTagFixture = 'histdata-xauusd-ticks-source-v1'
+          $emptyOlder = [pscustomobject]@{ id=506327305; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:45:59Z'; assets=@() }
+          $emptyNewer = [pscustomobject]@{ id=506332246; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:52:25Z'; assets=@() }
+          $selectedDraft = Select-DraftReleaseCandidate -Candidates @($emptyOlder,$emptyNewer)
+          if ($selectedDraft.id -ne $emptyNewer.id) { throw 'The newest empty Draft was not selected.' }
+
+          $withAssets = [pscustomobject]@{ id=7; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:40:00Z'; assets=@([pscustomobject]@{name='already-uploaded.zip'}) }
+          $selectedWithAssets = Select-DraftReleaseCandidate -Candidates @($emptyNewer,$withAssets)
+          if ($selectedWithAssets.id -ne $withAssets.id) { throw 'A Draft containing assets was not preferred for safe resume.' }
+
+          $ambiguousBlocked = $false
+          $secondWithAssets = [pscustomobject]@{ id=8; tag_name=$releaseTagFixture; draft=$true; created_at='2027-01-01T09:41:00Z'; assets=@([pscustomobject]@{name='another.zip'}) }
+          try { $null = Select-DraftReleaseCandidate -Candidates @($withAssets,$secondWithAssets) }
+          catch { $ambiguousBlocked = $true }
+          if (-not $ambiguousBlocked) { throw 'Multiple populated Drafts must stop for manual review.' }
+
+          $publishedBlocked = $false
+          $published = [pscustomobject]@{ id=9; tag_name=$releaseTagFixture; draft=$false; created_at='2027-01-01T09:42:00Z'; assets=@() }
+          try { $null = Select-DraftReleaseCandidate -Candidates @($published) }
+          catch { $publishedBlocked = $true }
+          if (-not $publishedBlocked) { throw 'A published Release must block any upload attempt.' }
+          Write-Host 'Draft-aware listing and candidate-selection unit checks: PASS'
           Write-Host 'Modal confirmation, resume mode and safe post-upload shutdown static checks: PASS'
 
       - name: Test CSV tick data with optional same-stem TXT gap reports
