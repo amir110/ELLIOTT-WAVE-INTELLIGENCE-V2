@@ -34,6 +34,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 8. Creates or resumes the GitHub Release as a Draft, uploads the monthly files separately, and verifies each remote asset size and SHA-256 digest.
 
 The script looks up Drafts through the paginated Release list (not the published-only “Get a release by tag” endpoint). This matters because GitHub only returns published releases from the latter endpoint. When empty duplicate Drafts already exist for the configured tag, the newest one is reused; a Draft already containing assets is preferred, and multiple populated Drafts stop for manual review.
+After creating a new Draft, the script retries the Draft-aware listing for up to 30 seconds to handle GitHub's release-list visibility delay before it starts uploads.
 
 ### Reusing a completed scan
 
