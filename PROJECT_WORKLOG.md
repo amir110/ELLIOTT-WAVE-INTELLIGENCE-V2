@@ -7,7 +7,7 @@
 - فرمان مرحلهٔ بعد با نسخهٔ به‌روزشدهٔ Runner: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports`. پس از انتخاب همان پوشهٔ والد `D:\HistoricalData`، بررسی SHA و کنترل گزارش‌ها انجام شده و پنجرهٔ تأیید متنی باز می‌شود. تا ورود YES هیچ Uploadی انجام نمی‌شود.
 - Workflow ویندوزی توسعه یافت: parser Windows PowerShell 5.1، قرارداد اتصال confirmation dialog و وجود ResumeFromReports بررسی می‌شوند؛ fixture مصنوعی ۲۶ ZIP یک بار Full Scan و بار دوم Resume از Manifest را اجرا می‌کند. هیچ fixture به Release آپلود نمی‌شود.
 - **محدودیت دانسته‌شده:** دلایل جزئی ۱۶ هشدار هنوز از محتوای Manifest/Summary محلی بررسی نشده‌اند؛ صفر بودن ماه مفقود به‌تنهایی به معنای PASS بودن کیفیت Tick نیست. Release پس از آپلود نیز باید Draft بماند تا تحلیل warningها، HF overlap و مجوز بازتوزیع تکمیل شوند.
-- این تغییرات هنوز باید از Windows PowerShell 5.1 GitHub Actions عبور کنند. نتیجهٔ CI و شناسهٔ Commit پس از اجرای Workflow در همین مدخل افزوده می‌شود.
+- نتیجهٔ GitHub Actions روی Windows PowerShell 5.1: Run ID=`53113056710`، conclusion=`success`؛ Parser PASS، static checks اتصال پنجرهٔ تأیید و ResumeFromReports PASS، fixture شامل ۲۶ ZIP مصنوعی در Full Scan و اجرای Resume از Manifest PASS، و سناریوی ماه میانی مفقود نیز WARN مورد انتظار را گزارش کرد. لینک: https://github.com/amir110/ELLIOTT-WAVE-INTELLIGENCE-V2/actions/runs/53113056710. این CI منطق را روی runner ویندوزی اعتبارسنجی کرده، اما تعامل واقعی کاربر با پنجرهٔ گرافیکی روی دسکتاپ او را شبیه‌سازی نمی‌کند.
 
 ---
 
