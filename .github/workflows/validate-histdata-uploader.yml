@@ -48,7 +48,7 @@ jobs:
           if ($runnerText -notmatch 'for \(\$poll=0; \$poll -lt 15; \$poll\+\+\)') { throw 'Draft listing visibility retry loop is missing.' }
           if ($runnerText -match 'releases/tags/\$ReleaseTag') { throw 'Published-only Get-by-tag lookup must not be used for Draft releases.' }
           if ($runnerText -notmatch 'function Remove-IncompleteRemoteAsset') { throw 'Incomplete-asset cleanup helper is missing.' }
-          if ($runnerText -notmatch "\.\'api\',\'--method\',\'DELETE\'") { throw 'Incomplete assets must be deleted by their REST asset ID.' }
+          if ($runnerText -notmatch "'api','--method','DELETE'") { throw 'Incomplete assets must be deleted by their REST asset ID.' }
           if ($runnerText -match "'release','delete-asset'") { throw 'Tag-based gh release delete-asset cleanup is not allowed for transient starter assets.' }
           if ($runnerText -notmatch "\[.id\|tostring\].*AssetId") { throw 'Remote asset IDs are not retained for direct cleanup.' }
           if ($runnerText -notmatch 'function Select-DraftReleaseCandidate') { throw 'Draft release selector is missing.' }
