@@ -385,15 +385,60 @@ function Get-RemoteAssets([int64]$ReleaseId) {
     }
     $map
 }
+function Get-ReleasesByTagIncludingDraft {
+    # GitHub's "get release by tag" endpoint returns published releases only.
+    # The list endpoint also returns Drafts to users who have repository push access.
+    $endpoint="repos/$Repository/releases?per_page=100"
+    $result=Invoke-Gh @('api',$endpoint,'--paginate','--jq','.[] | @json') -AllowFailure
+    if ($result.ExitCode -ne 0) { throw "Could not list GitHub Releases (including Drafts): $($result.Text)" }
+
+    $found=New-Object System.Collections.Generic.List[object]
+    foreach ($line in ($result.Text -split '\r\n|\n|\r')) {
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        try { $candidate=$line | ConvertFrom-Json -ErrorAction Stop }
+        catch { throw "Could not parse GitHub Release list item: $line" }
+        if ($candidate.tag_name -ceq $ReleaseTag) { $found.Add($candidate) }
+    }
+    @($found.ToArray())
+}
+function Select-DraftReleaseCandidate {
+    param([object[]]$Candidates)
+    $published=@($Candidates | Where-Object { -not $_.draft })
+    if ($published.Count -gt 0) {
+        throw "Release tag $ReleaseTag is already published. Stopping to avoid modifying a public Release."
+    }
+
+    $drafts=@($Candidates | Where-Object { $_.draft })
+    if ($drafts.Count -eq 0) { return $null }
+
+    $draftsWithAssets=@($drafts | Where-Object { @($_.assets).Count -gt 0 })
+    if ($draftsWithAssets.Count -gt 1) {
+        throw "Multiple Draft Releases with tag $ReleaseTag already contain assets. Manual selection is required; no upload was started."
+    }
+    if ($draftsWithAssets.Count -eq 1) { return $draftsWithAssets[0] }
+
+    # If prior attempts left duplicate empty Drafts, choose the newest one.
+    $drafts | Sort-Object { [datetime]$_.created_at } -Descending | Select-Object -First 1
+}
 function Get-OrCreateDraftRelease {
-    $endpoint="repos/$Repository/releases/tags/$ReleaseTag"
-    $check=Invoke-Gh @('api',$endpoint) -AllowFailure
-    if ($check.ExitCode -eq 0) { $release=$check.Text | ConvertFrom-Json }
-    elseif ($check.Text -match 'HTTP 404|Not Found') {
+    $candidates=@(Get-ReleasesByTagIncludingDraft)
+    $release=Select-DraftReleaseCandidate -Candidates $candidates
+
+    if ($null -eq $release) {
         $notes='DRAFT - NOT PUBLISHED. Original HistData XAUUSD monthly tick archives. Local archive readability, tick-row structure, price sanity checks and SHA-256 are recorded in the manifest. HF overlap comparison and redistribution-permission review are pending. Do not publish before both are accepted.'
-        $null=Invoke-Gh @('release','create',$ReleaseTag,'--draft','--title','HistData XAUUSD Tick Archives (QA Pending)','--notes',$notes,'--repo',$Repository)
-        $check=Invoke-Gh @('api',$endpoint); $release=$check.Text | ConvertFrom-Json
-    } else { throw "Could not inspect the GitHub Release: $($check.Text)" }
+        $create=Invoke-Gh @('release','create',$ReleaseTag,'--draft','--title','HistData XAUUSD Tick Archives (QA Pending)','--notes',$notes,'--repo',$Repository) -AllowFailure
+
+        # Re-list instead of calling the published-only Get-by-tag endpoint.
+        # This also handles a successful create whose CLI output was interrupted.
+        $candidates=@(Get-ReleasesByTagIncludingDraft)
+        $release=Select-DraftReleaseCandidate -Candidates $candidates
+        if ($null -eq $release) {
+            throw "Could not find Draft Release $ReleaseTag after creation. gh output: $($create.Text)"
+        }
+    } elseif (@($candidates | Where-Object { $_.draft }).Count -gt 1) {
+        Write-Warning "Multiple empty Draft Releases use tag $ReleaseTag. Reusing the newest empty Draft (ID $($release.id)); no existing Release was deleted."
+    }
+
     if (-not $release.draft) { throw "Release with tag $ReleaseTag is already published. Stopping to avoid modifying a public Release." }
     $release
 }
