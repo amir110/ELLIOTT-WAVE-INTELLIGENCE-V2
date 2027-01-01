@@ -428,15 +428,24 @@ function Get-OrCreateDraftRelease {
         $notes='DRAFT - NOT PUBLISHED. Original HistData XAUUSD monthly tick archives. Local archive readability, tick-row structure, price sanity checks and SHA-256 are recorded in the manifest. HF overlap comparison and redistribution-permission review are pending. Do not publish before both are accepted.'
         $create=Invoke-Gh @('release','create',$ReleaseTag,'--draft','--title','HistData XAUUSD Tick Archives (QA Pending)','--notes',$notes,'--repo',$Repository) -AllowFailure
 
-        # Re-list instead of calling the published-only Get-by-tag endpoint.
-        # This also handles a successful create whose CLI output was interrupted.
-        $candidates=@(Get-ReleasesByTagIncludingDraft)
-        $release=Select-DraftReleaseCandidate -Candidates $candidates
+        # The Release list can briefly lag behind the create operation.
+        # Poll the Draft-aware list rather than calling the published-only Get-by-tag endpoint.
+        $release=$null
+        for ($poll=0; $poll -lt 15; $poll++) {
+            $candidates=@(Get-ReleasesByTagIncludingDraft)
+            $release=Select-DraftReleaseCandidate -Candidates $candidates
+            if ($null -ne $release) { break }
+            if ($poll -lt 14) { Start-Sleep -Seconds 2 }
+        }
         if ($null -eq $release) {
             throw "Could not find Draft Release $ReleaseTag after creation. gh output: $($create.Text)"
         }
     } elseif (@($candidates | Where-Object { $_.draft }).Count -gt 1) {
-        Write-Warning "Multiple empty Draft Releases use tag $ReleaseTag. Reusing the newest empty Draft (ID $($release.id)); no existing Release was deleted."
+        if (@($release.assets).Count -gt 0) {
+            Write-Warning "Multiple Draft Releases use tag $ReleaseTag. Reusing the populated Draft (ID $($release.id)); no existing Release was deleted."
+        } else {
+            Write-Warning "Multiple empty Draft Releases use tag $ReleaseTag. Reusing the newest empty Draft (ID $($release.id)); no existing Release was deleted."
+        }
     }
 
     if (-not $release.draft) { throw "Release with tag $ReleaseTag is already published. Stopping to avoid modifying a public Release." }
