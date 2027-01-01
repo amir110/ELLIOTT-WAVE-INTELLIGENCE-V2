@@ -44,11 +44,11 @@ jobs:
           if ($runnerText -notmatch '\[switch\]\$ShutdownOnNoResponse') { throw 'ShutdownOnNoResponse switch is missing.' }
           if ($runnerText -notmatch 'function Show-PostUploadShutdownPrompt') { throw 'Post-upload shutdown dialog is missing.' }
           if ($runnerText -notmatch 'Show-PostUploadShutdownPrompt -TimeoutSeconds 120') { throw 'Shutdown decision window is not configured for 120 seconds.' }
-          if ($runnerText -notmatch "Join-Path \$env:SystemRoot 'System32\\shutdown\.exe'") { throw 'Windows shutdown executable is not resolved explicitly.' }
-          if ($runnerText -notmatch "& \$shutdownExe '/s' '/t' '0'") { throw 'Shutdown request is not wired to the timeout/explicit action.' }
-          if ($runnerText -match "(?m)^\s*& \$shutdownExe .*'/f'") { throw 'Forced application closure is prohibited.' }
+          if ($runnerText.IndexOf("Join-Path `$env:SystemRoot 'System32\shutdown.exe'") -lt 0) { throw 'Windows shutdown executable is not resolved explicitly.' }
+          if ($runnerText.IndexOf("& `$shutdownExe '/s' '/t' '0'") -lt 0) { throw 'Shutdown request is not wired to the timeout/explicit action.' }
+          if ($runnerText -match "(?m)^\s*& `$shutdownExe .*'/f'") { throw 'Forced application closure is prohibited.' }
           $verifiedIndex = $runnerText.IndexOf("All assets match the sizes and SHA-256 digests reported by GitHub.")
-          $shutdownGateIndex = $runnerText.LastIndexOf("if ($ShutdownOnNoResponse)")
+          $shutdownGateIndex = $runnerText.LastIndexOf("if (`$ShutdownOnNoResponse)")
           if ($verifiedIndex -lt 0 -or $shutdownGateIndex -le $verifiedIndex) { throw 'Shutdown gate must execute only after final asset verification.' }
           Write-Host 'Modal confirmation, resume mode and safe post-upload shutdown static checks: PASS'
 
