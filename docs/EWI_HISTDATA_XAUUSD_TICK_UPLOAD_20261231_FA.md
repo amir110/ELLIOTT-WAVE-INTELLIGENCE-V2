@@ -30,8 +30,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Tools\Upload-HistDat
 4. Reads ZIP content without modifying or extracting the original archive. When a ZIP contains the actual monthly tick CSV plus an optional same-stem `.txt` file, the CSV is always the tick-data source. The TXT is a gap report, not tick data; it is not parsed as ticks. Its presence and name are recorded in the manifest. The TXT report is optional, so an archive without it is valid. If multiple plausible CSV data members remain, the script stops with their names rather than guessing.
 5. Checks timestamp, Bid, Ask, Volume, invalid rows, invalid prices, negative spreads, duplicate/out-of-order timestamps, and long gaps.
 6. Calculates SHA-256 for every source archive and creates a CSV manifest plus a QA summary under `Documents\EWI_HistData_Reports`.
-7. Requests one explicit confirmation: type `YES` to start uploading. Each monthly ZIP is uploaded as its own Release asset; the archives are not merged.
+7. Opens a Windows confirmation dialog after the scan. Type `YES` in that dialog to authorize upload. The dialog is modal and waits for the explicit response; closing it or selecting Cancel keeps the reports and creates no Release.
 8. Creates or resumes the GitHub Release as a Draft, uploads the monthly files separately, and verifies each remote asset size and SHA-256 digest.
+
+### Reusing a completed scan
+
+If a scan has already finished and the manifest and QA summary exist under `Documents\\EWI_HistData_Reports`, do not parse the 603-million-plus Tick rows again. Run the same script with `-ResumeFromReports`:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports
+```
+
+Select the same parent HistData folder. The script checks the monthly inventory and recomputes each archive SHA-256 against the saved manifest, validates the saved summary, and then opens the typed confirmation dialog. It does not re-read or re-parse Tick rows. If any file or report differs from the completed scan, the script stops and asks for a fresh scan.
+
+An overall `QA: WARN` does not itself trigger cancellation. The dialog displays the QA status and warning-file count; inspect the manifest and summary before authorizing upload if needed.
 
 The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
 
