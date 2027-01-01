@@ -45,6 +45,22 @@ Select the same parent HistData folder. The script checks the monthly inventory 
 
 An overall `QA: WARN` does not itself trigger cancellation. The dialog displays the QA status and warning-file count; inspect the manifest and summary before authorizing upload if needed.
 
+### Optional shutdown after a fully verified upload
+
+Shutdown is **off by default**. To enable it while reusing the completed scan, add `-ShutdownOnNoResponse`:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports -ShutdownOnNoResponse
+```
+
+This option acts only after every monthly ZIP, the manifest and the QA summary have been uploaded and their remote sizes and SHA-256 digests have all passed final verification. A Windows dialog then displays a two-minute countdown:
+
+- Select **Keep PC On** to cancel shutdown.
+- Select **Shut Down Now** to request shutdown immediately.
+- If no action is taken within 120 seconds, Windows shutdown is requested automatically.
+
+The script does not use the force-close option. Open applications may still display their normal unsaved-work prompts and can prevent Windows from completing shutdown. Without `-ShutdownOnNoResponse`, the computer is left running as usual. This option cannot be combined with `-ScanOnly`.
+
 The PowerShell file contains English-only, ASCII console prompts and messages for compatibility with Windows PowerShell 5.1 terminals.
 
 ## Monthly coverage rule
