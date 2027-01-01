@@ -1,3 +1,15 @@
+## 2027-01-01 — اصلاح دریافت Draft Release پس از خطای 404 و بازیابی دو Draft خالی
+
+- اجرای محلی کاربر با `-ResumeFromReports` به مرحلهٔ تأیید رسید؛ Manifest/Summary و inventory با هر ۲۱۳ آرشیو و تمام SHA-256ها مطابقت داشتند. QA همچنان WARN با ۱۶ فایل warning و صفر ماه مفقود بود. خطای بعدی از GitHub Release API بود، پیش از شروع `Upload-OneAsset`؛ در نتیجه هیچ فایل HistData آپلود نشد.
+- علت دقیق از مستندات جاری GitHub تأیید شد: `GET /repos/{owner}/{repo}/releases/tags/{tag}` فقط Published Releaseها را برمی‌گرداند، نه Draftها. بنابراین پس از `gh release create --draft`، درخواست دوم GET by tag همچنان 404 می‌داد، با وجود اینکه Draft واقعاً ایجاد شده بود. endpoint فهرست Releaseها، در صورت داشتن Push access (که Runner پیش از این بررسی می‌کند)، Draftها را نیز نمایش می‌دهد. منابع: https://docs.github.com/en/rest/releases/releases و https://cli.github.com/manual/gh_api.
+- ممیزی Release list در مخزن، دو Draft با tag برابر `histdata-xauusd-ticks-source-v1` را پیدا کرد: IDs=`506327305` و `506332246`؛ زمان ایجادشان 2027-01-01 09:45:59Z و 09:52:25Z است. هر دو `draft=true` و `assets=[]` هستند. این دو پوستهٔ خالی حاصل دو تلاش قبلی Runner هستند؛ هیچ Asset/ZIP/Manifest داخلشان وجود ندارد. نسخهٔ جدید Draft دوم (ID=506332246) را انتخاب می‌کند و Draft قدیمی‌تر را حذف نمی‌کند.
+- `Get-OrCreateDraftRelease` اصلاح شد: تمام صفحات `GET /repos/{owner}/{repo}/releases?per_page=100` را با `gh api --paginate --jq '.[] | @json'` می‌خواند، بر اساس `tag_name` تطبیق می‌دهد، Draftی که قبلاً Asset دارد را برای Resume ترجیح می‌دهد و در صورت چند Draft خالی، جدیدترین را انتخاب می‌کند. اگر بیش از یک Draft دارای Asset باشد، یا Release منتشرشده وجود داشته باشد، پیش از Upload متوقف می‌شود. پس از ساخت Draft جدید هم همان فهرست Draft-aware را دوباره می‌خواند؛ دیگر Get-by-tag منتشرشده را فراخوانی نمی‌کند.
+- Workflow Windows PowerShell 5.1 به‌روزرسانی شد تا endpoint قدیمی را رد کند و parser/fallback/انتخاب newest empty Draft، انتخاب Draft دارای Asset، رد چند Draft پرشده و block کردن Published Release را با fixture آزمایش کند. اجرای workflow هرگز فرمان shutdown واقعی را اجرا نمی‌کند.
+- کاربر برای ادامه فقط باید نسخهٔ جدید Runner را جایگزین کند و همان `-ResumeFromReports` را اجرا کند؛ پردازش ۶۰۳ میلیون Tick دوباره انجام نمی‌شود. پس از تأیید، جدیدترین Draft موجود استفاده می‌شود و آرشیوها طبق SHA-256 آپلود می‌شوند. گزینهٔ خاموش‌شدن اختیاری همچنان با `-ShutdownOnNoResponse` فعال است.
+- نتیجهٔ CI این تغییر پس از اتمام Workflow افزوده خواهد شد.
+
+---
+
 ## 2027-01-01 — گزینهٔ خاموش‌شدن اختیاری پس از آپلود کامل HistData
 
 - بنا به درخواست کاربر، گزینهٔ صریح `-ShutdownOnNoResponse` به Runner افزوده شد؛ پیش‌فرض خاموش است و بدون افزودن این پارامتر هیچ رفتار Shutdown رخ نمی‌دهد.
