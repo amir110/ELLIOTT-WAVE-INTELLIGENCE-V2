@@ -8,6 +8,7 @@ param(
     [ValidateRange(1,10)][int]$RetryCount = 3,
     [switch]$ScanOnly,
     [switch]$ResumeFromReports,
+    [switch]$ShutdownOnNoResponse,
     [switch]$NoPause
 )
 $ErrorActionPreference = 'Stop'
@@ -111,6 +112,89 @@ function Confirm-TypedText {
         $form.Dispose()
     }
 }
+function Show-PostUploadShutdownPrompt {
+    param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120)
+
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = 'HistData upload complete'
+    $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+    $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
+    $form.ControlBox = $false
+    $form.MaximizeBox = $false
+    $form.MinimizeBox = $false
+    $form.ShowInTaskbar = $true
+    $form.TopMost = $true
+    $form.ClientSize = New-Object System.Drawing.Size(560,190)
+
+    $state = [pscustomobject]@{ Remaining=$TimeoutSeconds; Decision='PENDING' }
+    $label = New-Object System.Windows.Forms.Label
+    $label.Location = New-Object System.Drawing.Point(18,16)
+    $label.Size = New-Object System.Drawing.Size(524,82)
+    $label.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+
+    $keepButton = New-Object System.Windows.Forms.Button
+    $keepButton.Text = 'Keep PC On'
+    $keepButton.Location = New-Object System.Drawing.Point(274,132)
+    $keepButton.Size = New-Object System.Drawing.Size(122,32)
+    $keepButton.TabIndex = 0
+
+    $shutdownButton = New-Object System.Windows.Forms.Button
+    $shutdownButton.Text = 'Shut Down Now'
+    $shutdownButton.Location = New-Object System.Drawing.Point(404,132)
+    $shutdownButton.Size = New-Object System.Drawing.Size(138,32)
+    $shutdownButton.TabIndex = 1
+
+    $form.Controls.AddRange([System.Windows.Forms.Control[]]@($label,$keepButton,$shutdownButton))
+    $form.AcceptButton = $keepButton
+    $form.CancelButton = $keepButton
+
+    $updateLabel = {
+        $minutes = [math]::Floor($state.Remaining / 60)
+        $seconds = $state.Remaining % 60
+        $label.Text = ("All Release files were uploaded and their SHA-256 digests were verified.{0}The computer will shut down automatically in {1:D2}:{2:D2} unless you select Keep PC On." -f [Environment]::NewLine,$minutes,$seconds)
+    }.GetNewClosure()
+    & $updateLabel
+
+    $timer = New-Object System.Windows.Forms.Timer
+    $timer.Interval = 1000
+    $timer.Add_Tick({
+        $state.Remaining--
+        if ($state.Remaining -le 0) {
+            $state.Decision = 'TIMEOUT'
+            $timer.Stop()
+            $form.Close()
+            return
+        }
+        & $updateLabel
+    }.GetNewClosure())
+
+    $keepButton.Add_Click({
+        $state.Decision = 'KEEP'
+        $timer.Stop()
+        $form.Close()
+    }.GetNewClosure())
+
+    $shutdownButton.Add_Click({
+        $state.Decision = 'SHUTDOWN_NOW'
+        $timer.Stop()
+        $form.Close()
+    }.GetNewClosure())
+
+    $form.Add_Shown({ $form.Activate() }.GetNewClosure())
+    $timer.Start()
+    try {
+        $null = $form.ShowDialog()
+        return $state.Decision
+    } finally {
+        $timer.Stop()
+        $timer.Dispose()
+        $form.Dispose()
+    }
+}
+
 function Ensure-GitHubAccess {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
         $winget = Get-Command winget -ErrorAction SilentlyContinue
@@ -346,8 +430,10 @@ function Upload-OneAsset([string]$Path,[int64]$ReleaseId) {
 }
 
 $exitCode=0
+$shutdownRequested=$false
 try {
     if ($PSVersionTable.PSVersion.Major -lt 5) { throw 'Windows PowerShell 5.1 or later is required.' }
+    if ($ShutdownOnNoResponse -and $ScanOnly) { throw 'ShutdownOnNoResponse can only be used in upload mode, not with ScanOnly.' }
     Write-Host '=== HistData XAUUSD - Integrated Scan, QA and Upload ===' -ForegroundColor Cyan
     $root=Resolve-DataRoot $RootPath
     New-Item -ItemType Directory -Path $ReportDirectory -Force | Out-Null
@@ -542,6 +628,24 @@ try {
             Write-Host 'All assets match the sizes and SHA-256 digests reported by GitHub.' -ForegroundColor Green
             Write-Host 'The Release remains a Draft. HF overlap comparison and redistribution permission review are still pending.'
             Write-Host $release.html_url
+
+            if ($ShutdownOnNoResponse) {
+                Write-Host 'A two-minute shutdown decision window will open because -ShutdownOnNoResponse was selected.'
+                $shutdownDecision = Show-PostUploadShutdownPrompt -TimeoutSeconds 120
+                if ($shutdownDecision -eq 'KEEP') {
+                    Write-Host 'Shutdown cancelled. The computer will remain on.' -ForegroundColor Green
+                } elseif ($shutdownDecision -eq 'TIMEOUT' -or $shutdownDecision -eq 'SHUTDOWN_NOW') {
+                    if ($shutdownDecision -eq 'TIMEOUT') {
+                        Write-Host 'No response was received within two minutes. Requesting Windows shutdown.'
+                    } else {
+                        Write-Host 'Shutdown was requested from the dialog.'
+                    }
+                    $shutdownExe = Join-Path $env:SystemRoot 'System32\shutdown.exe'
+                    & $shutdownExe '/s' '/t' '0' '/c' 'HistData Release upload completed and all assets were verified.'
+                    if ($LASTEXITCODE -ne 0) { throw "Windows shutdown command failed with exit code $LASTEXITCODE." }
+                    $shutdownRequested = $true
+                }
+            }
         }
     }
 }
@@ -551,6 +655,6 @@ catch {
     Write-Host 'If the upload is interrupted, run this same script again. Previously verified assets will not be uploaded again.'
 }
 finally {
-    if (-not $NoPause) { Write-Host ''; Read-Host 'Press Enter to close this window' }
+    if (-not $NoPause -and -not $shutdownRequested) { Write-Host ''; Read-Host 'Press Enter to close this window' }
 }
 if ($exitCode -ne 0) { exit 1 }
