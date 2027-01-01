@@ -47,6 +47,10 @@ jobs:
           if ($runnerText -notmatch "'--paginate'") { throw 'Release listing pagination is missing.' }
           if ($runnerText -notmatch 'for \(\$poll=0; \$poll -lt 15; \$poll\+\+\)') { throw 'Draft listing visibility retry loop is missing.' }
           if ($runnerText -match 'releases/tags/\$ReleaseTag') { throw 'Published-only Get-by-tag lookup must not be used for Draft releases.' }
+          if ($runnerText -notmatch 'function Remove-IncompleteRemoteAsset') { throw 'Incomplete-asset cleanup helper is missing.' }
+          if ($runnerText -notmatch "\.\'api\',\'--method\',\'DELETE\'") { throw 'Incomplete assets must be deleted by their REST asset ID.' }
+          if ($runnerText -match "'release','delete-asset'") { throw 'Tag-based gh release delete-asset cleanup is not allowed for transient starter assets.' }
+          if ($runnerText -notmatch "\[.id\|tostring\].*AssetId") { throw 'Remote asset IDs are not retained for direct cleanup.' }
           if ($runnerText -notmatch 'function Select-DraftReleaseCandidate') { throw 'Draft release selector is missing.' }
           if ($runnerText -notmatch 'function Show-PostUploadShutdownPrompt') { throw 'Post-upload shutdown dialog is missing.' }
           if ($runnerText -notmatch 'Show-PostUploadShutdownPrompt -TimeoutSeconds 120') { throw 'Shutdown decision window is not configured for 120 seconds.' }
@@ -112,6 +116,61 @@ jobs:
           try { $null = Select-DraftReleaseCandidate -Candidates @($published) }
           catch { $publishedBlocked = $true }
           if (-not $publishedBlocked) { throw 'A published Release must block any upload attempt.' }
+          # Exercise cleanup when a timed-out starter asset disappears before deletion.
+          $cleanupStart = $runnerText.IndexOf('function Remove-IncompleteRemoteAsset(')
+          $cleanupEnd = $runnerText.IndexOf('function Get-ReleasesByTagIncludingDraft {', $cleanupStart)
+          if ($cleanupStart -lt 0 -or $cleanupEnd -le $cleanupStart) { throw 'Could not isolate incomplete-asset cleanup helper for unit tests.' }
+          . ([scriptblock]::Create($runnerText.Substring($cleanupStart, $cleanupEnd - $cleanupStart)))
+
+          $cleanupName = 'HISTDATA_COM_ASCII_XAUUSD_T202004.zip'
+          $starterMap = @{}
+          $starterMap[$cleanupName] = [pscustomobject]@{ AssetId=983099999; Name=$cleanupName; Size=0; Digest=''; State='starter' }
+          $uploadedMap = @{}
+          $uploadedMap[$cleanupName] = [pscustomobject]@{ AssetId=983099999; Name=$cleanupName; Size=1234; Digest='sha256:fixture'; State='uploaded' }
+          $emptyMap = @{}
+
+          $global:CleanupMapSequence = @($starterMap, $emptyMap)
+          $global:CleanupMapIndex = 0
+          $global:CleanupDeleteCalls = 0
+          $global:CleanupDeleteExitCode = 1
+          $global:CleanupDeleteText = 'HTTP 404: asset already absent'
+          function Get-RemoteAssets([int64]$ReleaseId) {
+            $index = [Math]::Min($global:CleanupMapIndex, $global:CleanupMapSequence.Count - 1)
+            $global:CleanupMapIndex++
+            return $global:CleanupMapSequence[$index]
+          }
+          function Invoke-Gh {
+            param([string[]]$Arguments, [switch]$AllowFailure)
+            $global:CleanupDeleteCalls++
+            $global:CleanupDeleteArguments = $Arguments
+            [pscustomobject]@{ ExitCode=$global:CleanupDeleteExitCode; Text=$global:CleanupDeleteText }
+          }
+          function Start-Sleep { param([int]$Seconds) }
+
+          $cleanupFailed = $false
+          try { Remove-IncompleteRemoteAsset -Name $cleanupName -ReleaseId 42 }
+          catch { $cleanupFailed = $true; $cleanupErrorText = $_.Exception.Message }
+          if ($cleanupFailed) { throw "Cleanup did not tolerate a starter asset that disappeared before deletion: $cleanupErrorText" }
+          if ($global:CleanupDeleteCalls -ne 1) { throw "Expected one direct cleanup request, got $($global:CleanupDeleteCalls)." }
+          if (($global:CleanupDeleteArguments -join ' ') -notmatch 'api --method DELETE repos/fixture/repository/releases/assets/983099999') {
+            throw 'Incomplete asset cleanup did not use the exact REST asset ID.'
+          }
+
+          $global:CleanupMapSequence = @($starterMap, $uploadedMap)
+          $global:CleanupMapIndex = 0
+          $global:CleanupDeleteCalls = 0
+          Remove-IncompleteRemoteAsset -Name $cleanupName -ReleaseId 42
+          if ($global:CleanupDeleteCalls -ne 1) { throw 'Cleanup did not stop when the remote asset transitioned out of starter state.' }
+
+          $global:CleanupMapSequence = @($starterMap, $starterMap, $starterMap, $starterMap)
+          $global:CleanupMapIndex = 0
+          $global:CleanupDeleteCalls = 0
+          $persistentStarterBlocked = $false
+          try { Remove-IncompleteRemoteAsset -Name $cleanupName -ReleaseId 42 }
+          catch { $persistentStarterBlocked = $_.Exception.Message -match 'No replacement upload was started' }
+          if (-not $persistentStarterBlocked) { throw 'A persistent starter asset must stop safely before another upload.' }
+          if ($global:CleanupDeleteCalls -ne 3) { throw "Expected three bounded cleanup attempts, got $($global:CleanupDeleteCalls)." }
+          Write-Host 'Timed-out starter-asset cleanup race and safe retry unit checks: PASS'
           Write-Host 'Draft-aware listing and canonical tag-target selection unit checks: PASS'
           Write-Host 'Modal confirmation, resume mode and safe post-upload shutdown static checks: PASS'
 
