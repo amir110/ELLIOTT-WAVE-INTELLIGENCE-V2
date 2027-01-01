@@ -1,3 +1,16 @@
+## 2027-01-01 — رفع لغو ناخواستهٔ Upload و امکان استفادهٔ مجدد از Scan واقعی HistData
+
+- اجرای واقعی کاربر روی ۲۱۳ آرشیو به پایان رسید: 603,114,597 Tick، ۲۱۳ گزارش TXT اختیاری، صفر ماه مفقود و ۱۶ فایل دارای هشدار؛ Overall QA برابر WARN است. مسیر Manifest و Summary محلی ثبت شد. چون تأیید Upload دریافت نشد، مسیر کد به `Ensure-GitHubAccess` و `Get-OrCreateDraftRelease` نرسید؛ بنابراین این اجرا هیچ Release یا Assetی ایجاد/آپلود نکرد.
+- علت لغو در نسخهٔ قبلی: در خط تأیید، `Read-Host` فقط رشتهٔ دقیق `YES` را می‌پذیرفت. این اجرا مقدار دقیق YES دریافت نکرده است (احتمالاً ورودی خالی به‌علت Host/STDIN غیرتعاملی برگشت داده شد یا ورودی دیگری دریافت شد). کد قدیمی بین «کاربر Cancel کرد» و «Host ورودی نداد» تمایز نمی‌داد. وضعیت WARN علت لغو نبود؛ مسیر قبلی پس از YES با WARN نیز ادامه می‌یافت.
+- Runner اصلاح شد: تأیید متنی اکنون در پنجرهٔ modal ویندوز با TextBox انجام می‌شود؛ پنجره تا ورود دقیق YES/INSTALL یا انتخاب Cancel بسته نمی‌شود. دکمهٔ Continue با متن اشتباه اجازهٔ ادامه نمی‌دهد. بستن پنجره یا Cancel هیچ Releaseی ایجاد نمی‌کند. تأیید نصب اختیاری GitHub CLI نیز از همین مسیر استفاده می‌کند.
+- برای جلوگیری از تکرار پردازش صدها میلیون Tick، گزینهٔ `-ResumeFromReports` اضافه شد. این مسیر Manifest/Summary موجود را می‌خواند، فهرست ۲۱۳ فایل و مسیر/اندازه را تطبیق می‌دهد، SHA-256 هر ZIP را با Manifest کنترل می‌کند و سازگاری شمارنده‌های Summary با Manifest/Inventory را می‌سنجد؛ Tick stream را دوباره parse نمی‌کند. اگر فایل‌ها یا گزارش‌ها از Scan قبلی تغییر کرده باشند، اجرا متوقف می‌شود و Scan تازه لازم خواهد بود.
+- فرمان مرحلهٔ بعد با نسخهٔ به‌روزشدهٔ Runner: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\Upload-HistData-XAUUSD-Ticks.ps1" -ResumeFromReports`. پس از انتخاب همان پوشهٔ والد `D:\\HistoricalData`، بررسی SHA و کنترل گزارش‌ها انجام شده و پنجرهٔ تأیید متنی باز می‌شود. تا ورود YES هیچ Uploadی انجام نمی‌شود.
+- Workflow ویندوزی توسعه یافت: parser Windows PowerShell 5.1، قرارداد اتصال confirmation dialog و وجود ResumeFromReports بررسی می‌شوند؛ fixture مصنوعی ۲۶ ZIP یک بار Full Scan و بار دوم Resume از Manifest را اجرا می‌کند. هیچ fixture به Release آپلود نمی‌شود.
+- **محدودیت دانسته‌شده:** دلایل جزئی ۱۶ هشدار هنوز از محتوای Manifest/Summary محلی بررسی نشده‌اند؛ صفر بودن ماه مفقود به‌تنهایی به معنای PASS بودن کیفیت Tick نیست. Release پس از آپلود نیز باید Draft بماند تا تحلیل warningها، HF overlap و مجوز بازتوزیع تکمیل شوند.
+- این تغییرات هنوز باید از Windows PowerShell 5.1 GitHub Actions عبور کنند. نتیجهٔ CI و شناسهٔ Commit پس از اجرای Workflow در همین مدخل افزوده می‌شود.
+
+---
+
 ## 2026-12-31 — English-only PowerShell interface and script/data location clarification
 
 - User clarified that the PowerShell console did not display Persian strings correctly and asked whether the script had to be in Downloads or beside the HistData folder.
