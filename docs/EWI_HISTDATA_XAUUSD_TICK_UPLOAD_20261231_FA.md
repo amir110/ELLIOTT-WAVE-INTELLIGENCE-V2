@@ -78,6 +78,8 @@ Some monthly ZIP archives also contain a `.txt` gap report, while others do not.
 
 If the connection is interrupted, run the same command again. Assets whose size and SHA-256 digest already match GitHub are skipped. A same-name asset with different content is not overwritten.
 
+An HTTP 408 message from `uploads.github.com` means the upload stream was idle long enough for the server to time it out; it does not by itself indicate a corrupt ZIP. After such a timeout, GitHub may briefly expose an incomplete asset with state `starter`, or that temporary record may disappear before cleanup. The runner deletes incomplete records by their REST asset ID, rechecks the Release, and retries only after confirming the incomplete record is gone. If GitHub continues to report a `starter` asset after the bounded cleanup attempts, the runner stops without starting a replacement upload. Previously verified monthly assets are retained.
+
 ## Data review and publication status
 
 The Release remains Draft. Local archive and Tick-row QA is an initial structural check, not final market-data acceptance. The overlapping period with the HF dataset must still be compared separately. Redistribution permission for the HistData source must also be verified before any public publication.
